@@ -329,7 +329,7 @@
               <div class="min-w-0 rounded-xl bg-[#1a0e3d] border border-purple-700/30 p-2 sm:p-3 text-center">
                 <div class="text-[10px] sm:text-xs text-slate-400">🟩 Robux 1S</div>
                 <div id="hero-robux-rate" class="text-[11px] sm:text-base font-black text-cyan-400 mt-1 break-words">10k = 80 R$</div>
-                <div class="text-[9px] sm:text-[10px] text-slate-400 mt-1">VNG &amp; Quốc tế • Robux 1S</div>
+                <div class="text-[9px] sm:text-[10px] text-slate-400 mt-1">Quốc tế • Robux 1S</div>
               </div>
               <div class="min-w-0 rounded-xl bg-[#1a0e3d] border border-purple-700/30 p-2 sm:p-3 text-center">
                 <div class="text-[10px] sm:text-xs text-slate-400">🎁 Gift Game Pass</div>
@@ -1159,7 +1159,13 @@
           robuxPer10k: 80,
           robuxGiftPer10k: 80,
           qrUrl: 'https://img.vietqr.io/image/MB-0395033213-compact2.png?accountName=PHAM%20MINH%20NHAT',
-          cardFees: { Viettel: 16.5, Vinaphone: 16, Garena: 16.5, Zing: 16.5 }
+          cardFees: { Viettel: 16.5, Vinaphone: 16, Garena: 16.5, Zing: 16.5 },
+          orderGuides: {
+            dragon: { title: 'Hướng dẫn giao dịch Rồng', text: 'User shop là: thanhtuss27\\nKhi nhận được lời mời kết bạn, bạn hãy join theo shop hoặc vào game trước nhé, Shop sẽ hoàn tất giao dịch. Vui lòng gửi mã đơn khi cần hỗ trợ.', imageUrl: 'https://i.postimg.cc/tgGkj08H/Cach-trade-khi-giao-dich.jpg' },
+            coin: { title: 'Hướng dẫn mua Coin', text: 'User shop là: thanhtuss27\\nKhi nhận được lời mời kết bạn, bạn hãy join theo shop hoặc vào khu Trade trước nhé, Shop sẽ hoàn tất giao dịch. Vui lòng gửi mã đơn khi cần hỗ trợ.', imageUrl: 'https://i.postimg.cc/g0bsW91z/Buying-ery-dbl-12m-coin.jpg' },
+            robux: { title: 'Hướng dẫn nhận Robux', text: 'Vui lòng nhắn Admin qua Messenger hoặc Zalo để được hướng dẫn nhận Robux. Khi nhắn Shop, gửi kèm mã đơn hàng.', imageUrl: '' },
+            pot: { title: 'Hướng dẫn nhận Pot', text: 'Vui lòng nhắn Admin qua Messenger hoặc Zalo để được hướng dẫn nhận Pot. Khi nhắn Shop, gửi kèm mã đơn hàng.', imageUrl: '' }
+          }
         },
         products: [...DEFAULT_CATALOG_PRODUCTS],
         orders: [],
@@ -1197,7 +1203,8 @@
               robuxPer10k: Number(settingsData.robux_per_10k) || 80,
               robuxGiftPer10k: Number(settingsData.robux_gift_per_10k) || 80,
               qrUrl: settingsData.qr_url,
-              cardFees: settingsData.card_fees || { Viettel: 16.5, Vinaphone: 16, Garena: 16.5, Zing: 16.5 }
+              cardFees: settingsData.card_fees || { Viettel: 16.5, Vinaphone: 16, Garena: 16.5, Zing: 16.5 },
+              orderGuides: { ...this.state.settings.orderGuides, ...(settingsData.order_guides || {}) }
             };
           }
 
@@ -1777,13 +1784,13 @@
           ? `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#F59E0B"/><circle cx="12" cy="12" r="7.5" fill="#FBBF24" stroke="#FEF08A" stroke-width="1.2"/><path d="M12 7.5v9M9.5 10c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 2-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2" stroke="#92400E" stroke-width="1.6" stroke-linecap="round"/></svg>`
           : `<span class="w-8 h-8 rounded-lg bg-emerald-500 text-white font-black text-sm flex items-center justify-center shadow">R$</span>`;
 
-        document.getElementById('exchange-title').textContent = isCoin ? 'Quy Đổi Coin Dragon Adventures' : (isGift ? 'Gift Game Pass mọi game và Robux 120H' : 'Robux 1S – VNG & Quốc tế');
+        document.getElementById('exchange-title').textContent = isCoin ? 'Quy Đổi Coin Dragon Adventures' : (isGift ? 'Gift Game Pass mọi game và Robux 120H' : 'Robux 1S – Quốc tế');
         const vipNote = document.getElementById('exchange-vip-note');
         if (vipNote) vipNote.classList.toggle('hidden', !isCoin);
 
         document.getElementById('exchange-subtitle').textContent = isCoin
           ? `Tỷ giá hiện tại: 10.000đ = ${UIHelperModule.formatDots(rate)} Coin`
-          : `Tỷ giá hiện tại: 10.000đ = ${UIHelperModule.formatDots(rate)} R$ ${isGift ? '• Gift Game Pass mọi game • Robux 120H' : '• Robux 1S – VNG & Quốc tế • Nhận Robux nhanh'}`;
+          : `Tỷ giá hiện tại: 10.000đ = ${UIHelperModule.formatDots(rate)} R$ ${isGift ? '• Gift Game Pass mọi game • Robux 120H' : '• Robux 1S – Quốc tế • Nhận Robux nhanh'}`;
 
         document.getElementById('exchange-output-label').textContent = isCoin ? 'Số Coin nhận được' : 'Số Robux nhận được';
         document.getElementById('exchange-unit-badge').textContent = isCoin ? 'COIN' : 'R$ ROBUX';
@@ -1850,7 +1857,7 @@
 
         const item = {
           id: 'ex_' + amount + '_' + (isCoin ? 'coin' : (isGift ? 'robux_gift' : 'robux')),
-          name: isCoin ? `Gói ${UIHelperModule.formatDots(received)} Coin Dragon Adventures` : `Gói ${UIHelperModule.formatDots(received)} R$ ${isGift ? 'Gift Game Pass mọi game và Robux 120H' : 'Robux 1S – VNG & Quốc tế'}`,
+          name: isCoin ? `Gói ${UIHelperModule.formatDots(received)} Coin Dragon Adventures` : `Gói ${UIHelperModule.formatDots(received)} R$ ${isGift ? 'Gift Game Pass mọi game và Robux 120H' : 'Robux 1S – Quốc tế'}`,
           category: isCoin ? 'coin' : (isGift ? 'robux_gift' : 'robux'),
           price: amount,
           qty: 1
@@ -2494,50 +2501,36 @@
         }
         const order = StorageModule.getOrders().find(o => String(o.id) === String(this.activeOrderId));
         if (!order) return;
-        const orderItems = order.items || [];
-        const isRobuxOrPot = orderItems.some(i => ['robux', 'robux_gift', 'pot'].includes(String(i.category || '').trim().toLowerCase()));
-        if (isRobuxOrPot) {
-          const hasRobux = orderItems.some(i => ['robux', 'robux_gift'].includes(String(i.category || '').trim().toLowerCase()));
-          const serviceNames = orderItems.map(i => i.name).filter(Boolean).join(', ');
-          header.textContent = `Hướng dẫn đơn ${order.id}`;
-          panel.innerHTML = `
+        const items = order.items || [];
+        const types = [...new Set(items.map(i => {
+          const c = String(i.category || '').trim().toLowerCase();
+          return c === 'dragon' ? 'dragon' : c === 'coin' ? 'coin' : c === 'pot' ? 'pot' : (c === 'robux' || c === 'robux_gift') ? 'robux' : null;
+        }).filter(Boolean))];
+        const guides = StorageModule.getSettings().orderGuides || {};
+        const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        const sections = types.map(type => {
+          const guide = guides[type] || {};
+          const title = guide.title || ({dragon:'Hướng dẫn giao dịch Rồng',coin:'Hướng dẫn mua Coin',robux:'Hướng dẫn nhận Robux',pot:'Hướng dẫn nhận Pot'}[type]);
+          const text = guide.text || 'Vui lòng nhắn Shop và gửi mã đơn để được hướng dẫn.';
+          const imageUrl = String(guide.imageUrl || '').trim();
+          const safeImage = /^https:\/\//i.test(imageUrl) ? imageUrl : '';
+          const codes = type === 'dragon' ? items.filter(i => i.category === 'dragon').map(i => `${this.getDragonOrderCode(i)} (x${i.qty})`).join(', ') : '';
+          return `
             <div class="text-left rounded-xl bg-purple-950/40 p-4 space-y-3">
-              <div class="text-sm font-bold text-amber-300">${hasRobux ? 'Dịch vụ Robux' : 'Dịch vụ Pot'}</div>
-              <p class="text-sm text-slate-200">Đơn hàng của bạn: ${serviceNames || 'Dịch vụ đã chọn'}.</p>
-              <p class="text-sm text-slate-200">Vui lòng nhắn Admin qua Messenger hoặc Zalo để được hướng dẫn nhận hàng cụ thể. Shop sẽ bổ sung hướng dẫn tự động sau.</p>
-              <div class="grid grid-cols-2 gap-2 pt-2">
-                <a href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="min-w-0 flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-300 font-bold text-sm">💬 Nhắn Zalo</a>
-                <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="min-w-0 flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl bg-[#00B2FF]/15 border border-[#00B2FF]/40 text-[#39c5ff] font-bold text-sm">Nhắn Messenger</a>
-              </div>
-              <p class="text-[11px] text-slate-400">Khi nhắn Shop, vui lòng gửi mã đơn ${order.id} để được hỗ trợ nhanh.</p>
+              <div class="text-sm font-bold text-amber-300">${esc(title)}</div>
+              ${codes ? `<p class="text-sm text-purple-200 font-bold">Mã Rồng: ${esc(codes)}</p>` : ''}
+              <p class="text-sm text-slate-200 whitespace-pre-line">${esc(text)}</p>
+              ${safeImage ? `<div class="text-xs font-bold text-purple-200">Ảnh hướng dẫn</div><a href="${esc(safeImage)}" target="_blank" rel="noopener" class="block"><img src="${esc(safeImage)}" alt="${esc(title)}" loading="lazy" class="w-full max-h-[420px] object-contain rounded-xl border border-purple-500/40 bg-black/20"></a><a href="${esc(safeImage)}" target="_blank" rel="noopener" class="inline-block text-xs text-cyan-300 underline">Mở ảnh hướng dẫn ở tab mới</a>` : ''}
             </div>`;
-          return;
-        }
-        const isCoin = orderItems.some(i => i.category === 'coin');
-        const imageUrl = isCoin
-          ? 'https://i.postimg.cc/g0bsW91z/Buying-ery-dbl-12m-coin.jpg'
-          : 'https://i.postimg.cc/tgGkj08H/Cach-trade-khi-giao-dich.jpg';
-        const dragonCodes = (order.items || []).filter(i => i.category === 'dragon').map(i => `${this.getDragonOrderCode(i)} (x${i.qty})`).join(', ');
-        const message = isCoin
-          ? 'Đây là tin nhắn tự động quy trình mua coin bên mình\nUser shop là: thanhtuss27\nKhi nào bạn nhận được lời mời kết bạn, bạn hãy join theo shop hay vào khu Trade trước nhé, shop sẽ done ngay.\nXin cảm ơn!\nHoặc bạn có thể nhắn done ngay tại Messenger và Zalo.'
-          : `Đây là tin nhắn tự động quy trình mua rồng bên mình\nMã Rồng của bạn: ${dragonCodes || 'Chưa có mã'}\nUser shop là: thanhtuss27\nKhi nào bạn nhận được lời mời kết bạn, bạn hãy join theo shop hay vào game trước nhé, shop sẽ done ngay.\nXin cảm ơn!\nHoặc bạn có thể nhắn done ngay tại Messenger và Zalo.`;
+        }).join('');
         header.textContent = `Hướng dẫn đơn ${order.id}`;
         panel.innerHTML = `
-          <div class="text-left rounded-xl bg-purple-950/40 p-4 space-y-3">
-            ${!isCoin ? `<div class="text-sm font-bold text-amber-300">Mã Rồng: ${dragonCodes || 'Chưa có mã'}</div>` : ''}
-            <p class="text-sm text-slate-200 whitespace-pre-line">${message}</p>
-            <div class="text-xs font-bold text-purple-200">Ảnh hướng dẫn ${isCoin ? 'mua Coin' : 'giao dịch Rồng'}</div>
-            <a href="${imageUrl}" target="_blank" rel="noopener" class="block">
-              <img src="${imageUrl}" alt="Ảnh hướng dẫn ${isCoin ? 'mua Coin' : 'giao dịch Rồng'}" loading="lazy" class="w-full max-h-[420px] object-contain rounded-xl border border-purple-500/40 bg-black/20" onerror="this.outerHTML='<p class=\'text-xs text-rose-300\'>Không tải được ảnh hướng dẫn. Bạn có thể mở ảnh qua liên kết bên dưới.</p>'">
-            </a>
-            <a href="${imageUrl}" target="_blank" rel="noopener" class="inline-block text-xs text-cyan-300 underline">Mở ảnh hướng dẫn ở tab mới</a>
-            <div class="grid grid-cols-2 gap-2 pt-2">
-              <a href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="min-w-0 flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-300 font-bold text-sm"><span>💬</span><span>Nhắn Zalo</span></a>
-              <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="min-w-0 flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl bg-[#00B2FF]/15 border border-[#00B2FF]/40 text-[#39c5ff] font-bold text-sm"><svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4 fill-current shrink-0"><path d="M12 2C6.48 2 2 6.18 2 11.34c0 2.94 1.47 5.56 3.77 7.28V22l3.45-1.9c.9.25 1.83.38 2.78.38 5.52 0 10-4.18 10-9.34S17.52 2 12 2Zm1.08 12.58-2.55-2.72-4.98 2.72 5.48-5.82 2.62 2.72 4.91-2.72-5.48 5.82Z"/></svg><span>Messenger</span></a>
-            </div>
+          ${sections || '<p class="text-sm text-slate-300">Đơn hàng chưa có hướng dẫn riêng. Vui lòng liên hệ Shop.</p>'}
+          <div class="grid grid-cols-2 gap-2 pt-2">
+            <a href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="min-w-0 flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-300 font-bold text-sm">💬 Nhắn Zalo</a>
+            <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="min-w-0 flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl bg-[#00B2FF]/15 border border-[#00B2FF]/40 text-[#39c5ff] font-bold text-sm">Nhắn Messenger</a>
           </div>
-          <p class="text-[11px] text-slate-500">Nếu cần hỗ trợ, bạn nhắn Shop qua Zalo hoặc Messenger và gửi mã đơn hàng.</p>
-        `;
+          <p class="text-[11px] text-slate-400">Khi nhắn Shop, vui lòng gửi mã đơn ${esc(order.id)} để được hỗ trợ nhanh.</p>`;
       },
       async sendChatMessage(e) {
         if (e) e.preventDefault();
@@ -3338,6 +3331,18 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
               </div>
             </div>
 
+            <div class="p-4 rounded-2xl bg-[#0d0622] border border-purple-700/40 space-y-4">
+              <h4 class="text-xs font-black text-emerald-400 uppercase">📦 Hướng dẫn đặt hàng theo từng dịch vụ</h4>
+              <p class="text-[11px] text-slate-400">Admin có thể sửa nội dung và link ảnh riêng cho Rồng, Coin, Robux và Pot. Khách sẽ thấy đúng hướng dẫn theo sản phẩm trong chi tiết đơn hàng.</p>
+              ${[['dragon','🐉 Rồng'],['coin','🪙 Coin'],['robux','💎 Robux'],['pot','🧪 Pot']].map(([key,label]) => `
+                <div class="rounded-xl border border-purple-700/40 p-3 space-y-2">
+                  <div class="text-xs font-black text-purple-200">${label}</div>
+                  <input id="guide-${key}-title" type="text" maxlength="100" placeholder="Tiêu đề hướng dẫn" value="${(s.orderGuides?.[key]?.title || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" class="w-full bg-[#160d33] border border-purple-700/40 rounded-xl px-3 py-2 text-xs text-white">
+                  <textarea id="guide-${key}-text" rows="4" maxlength="3000" placeholder="Nội dung hướng dẫn cho khách..." class="w-full bg-[#160d33] border border-purple-700/40 rounded-xl px-3 py-2 text-xs text-white">${(s.orderGuides?.[key]?.text || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</textarea>
+                  <input id="guide-${key}-image" type="url" placeholder="Link ảnh HTTPS (để trống nếu không có)" value="${(s.orderGuides?.[key]?.imageUrl || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" class="w-full bg-[#160d33] border border-purple-700/40 rounded-xl px-3 py-2 text-xs text-white">
+                </div>`).join('')}
+            </div>
+
             <div class="p-4 rounded-2xl bg-[#0d0622] border border-purple-700/40 space-y-3">
               <h4 class="text-xs font-black text-cyan-400 uppercase">🖼️ Cập Nhật Ảnh Mã QR Chuyển Khoản (Link HTTPS)</h4>
               <input id="set-qr-url" type="url" oninput="document.getElementById('admin-qr-preview').src = this.value" required value="${s.qrUrl}" placeholder="https://..." class="w-full bg-[#160d33] border border-purple-700/40 rounded-xl px-3 py-2 text-xs text-white" />
@@ -3360,6 +3365,19 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         const robuxPer10k = Number(document.getElementById('set-robux-rate').value) || 80;
         const robuxGiftPer10k = Number(document.getElementById('set-robux-gift-rate').value) || 80;
         const qrUrl = document.getElementById('set-qr-url').value.trim();
+        const orderGuides = {};
+        for (const key of ['dragon', 'coin', 'robux', 'pot']) {
+          const imageUrl = document.getElementById(`guide-${key}-image`).value.trim();
+          if (imageUrl && !imageUrl.startsWith('https://')) {
+            UIHelperModule.toast('Link ảnh hướng dẫn phải bắt đầu bằng https://!', 'error');
+            return;
+          }
+          orderGuides[key] = {
+            title: document.getElementById(`guide-${key}-title`).value.trim(),
+            text: document.getElementById(`guide-${key}-text`).value.trim(),
+            imageUrl
+          };
+        }
 
         if (!qrUrl.startsWith('https://')) {
           UIHelperModule.toast('Link ảnh QR bắt buộc phải dùng giao thức https://!', 'error');
@@ -3373,7 +3391,7 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         }
 
         if (!supabaseClient) {
-          StorageModule.state.settings = { coinPer10k, robuxPer10k, robuxGiftPer10k, qrUrl, cardFees: updatedFees };
+          StorageModule.state.settings = { ...current, coinPer10k, robuxPer10k, robuxGiftPer10k, qrUrl, cardFees: updatedFees, orderGuides };
           localStorage.setItem('spn_local_settings', JSON.stringify(StorageModule.state.settings));
           CatalogModule.renderProducts();
           UIHelperModule.toast('✅ Đã lưu cấu hình hệ thống!', 'success');
@@ -3388,6 +3406,7 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
             robux_gift_per_10k: robuxGiftPer10k,
             qr_url: qrUrl,
             card_fees: updatedFees,
+            order_guides: orderGuides,
             updated_at: new Date().toISOString()
           })
           .eq('id', 1);
