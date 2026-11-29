@@ -217,7 +217,7 @@
       </nav>
 
       <div class="hidden sm:flex items-center gap-1.5">
-        <button onclick="InternationalModule.openMarketSettings()" class="bg-[#180e36] border border-purple-700/40 rounded-lg px-2.5 py-2 text-[11px] text-white font-bold">⚙️ <span id="market-mode-label">🇻🇳 Việt Nam</span></button>
+        <button onclick="InternationalModule.openMarketSettings()" class="bg-[#180e36] border border-purple-500/60 rounded-xl px-3 py-2 text-[11px] text-white font-extrabold shadow-lg shadow-purple-900/20" title="Change country / region">🌍 <span id="market-mode-label">🇻🇳 Việt Nam · Đổi khu vực</span></button>
         <select id="site-currency-select" aria-label="Currency" onchange="InternationalModule.setCurrency(this.value)" class="hidden max-w-[92px] bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-[11px] text-white"><option value="USD">🇺🇸 USD</option><option value="PHP">🇵🇭 PHP</option><option value="IDR">🇮🇩 IDR</option><option value="THB">🇹🇭 THB</option></select>
       </div>
       <!-- Khu vực Nút Bật/Tắt Fulong, Giỏ Hàng & Tài Khoản -->
@@ -269,7 +269,7 @@
 
     <!-- Menu Mobile xổ xuống -->
     <div id="mobile-menu" class="hidden lg:hidden bg-[#110826] border-b border-purple-800/50 px-4 py-3 space-y-2 text-sm">
-      <button onclick="InternationalModule.openMarketSettings()" class="w-full text-left text-[11px] font-bold text-purple-200 pb-2">⚙️ <span id="mobile-market-mode-label">🇻🇳 Việt Nam · Region & Currency</span> — Change</button>
+      <button onclick="InternationalModule.openMarketSettings()" class="w-full flex items-center justify-between gap-3 text-left rounded-2xl border border-cyan-400/50 bg-gradient-to-r from-purple-900/60 to-cyan-900/30 px-4 py-3 mb-2 text-white shadow-lg shadow-purple-950/30"><span class="flex items-center gap-2"><span class="text-xl">🌍</span><span><strong class="block text-sm" id="mobile-market-mode-label">🇻🇳 Việt Nam</strong><small id="mobile-market-change-hint" class="block text-[11px] text-cyan-200">Nhấn để đổi quốc gia / tiền tệ</small></span></span><span class="text-xs font-black text-cyan-200">CHANGE ›</span></button>
       <div class="pb-2"><select id="mobile-currency-select" aria-label="Currency" onchange="InternationalModule.setCurrency(this.value)" class="hidden w-full bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-xs text-white"><option value="USD">🇺🇸 USD</option><option value="PHP">🇵🇭 PHP</option><option value="IDR">🇮🇩 IDR</option><option value="THB">🇹🇭 THB</option></select></div>
       <a id="mobile-store-link" href="#services" onclick="UIHelperModule.toggleMobileMenu()" class="block py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="🐉 Danh Mục Dịch Vụ" data-en-label="🐉 Store Categories">🐉 Danh Mục Dịch Vụ</a>
       <button onclick="UIHelperModule.toggleMobileMenu(); UIHelperModule.openTopupModal('qr')" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="💳 Nạp Số Dư (QR / Thẻ Cào)" data-en-label="💳 Top Up Balance">💳 Nạp Số Dư (QR / Thẻ Cào)</button>
@@ -3533,13 +3533,24 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         document.getElementById('market-step-region')?.classList.remove('hidden');
         document.getElementById('market-step-currency')?.classList.add('hidden');
         document.getElementById('first-language-title').textContent=this.isInternational()?'Change region or currency':'Bạn đang ở Việt Nam hay nước ngoài?';
-        document.getElementById('market-choice-hint').textContent=this.isInternational()?'Choose your region and display currency.':'Chọn khu vực để hiển thị đúng ngôn ngữ và cách đặt hàng.';
+        const intl=this.isInternational();
+        document.getElementById('market-choice-hint').textContent=intl?'Choose the correct region. You can change this any time.':'Chọn đúng khu vực của bạn. Bạn có thể đổi lại bất cứ lúc nào.';
+        const current=document.getElementById('market-current-choice');
+        if(current)current.textContent=intl?`Current: 🌐 International · ${this.currency}`:'Hiện tại: 🇻🇳 Việt Nam · VND';
+        const viBtn=document.querySelector('#market-step-region button:first-child');
+        const intlBtn=document.querySelector('#market-step-region button:nth-child(2)');
+        if(viBtn)viBtn.textContent=intl?'🇻🇳  Vietnam':'🇻🇳  Tôi ở Việt Nam';
+        if(intlBtn)intlBtn.textContent=intl?'🌐  International':'🌐  Tôi ở nước ngoài';
+        const currencyTitle=document.querySelector('#market-step-currency > p');
+        if(currencyTitle)currencyTitle.textContent='Choose your currency';
+        const back=document.querySelector('#market-step-currency button:last-child');
+        if(back)back.textContent=intl?'← Back to region':'← Quay lại chọn khu vực';
       },
       showCurrencyStep(){
         document.getElementById('market-step-region')?.classList.add('hidden');
         document.getElementById('market-step-currency')?.classList.remove('hidden');
         document.getElementById('first-language-title').textContent='Choose your currency';
-        document.getElementById('market-choice-hint').textContent='International store · Prices will be shown in your selected currency.';
+        document.getElementById('market-choice-hint').textContent='Choose the currency you want to see prices in.';
       },
       backToRegionStep(){
         document.getElementById('market-step-currency')?.classList.add('hidden');
@@ -3563,8 +3574,10 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         if(this.market==='vi')this.currency='VND';
         localStorage.setItem('spn_language',this.language);localStorage.setItem('spn_market',this.market);localStorage.setItem('spn_currency',this.currency);
         ['site-currency-select','mobile-currency-select'].forEach(id=>{const e=document.getElementById(id);if(e){e.classList.toggle('hidden',!this.isInternational());if(this.isInternational())e.value=this.currency;}});
-        const modeLabel=this.isInternational()?'🌐 International':'🇻🇳 Việt Nam';
-        ['market-mode-label','mobile-market-mode-label'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=modeLabel+(id==='mobile-market-mode-label'?' · Region & Currency':'');});
+        const modeLabel=this.isInternational()?`🌐 International · ${this.currency}`:'🇻🇳 Việt Nam';
+        const desktop=document.getElementById('market-mode-label');if(desktop)desktop.textContent=modeLabel+' · Change';
+        const mobile=document.getElementById('mobile-market-mode-label');if(mobile)mobile.textContent=modeLabel;
+        const mobileHint=document.getElementById('mobile-market-change-hint');if(mobileHint)mobileHint.textContent=this.isInternational()?'Tap to change country or currency':'Nhấn để đổi quốc gia / tiền tệ';
         document.querySelectorAll('[data-vietnam-only="true"],a[href*="zalo.me"]').forEach(el=>el.classList.toggle('hidden',this.isInternational()));
         document.querySelectorAll('[onclick*="openTopupModal"]').forEach(el=>el.classList.toggle('hidden',this.isInternational()));
         const userBalance=document.getElementById('header-user-balance');if(userBalance)userBalance.classList.toggle('hidden',this.isInternational());
@@ -3579,6 +3592,8 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
       setCurrency(code){
         if(!this.isInternational()||!['USD','PHP','IDR','THB'].includes(code))return;
         this.currency=code;localStorage.setItem('spn_currency',code);
+        const desktop=document.getElementById('market-mode-label');if(desktop)desktop.textContent=`🌐 International · ${code} · Change`;
+        const mobile=document.getElementById('mobile-market-mode-label');if(mobile)mobile.textContent=`🌐 International · ${code}`;
         ['site-currency-select','mobile-currency-select'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=code;});
         CatalogModule.renderProducts();if(['coin','robux','robux_gift'].includes(CatalogModule.currentCategory))CatalogModule.configureExchangePanel(CatalogModule.currentCategory);if(!document.getElementById('cart-modal').classList.contains('hidden'))CartModule.renderCartModal();
       },
@@ -3714,6 +3729,7 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
       <div class="text-3xl text-center">🌍</div>
       <h2 id="first-language-title" class="text-xl font-black text-center text-white">Bạn đang ở Việt Nam hay nước ngoài?</h2>
       <p id="market-choice-hint" class="text-sm text-center text-slate-300">Chọn khu vực để hiển thị đúng ngôn ngữ và cách đặt hàng.</p>
+      <p id="market-current-choice" class="text-xs text-center rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-cyan-200"></p>
       <div id="market-step-region" class="space-y-3">
         <button onclick="InternationalModule.chooseMarket('vi')" class="w-full rounded-2xl border border-purple-500/40 bg-purple-900/30 p-4 text-left text-white font-bold">🇻🇳　Tôi ở Việt Nam</button>
         <button onclick="InternationalModule.showCurrencyStep()" class="w-full rounded-2xl border border-cyan-500/40 bg-cyan-900/20 p-4 text-left text-white font-bold">🌐　I am outside Vietnam / Nước ngoài</button>
