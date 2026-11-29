@@ -168,6 +168,11 @@
     }
 
   </style>
+
+  <style>
+    body.international-mode a[href*="zalo.me"] { display: none !important; }
+    body.international-mode [data-vietnam-only="true"] { display: none !important; }
+  </style>
 </head>
 <body class="bg-[#090514] text-slate-100 antialiased selection:bg-purple-500 selection:text-white">
 
@@ -199,10 +204,10 @@
 
       <!-- Menu Desktop -->
       <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-300">
-        <a href="#services" class="hover:text-white transition">Cửa Hàng</a>
-        <button onclick="UIHelperModule.openTopupModal('qr')" class="hover:text-white transition">Nạp Tiền</button>
-        <button onclick="OrderModule.openOrdersModal()" class="hover:text-white transition">Đơn Hàng</button>
-        <a href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 transition flex items-center gap-1 font-semibold">
+        <a href="#services" class="hover:text-white transition" data-market-label data-vi-label="Cửa Hàng" data-en-label="Store"><span>Cửa Hàng</span></a>
+        <button onclick="UIHelperModule.openTopupModal('qr')" class="hover:text-white transition" data-market-label data-vi-label="Nạp Tiền" data-en-label="Top Up">Nạp Tiền</button>
+        <button onclick="OrderModule.openOrdersModal()" class="hover:text-white transition" data-market-label data-vi-label="Đơn Hàng" data-en-label="Orders">Đơn Hàng</button>
+        <a data-vietnam-only="true" href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 transition flex items-center gap-1 font-semibold">
           <span>💬 Hỗ Trợ Zalo</span>
         </a>
         <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="text-[#00B2FF] hover:text-sky-300 transition flex items-center gap-1 font-semibold"><svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4 fill-current"><path d="M12 2C6.48 2 2 6.18 2 11.34c0 2.94 1.47 5.56 3.77 7.28V22l3.45-1.9c.9.25 1.83.38 2.78.38 5.52 0 10-4.18 10-9.34S17.52 2 12 2Zm1.08 12.58-2.55-2.72-4.98 2.72 5.48-5.82 2.62 2.72 4.91-2.72-5.48 5.82Z"/></svg><span>Messenger</span></a>
@@ -212,8 +217,8 @@
       </nav>
 
       <div class="hidden sm:flex items-center gap-1.5">
-        <select id="site-language-select" aria-label="Language" onchange="InternationalModule.setLanguage(this.value)" class="max-w-[104px] bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-[11px] text-white"><option value="vi">🇻🇳 Việt Nam</option><option value="en">🌐 International</option></select>
-        <select id="site-currency-select" aria-label="Currency" onchange="InternationalModule.setCurrency(this.value)" class="hidden max-w-[92px] bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-[11px] text-white"><option value="VND">🇻🇳 VND</option><option value="USD">🇺🇸 USD</option><option value="PHP">🇵🇭 PHP</option><option value="IDR">🇮🇩 IDR</option><option value="THB">🇹🇭 THB</option></select>
+        <button onclick="InternationalModule.openMarketSettings()" class="bg-[#180e36] border border-purple-700/40 rounded-lg px-2.5 py-2 text-[11px] text-white font-bold">⚙️ <span id="market-mode-label">🇻🇳 Việt Nam</span></button>
+        <select id="site-currency-select" aria-label="Currency" onchange="InternationalModule.setCurrency(this.value)" class="hidden max-w-[92px] bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-[11px] text-white"><option value="USD">🇺🇸 USD</option><option value="PHP">🇵🇭 PHP</option><option value="IDR">🇮🇩 IDR</option><option value="THB">🇹🇭 THB</option></select>
       </div>
       <!-- Khu vực Nút Bật/Tắt Fulong, Giỏ Hàng & Tài Khoản -->
       <div class="flex items-center gap-1.5 sm:gap-2">
@@ -264,20 +269,17 @@
 
     <!-- Menu Mobile xổ xuống -->
     <div id="mobile-menu" class="hidden lg:hidden bg-[#110826] border-b border-purple-800/50 px-4 py-3 space-y-2 text-sm">
-      <div class="text-[11px] font-bold text-purple-300 pb-1">⚙️ SETTINGS · LANGUAGE & CURRENCY</div>
-      <div class="grid grid-cols-2 gap-2 pb-2">
-        <select id="mobile-language-select" aria-label="Language" onchange="InternationalModule.setLanguage(this.value)" class="bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-xs text-white"><option value="vi">🇻🇳 Việt Nam</option><option value="en">🌐 International</option></select>
-        <select id="mobile-currency-select" aria-label="Currency" onchange="InternationalModule.setCurrency(this.value)" class="hidden bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-xs text-white"><option value="VND">🇻🇳 VND</option><option value="USD">🇺🇸 USD</option><option value="PHP">🇵🇭 PHP</option><option value="IDR">🇮🇩 IDR</option><option value="THB">🇹🇭 THB</option></select>
-      </div>
-      <a href="#services" onclick="UIHelperModule.toggleMobileMenu()" class="block py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium">🐉 Danh Mục Dịch Vụ</a>
-      <button onclick="UIHelperModule.toggleMobileMenu(); UIHelperModule.openTopupModal('qr')" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium">💳 Nạp Số Dư (QR / Thẻ Cào)</button>
-      <button onclick="UIHelperModule.toggleMobileMenu(); OrderModule.openOrdersModal()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium">📦 Đơn Hàng &amp; Hỗ Trợ</button>
-      <button onclick="UIHelperModule.toggleMobileMenu(); UIHelperModule.openRankModal()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 text-amber-400 font-semibold">👑 Bảng Cấp Bậc VIP (Giảm tới 6%)</button>
-      <button onclick="FulongMascotModule.toggle()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 text-amber-300 font-semibold">🐉 Bật / Tắt Rồng Fulong Bay</button>
-      <a href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="block py-2 px-3 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold">💬 Hỗ Trợ Zalo: 0395033213</a>
-      <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="flex items-center gap-2 py-2 px-3 rounded-xl bg-[#00B2FF]/10 border border-[#00B2FF]/30 text-[#39c5ff] font-bold"><svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4 fill-current"><path d="M12 2C6.48 2 2 6.18 2 11.34c0 2.94 1.47 5.56 3.77 7.28V22l3.45-1.9c.9.25 1.83.38 2.78.38 5.52 0 10-4.18 10-9.34S17.52 2 12 2Zm1.08 12.58-2.55-2.72-4.98 2.72 5.48-5.82 2.62 2.72 4.91-2.72-5.48 5.82Z"/></svg>Messenger Chủ Shop</a>
+      <button onclick="InternationalModule.openMarketSettings()" class="w-full text-left text-[11px] font-bold text-purple-200 pb-2">⚙️ <span id="mobile-market-mode-label">🇻🇳 Việt Nam · Region & Currency</span> — Change</button>
+      <div class="pb-2"><select id="mobile-currency-select" aria-label="Currency" onchange="InternationalModule.setCurrency(this.value)" class="hidden w-full bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-xs text-white"><option value="USD">🇺🇸 USD</option><option value="PHP">🇵🇭 PHP</option><option value="IDR">🇮🇩 IDR</option><option value="THB">🇹🇭 THB</option></select></div>
+      <a id="mobile-store-link" href="#services" onclick="UIHelperModule.toggleMobileMenu()" class="block py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="🐉 Danh Mục Dịch Vụ" data-en-label="🐉 Store Categories">🐉 Danh Mục Dịch Vụ</a>
+      <button onclick="UIHelperModule.toggleMobileMenu(); UIHelperModule.openTopupModal('qr')" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="💳 Nạp Số Dư (QR / Thẻ Cào)" data-en-label="💳 Top Up Balance">💳 Nạp Số Dư (QR / Thẻ Cào)</button>
+      <button onclick="UIHelperModule.toggleMobileMenu(); OrderModule.openOrdersModal()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="📦 Đơn Hàng &amp; Hỗ Trợ" data-en-label="📦 Orders &amp; Support">📦 Đơn Hàng &amp; Hỗ Trợ</button>
+      <button onclick="UIHelperModule.toggleMobileMenu(); UIHelperModule.openRankModal()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 text-amber-400 font-semibold" data-market-label data-vi-label="👑 Bảng Cấp Bậc VIP (Giảm tới 6%)" data-en-label="👑 VIP Membership (Up to 6% off)">👑 Bảng Cấp Bậc VIP (Giảm tới 6%)</button>
+      <button onclick="FulongMascotModule.toggle()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 text-amber-300 font-semibold" data-market-label data-vi-label="🐉 Bật / Tắt Rồng Fulong Bay" data-en-label="🐉 Toggle Fulong Dragon">🐉 Bật / Tắt Rồng Fulong Bay</button>
+      <a data-vietnam-only="true" href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="block py-2 px-3 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold">💬 Hỗ Trợ Zalo: 0395033213</a>
+      <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="flex items-center gap-2 py-2 px-3 rounded-xl bg-[#00B2FF]/10 border border-[#00B2FF]/30 text-[#39c5ff] font-bold"><svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4 fill-current"><path d="M12 2C6.48 2 2 6.18 2 11.34c0 2.94 1.47 5.56 3.77 7.28V22l3.45-1.9c.9.25 1.83.38 2.78.38 5.52 0 10-4.18 10-9.34S17.52 2 12 2Zm1.08 12.58-2.55-2.72-4.98 2.72 5.48-5.82 2.62 2.72 4.91-2.72-5.48 5.82Z"/></svg><span data-market-label data-vi-label="Messenger Chủ Shop" data-en-label="Contact Admin on Messenger">Messenger Chủ Shop</span></a>
       <button id="mobile-admin-btn" onclick="UIHelperModule.toggleMobileMenu(); AdminModule.openAdminModal()" class="hidden w-full text-left py-2 px-3 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold">
-        ⚡ Mở Bảng Điều Khiển Admin
+        <span data-market-label data-vi-label="⚡ Mở Bảng Điều Khiển Admin" data-en-label="⚡ Open Admin Panel">⚡ Mở Bảng Điều Khiển Admin</span>
       </button>
     </div>
   </header>
@@ -312,7 +314,7 @@
             <button onclick="UIHelperModule.openTopupModal('qr')" class="px-6 py-3.5 rounded-2xl bg-[#22134a] hover:bg-[#2c195e] border border-purple-500/40 text-purple-100 font-bold text-sm transition flex items-center gap-2">
               <span>💳 Nạp Số Dư Nhanh</span>
             </button>
-            <a href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="px-5 py-3.5 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 font-bold text-sm transition flex items-center gap-2">
+            <a data-vietnam-only="true" href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="px-5 py-3.5 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 font-bold text-sm transition flex items-center gap-2">
               <span>🎧 Zalo Chủ Shop: 0395033213</span>
             </a>
             <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="px-5 py-3.5 rounded-2xl bg-[#00B2FF]/10 hover:bg-[#00B2FF]/20 border border-[#00B2FF]/40 text-[#39c5ff] font-bold text-sm transition flex items-center gap-2"><svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4 fill-current"><path d="M12 2C6.48 2 2 6.18 2 11.34c0 2.94 1.47 5.56 3.77 7.28V22l3.45-1.9c.9.25 1.83.38 2.78.38 5.52 0 10-4.18 10-9.34S17.52 2 12 2Zm1.08 12.58-2.55-2.72-4.98 2.72 5.48-5.82 2.62 2.72 4.91-2.72-5.48 5.82Z"/></svg><span>Messenger Chủ Shop</span></a>
@@ -329,7 +331,7 @@
               <div>
                 <span class="text-[11px] font-extrabold tracking-wider text-purple-400 uppercase">CHỦ SHOP XÁC THỰC</span>
                 <h3 class="text-lg font-extrabold text-white">Phạm Minh Nhật</h3>
-                <p class="text-xs text-emerald-400 font-semibold">📞 Zalo / Momo: 0395033213</p>
+                <p data-vietnam-only="true" class="text-xs text-emerald-400 font-semibold">📞 Zalo / Momo: 0395033213</p>
               </div>
             </div>
 
@@ -502,7 +504,7 @@
       </div>
       <div class="flex items-center gap-4">
         <span>Chủ shop: <strong class="text-purple-300">Phạm Minh Nhật</strong></span>
-        <a href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="text-sky-400 font-bold hover:underline">Zalo / Momo: 0395033213</a>
+        <a data-vietnam-only="true" href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="text-sky-400 font-bold hover:underline">Zalo / Momo: 0395033213</a>
       </div>
     </div>
   </footer>
@@ -677,7 +679,7 @@
             <h4 id="chat-order-header" class="text-lg font-black text-white">Chọn một đơn hàng</h4>
             <div id="chat-order-panel" class="space-y-3"><p class="text-sm text-slate-300">Chọn đơn hàng bên trái để xem hướng dẫn.</p></div>
             <div class="flex flex-wrap justify-center gap-3 pt-2">
-              <a href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="px-4 py-3 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 font-bold">💬 Nhắn Zalo Shop</a>
+              <a data-vietnam-only="true" href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="px-4 py-3 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 font-bold">💬 Nhắn Zalo Shop</a>
               <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="px-4 py-3 rounded-xl bg-[#00B2FF]/15 border border-[#00B2FF]/40 text-[#39c5ff] font-bold inline-flex items-center gap-2"><svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4 fill-current"><path d="M12 2C6.48 2 2 6.18 2 11.34c0 2.94 1.47 5.56 3.77 7.28V22l3.45-1.9c.9.25 1.83.38 2.78.38 5.52 0 10-4.18 10-9.34S17.52 2 12 2Zm1.08 12.58-2.55-2.72-4.98 2.72 5.48-5.82 2.62 2.72 4.91-2.72-5.48 5.82Z"/></svg>Messenger</a>
             </div>
           </div>
@@ -1804,7 +1806,7 @@
         const vipNote = document.getElementById('exchange-vip-note');
         if (vipNote) { vipNote.classList.toggle('hidden', !isCoin); vipNote.textContent = intl.t('Automatic VIP discount applied','Ưu đãi VIP tự động áp dụng'); }
         document.getElementById('exchange-subtitle').textContent = intl.isInternational()
-          ? `Base rate: 10,000 VND = ${UIHelperModule.formatDots(rate)} ${isCoin ? 'Coins' : 'R$'} · Prices shown in ${flag} ${currency}`
+          ? `Conversion rate: ${UIHelperModule.formatDots(rate)} ${isCoin ? 'Coins' : 'R$'} per base package · Prices shown in ${flag} ${currency}`
           : `Tỷ giá gốc: 10.000đ = ${UIHelperModule.formatDots(rate)} ${isCoin ? 'Coin' : 'R$'} · Hiển thị theo ${currency}`;
         document.getElementById('exchange-input-label').textContent = intl.t(`Enter amount in ${currency}`, `Nhập số tiền ${currency}`);
         document.getElementById('exchange-input-currency').textContent = currency;
@@ -2079,11 +2081,25 @@
 
       renderCartModal() {
         const listEl = document.getElementById('cart-items-list');
+        const intl = InternationalModule.isInternational();
+        const tr = (en, vi) => intl ? en : vi;
+        const titleEl = document.querySelector('#cart-modal h3');
+        if (titleEl) titleEl.textContent = tr('🛒 Your Cart', '🛒 Giỏ Hàng Của Bạn');
+        const usernameLabel = document.querySelector('#cart-modal label[for="checkout-roblox-user"]') || document.querySelector('#cart-modal label');
+        if (usernameLabel) usernameLabel.innerHTML = tr('Roblox Username / Order Note', 'Tên nhân vật Roblox / Ghi chú giao dịch') + ' <span class="text-rose-400">*</span>';
+        const usernameInput = document.getElementById('checkout-roblox-user');
+        if (usernameInput) usernameInput.placeholder = tr('Enter your exact Roblox username...', 'Nhập chính xác Username Roblox của bạn...');
+        const discountLabel = document.querySelector('#cart-modal .border-t span.text-slate-400');
+        if (discountLabel) discountLabel.innerHTML = tr('VIP discount', 'Chiết khấu hạng VIP') + ' (<span id="cart-vip-percent">' + (document.getElementById('cart-vip-percent')?.textContent || '0%') + '</span>):';
+        const totalLabel = document.querySelector('#cart-modal .border-t .text-white');
+        if (totalLabel) totalLabel.textContent = tr('Total:', 'Tổng thanh toán:');
+        const submitBtn = document.getElementById('checkout-submit-btn');
+        if (submitBtn) submitBtn.textContent = tr('Request order via Messenger', '✅ Xác Nhận Thanh Toán Bằng Số Dư');
         const user = AuthModule.getCurrentUser();
         const rank = user ? UIHelperModule.getUserRank(user.totalSpent, user.rankOverride) : StorageModule.RANK_TIERS[0];
 
         if (this.items.length === 0) {
-          listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Giỏ hàng đang trống. Hãy chọn dịch vụ bạn muốn mua nhé!</div>`;
+          listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">${tr('Your cart is empty. Browse the store to add items.', 'Giỏ hàng đang trống. Hãy chọn dịch vụ bạn muốn mua nhé!')}</div>`;
           document.getElementById('cart-vip-percent').textContent = rank.discount + '%';
           document.getElementById('cart-discount-amount').textContent = InternationalModule.isInternational() ? InternationalModule.formatDisplayPrice(0) : '-0đ';
           document.getElementById('cart-total-price').textContent = InternationalModule.isInternational() ? InternationalModule.formatDisplayPrice(0) : '0đ';
@@ -2106,7 +2122,7 @@
                 <div class="text-xs font-bold text-white">${InternationalModule.productText(item.name)} <span class="text-purple-400">x${item.qty}</span></div>
                 <div class="text-xs text-emerald-400 font-semibold mt-0.5">${InternationalModule.formatDisplayPrice(lineTotal)}</div>
               </div>
-              <button onclick="CartModule.removeItem(${idx})" class="text-xs text-rose-400 hover:text-rose-300 font-bold px-2 py-1">Xóa</button>
+              <button onclick="CartModule.removeItem(${idx})" class="text-xs text-rose-400 hover:text-rose-300 font-bold px-2 py-1">${tr('Remove', 'Xóa')}</button>
             </div>
           `;
         }).join('');
@@ -2548,7 +2564,7 @@
         panel.innerHTML = `
           ${sections || '<p class="text-sm text-slate-300">Đơn hàng chưa có hướng dẫn riêng. Vui lòng liên hệ Shop.</p>'}
           <div class="grid grid-cols-2 gap-2 pt-2">
-            <a href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="min-w-0 flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-300 font-bold text-sm">💬 Nhắn Zalo</a>
+            <a data-vietnam-only="true" href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="min-w-0 flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-300 font-bold text-sm">💬 Nhắn Zalo</a>
             <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="min-w-0 flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl bg-[#00B2FF]/15 border border-[#00B2FF]/40 text-[#39c5ff] font-bold text-sm">Nhắn Messenger</a>
           </div>
           <p class="text-[11px] text-slate-400">Khi nhắn Shop, vui lòng gửi mã đơn ${esc(order.id)} để được hỗ trợ nhanh.</p>`;
@@ -3447,8 +3463,9 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
 
     /* INTERNATIONAL LAYER: shared VND catalog; no wallet or automatic payment. */
     const InternationalModule = {
-      language: localStorage.getItem('spn_language') || 'vi',
-      currency: localStorage.getItem('spn_currency') || 'USD',
+      language: localStorage.getItem('spn_market')==='intl' ? 'en' : 'vi',
+      market: localStorage.getItem('spn_market') || (localStorage.getItem('spn_language')==='en'?'intl':'vi'),
+      currency: ['USD','PHP','IDR','THB'].includes(localStorage.getItem('spn_currency')) ? localStorage.getItem('spn_currency') : 'USD',
       currencyFlags: {VND:'🇻🇳',USD:'🇺🇸',PHP:'🇵🇭',IDR:'🇮🇩',THB:'🇹🇭'},
       rates: { VND: 1, USD: null, PHP: null, IDR: null, THB: null },
       rateSource: 'Unavailable', marginPct: 0, rateMode: 'auto', lastUpdated: null,
@@ -3469,9 +3486,9 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         'Chọn một đơn hàng':'Select an order','Chọn đơn hàng bên trái để xem hướng dẫn.':'Select an order on the left to view instructions.',
         'Đăng Ký Mới':'Create Account','Đăng Nhập Ngay':'Log In','Tên hiển thị của bạn':'Display name',
         'Email đăng nhập':'Login email','Mật khẩu (tối thiểu 6 ký tự)':'Password (at least 6 characters)',
-        'Quản Trị Hệ Thống Shop Phạm Nhật':'Shop Phạm Nhật Administration'
+        'Quản Trị Hệ Thống Shop Phạm Nhật':'Shop Phạm Nhật Administration','⚙️ SETTINGS · LANGUAGE & CURRENCY':'⚙️ SETTINGS · REGION & CURRENCY','💳 Nạp Số Dư (QR / Thẻ Cào)':'💳 Top Up Balance','📦 Đơn Hàng & Hỗ Trợ':'📦 Orders & Support','👑 Bảng Cấp Bậc VIP (Giảm tới 6%)':'👑 VIP Membership (Up to 6% off)','🐉 Bật / Tắt Rồng Fulong Bay':'🐉 Toggle Fulong Dragon','⚡ Mở Bảng Điều Khiển Admin':'⚡ Open Admin Panel','💬 Messenger Chủ Shop':'💬 Contact Admin on Messenger'
       },
-      isInternational(){return this.language==='en';},
+      isInternational(){return this.market==='intl'||this.language==='en';},
       t(en,vi){return this.isInternational()?en:vi;},
       currencyRate(){const r=this.rates[this.currency];return this.currency==='VND'?1:(Number.isFinite(r)&&r>0?r:null);},
       parseCurrencyInput(value){
@@ -3510,27 +3527,57 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         const digits=['IDR','VND'].includes(this.currency)?0:2;
         return new Intl.NumberFormat('en-US',{style:'currency',currency:this.currency,minimumFractionDigits:digits,maximumFractionDigits:digits}).format(Number(vnd)/rate);
       },
-      chooseFirstLanguage(lang){localStorage.setItem('spn_language_choice_done','1');this.setLanguage(lang);const modal=document.getElementById('first-language-modal');if(modal){modal.classList.add('hidden');modal.classList.remove('flex');}},
-      showFirstLanguageChoice(){if(localStorage.getItem('spn_language_choice_done'))return;const modal=document.getElementById('first-language-modal');if(modal){modal.classList.remove('hidden');modal.classList.add('flex');}},
+      openMarketSettings(){
+        const modal=document.getElementById('first-language-modal');if(!modal)return;
+        modal.classList.remove('hidden');modal.classList.add('flex');
+        document.getElementById('market-step-region')?.classList.remove('hidden');
+        document.getElementById('market-step-currency')?.classList.add('hidden');
+        document.getElementById('first-language-title').textContent=this.isInternational()?'Change region or currency':'Bạn đang ở Việt Nam hay nước ngoài?';
+        document.getElementById('market-choice-hint').textContent=this.isInternational()?'Choose your region and display currency.':'Chọn khu vực để hiển thị đúng ngôn ngữ và cách đặt hàng.';
+      },
+      showCurrencyStep(){
+        document.getElementById('market-step-region')?.classList.add('hidden');
+        document.getElementById('market-step-currency')?.classList.remove('hidden');
+        document.getElementById('first-language-title').textContent='Choose your currency';
+        document.getElementById('market-choice-hint').textContent='International store · Prices will be shown in your selected currency.';
+      },
+      backToRegionStep(){
+        document.getElementById('market-step-currency')?.classList.add('hidden');
+        document.getElementById('market-step-region')?.classList.remove('hidden');
+        document.getElementById('first-language-title').textContent='Bạn đang ở Việt Nam hay nước ngoài?';
+      },
+      chooseMarket(market,currency='USD'){
+        this.market=market==='intl'?'intl':'vi';this.currency=this.market==='intl'&&['USD','PHP','IDR','THB'].includes(currency)?currency:'VND';
+        this.language=this.market==='intl'?'en':'vi';
+        localStorage.setItem('spn_market',this.market);localStorage.setItem('spn_language',this.language);localStorage.setItem('spn_currency',this.currency);localStorage.setItem('spn_language_choice_done','1');
+        const modal=document.getElementById('first-language-modal');if(modal){modal.classList.add('hidden');modal.classList.remove('flex');}
+        location.reload();
+      },
+      chooseFirstLanguage(lang){this.chooseMarket(lang==='en'?'intl':'vi',this.currency||'USD');},
+      showFirstLanguageChoice(){
+        if(localStorage.getItem('spn_language_choice_done')||localStorage.getItem('spn_market'))return;
+        const modal=document.getElementById('first-language-modal');if(modal){modal.classList.remove('hidden');modal.classList.add('flex');}
+      },
       setLanguage(lang){
-        const previous=this.language;
-        this.language=lang==='en'?'en':'vi';
-        if(previous==='en' && this.language==='vi'){localStorage.setItem('spn_language','vi');location.reload();return;}
-        localStorage.setItem('spn_language',this.language);
-        ['site-language-select','mobile-language-select'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=this.language;});
-        ['site-currency-select','mobile-currency-select'].forEach(id=>{const e=document.getElementById(id);if(e){e.classList.toggle('hidden',!this.isInternational());e.value=this.currency;}});
+        this.language=lang==='en'?'en':'vi';this.market=this.language==='en'?'intl':'vi';document.body.classList.toggle('international-mode',this.market==='intl');
+        if(this.market==='vi')this.currency='VND';
+        localStorage.setItem('spn_language',this.language);localStorage.setItem('spn_market',this.market);localStorage.setItem('spn_currency',this.currency);
+        ['site-currency-select','mobile-currency-select'].forEach(id=>{const e=document.getElementById(id);if(e){e.classList.toggle('hidden',!this.isInternational());if(this.isInternational())e.value=this.currency;}});
+        const modeLabel=this.isInternational()?'🌐 International':'🇻🇳 Việt Nam';
+        ['market-mode-label','mobile-market-mode-label'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=modeLabel+(id==='mobile-market-mode-label'?' · Region & Currency':'');});
+        document.querySelectorAll('[data-vietnam-only="true"],a[href*="zalo.me"]').forEach(el=>el.classList.toggle('hidden',this.isInternational()));
+        document.querySelectorAll('[onclick*="openTopupModal"]').forEach(el=>el.classList.toggle('hidden',this.isInternational()));
+        const userBalance=document.getElementById('header-user-balance');if(userBalance)userBalance.classList.toggle('hidden',this.isInternational());
+        document.querySelectorAll('[data-market-label]').forEach(el=>{el.textContent=this.isInternational()?el.dataset.enLabel:el.dataset.viLabel;});
         document.querySelectorAll('[data-intro-vi]').forEach(e=>e.classList.toggle('hidden',this.isInternational()));
         document.querySelectorAll('[data-intro-en]').forEach(e=>e.classList.toggle('hidden',!this.isInternational()));
         this.applyTranslations();
-        document.querySelectorAll('[onclick*="openTopupModal"]').forEach(el=>el.classList.toggle('hidden',this.isInternational()));
-        const userBalance=document.getElementById('header-user-balance');if(userBalance)userBalance.classList.toggle('hidden',this.isInternational());
         CatalogModule.renderProducts();
         if(['coin','robux','robux_gift'].includes(CatalogModule.currentCategory))CatalogModule.configureExchangePanel(CatalogModule.currentCategory);
         const submit=document.getElementById('checkout-submit-btn');if(submit)submit.textContent=this.t('Request order via Messenger','✅ Xác Nhận Thanh Toán Bằng Số Dư');
-        const label=document.querySelector('label[for="checkout-roblox-user"]');if(label&&this.isInternational())label.textContent='Roblox username / Order note';
       },
       setCurrency(code){
-        if(!['VND','USD','PHP','IDR','THB'].includes(code))return;
+        if(!this.isInternational()||!['USD','PHP','IDR','THB'].includes(code))return;
         this.currency=code;localStorage.setItem('spn_currency',code);
         ['site-currency-select','mobile-currency-select'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=code;});
         CatalogModule.renderProducts();if(['coin','robux','robux_gift'].includes(CatalogModule.currentCategory))CatalogModule.configureExchangePanel(CatalogModule.currentCategory);if(!document.getElementById('cart-modal').classList.contains('hidden'))CartModule.renderCartModal();
@@ -3542,7 +3589,7 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         nodes.forEach(n=>{const t=n.nodeValue.trim();if(this.labels[t])n.nodeValue=n.nodeValue.replace(t,this.labels[t]);});
         const search=document.getElementById('search-input');if(search)search.placeholder='Search dragons, code #001, potions, services...';
         const filter=document.getElementById('price-range-filter');
-        if(filter&&filter.options.length>=4){filter.options[1].textContent='Under 100,000 VND';filter.options[2].textContent='100,000–500,000 VND';filter.options[3].textContent='Over 500,000 VND';}
+        if(filter&&filter.options.length>=4){filter.options[1].textContent='Under '+this.formatDisplayPrice(100000);filter.options[2].textContent=this.formatDisplayPrice(100000)+'–'+this.formatDisplayPrice(500000);filter.options[3].textContent='Over '+this.formatDisplayPrice(500000);}
       },
       async refreshRates(){
         if(this.rateMode!=='auto')return;
@@ -3566,7 +3613,7 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
       },
       openOrder(items){
         if(!items||!items.length)return;
-        if(!Number.isFinite(this.rates[this.currency])||this.rates[this.currency]<=0){UIHelperModule.toast('Exchange rate is not available. Select VND or try again later.','error');return;}
+        if(!Number.isFinite(this.rates[this.currency])||this.rates[this.currency]<=0){UIHelperModule.toast('Exchange rate is not available. Try again later or contact Admin.','error');return;}
         const user=AuthModule.getCurrentUser(),rank=user?UIHelperModule.getUserRank(user.totalSpent,user.rankOverride):StorageModule.RANK_TIERS[0];
         const priced=items.map(i=>{const excluded=['robux','robux_gift','acc_robux'].includes(String(i.category||'').toLowerCase());const discount=excluded?0:rank.discount;return {...i,price:Math.round((Number(i.price)||0)*(1-discount/100))};});
         const rows=priced.map(i=>{const p=Number(i.price)||0,q=Math.max(1,Number(i.qty)||1);return `<tr class="border-b border-purple-800/40"><td class="py-2 pr-2">${this.productText(i.name)}</td><td class="py-2 text-center">${q}</td><td class="py-2 text-right">${this.formatDisplayPrice(p)}</td><td class="py-2 text-right">${this.formatDisplayPrice(p*q)}</td></tr>`;}).join('');
@@ -3604,6 +3651,8 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
      * ============================================================ */
     window.addEventListener('DOMContentLoaded', async () => {
       InternationalModule.loadSettings();
+      InternationalModule.language=InternationalModule.market==='intl'?'en':'vi';
+      if(InternationalModule.market==='vi')InternationalModule.currency='VND';
       InternationalModule.setLanguage(InternationalModule.language);
       ['site-currency-select','mobile-currency-select'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=InternationalModule.currency;});
       InternationalModule.showFirstLanguageChoice();
@@ -3662,12 +3711,22 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
 
   <div id="first-language-modal" class="hidden fixed inset-0 z-[9999] bg-black/85 backdrop-blur-sm items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="first-language-title">
     <div class="w-full max-w-sm rounded-3xl border border-purple-500/50 bg-[#140b2e] p-5 shadow-2xl space-y-4">
-      <div class="text-3xl text-center">🌐</div>
-      <h2 id="first-language-title" class="text-xl font-black text-center text-white">Choose your language</h2>
-      <p class="text-sm text-center text-slate-300">Choose once. You can change it later in Settings.</p>
-      <button onclick="InternationalModule.chooseFirstLanguage('vi')" class="w-full rounded-2xl border border-purple-500/40 bg-purple-900/30 p-4 text-left text-white font-bold">🇻🇳　Tiếng Việt</button>
-      <button onclick="InternationalModule.chooseFirstLanguage('en')" class="w-full rounded-2xl border border-purple-500/40 bg-purple-900/30 p-4 text-left text-white font-bold">🌐　English – International</button>
-      <p class="text-[11px] text-center text-slate-500">Your choice is saved on this device.</p>
+      <div class="text-3xl text-center">🌍</div>
+      <h2 id="first-language-title" class="text-xl font-black text-center text-white">Bạn đang ở Việt Nam hay nước ngoài?</h2>
+      <p id="market-choice-hint" class="text-sm text-center text-slate-300">Chọn khu vực để hiển thị đúng ngôn ngữ và cách đặt hàng.</p>
+      <div id="market-step-region" class="space-y-3">
+        <button onclick="InternationalModule.chooseMarket('vi')" class="w-full rounded-2xl border border-purple-500/40 bg-purple-900/30 p-4 text-left text-white font-bold">🇻🇳　Tôi ở Việt Nam</button>
+        <button onclick="InternationalModule.showCurrencyStep()" class="w-full rounded-2xl border border-cyan-500/40 bg-cyan-900/20 p-4 text-left text-white font-bold">🌐　I am outside Vietnam / Nước ngoài</button>
+      </div>
+      <div id="market-step-currency" class="hidden space-y-2">
+        <p class="text-sm text-white font-bold">Choose your currency / Chọn tiền tệ</p>
+        <button onclick="InternationalModule.chooseMarket('intl','USD')" class="w-full rounded-xl border border-purple-500/40 p-3 text-left text-white">🇺🇸　USD – US Dollar</button>
+        <button onclick="InternationalModule.chooseMarket('intl','PHP')" class="w-full rounded-xl border border-purple-500/40 p-3 text-left text-white">🇵🇭　PHP – Philippine Peso</button>
+        <button onclick="InternationalModule.chooseMarket('intl','IDR')" class="w-full rounded-xl border border-purple-500/40 p-3 text-left text-white">🇮🇩　IDR – Indonesian Rupiah</button>
+        <button onclick="InternationalModule.chooseMarket('intl','THB')" class="w-full rounded-xl border border-purple-500/40 p-3 text-left text-white">🇹🇭　THB – Thai Baht</button>
+        <button onclick="InternationalModule.backToRegionStep()" class="w-full py-2 text-xs text-slate-400">← Back</button>
+      </div>
+      <p class="text-[11px] text-center text-slate-500">Your selection is saved. You can change it later in Settings.</p>
     </div>
   </div>
 
