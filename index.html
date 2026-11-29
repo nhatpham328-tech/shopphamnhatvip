@@ -165,6 +165,25 @@
       #products-grid { gap:7px !important; }
     }
 
+  
+    /* Mobile layout: keep header controls inside viewport and prevent overlap. */
+    @media (max-width: 640px) {
+      header > div:first-child { min-height: 64px; height: auto !important; padding-top: 8px; padding-bottom: 8px; align-items: center; }
+      header > div:first-child > div:last-child { gap: 5px !important; min-width: 0; flex-wrap: nowrap; }
+      #fulong-toggle-btn { display: none !important; }
+      #market-toggle-btn { padding: 7px 8px !important; font-size: 10px !important; max-width: 118px; }
+      #market-toggle-label { white-space: nowrap; }
+      header button { flex-shrink: 0; }
+      #auth-guest-box button { padding: 7px 9px !important; font-size: 10px !important; }
+      #auth-user-box { max-width: 124px; padding: 5px 6px !important; }
+      #auth-user-box #header-user-name { max-width: 62px !important; }
+      #mobile-menu { max-height: calc(100dvh - 72px); overflow-y: auto; }
+      #admin-modal > div { max-height: 94dvh !important; padding: 12px !important; }
+      #admin-modal .admin-tab-btn { white-space: nowrap; }
+      #admin-modal .flex.flex-wrap.gap-2.shrink-0 { overflow-x: auto; flex-wrap: nowrap !important; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+      main { padding-left: 12px !important; padding-right: 12px !important; }
+    }
+
   </style>
 </head>
 <body class="bg-[#090514] text-slate-100 antialiased selection:bg-purple-500 selection:text-white">
@@ -291,8 +310,14 @@
       <div class="flex flex-wrap gap-2"><button onclick="InternationalModule.contactShop()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-black">Contact the shop</button><button onclick="InternationalModule.showPaymentNotice()" class="px-4 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-xs font-bold">USDT payment information</button></div>
     </section>
 
+    <section id="international-hero" class="hidden relative rounded-3xl bg-gradient-to-br from-[#10294a] via-[#12082b] to-[#1e0f45] border border-cyan-500/35 p-6 sm:p-10 shadow-2xl overflow-hidden space-y-5">
+      <div class="inline-flex px-3 py-1.5 rounded-full bg-cyan-900/40 border border-cyan-400/30 text-xs font-bold text-cyan-100">WELCOME TO PHAM NHAT SHOP</div>
+      <h1 class="text-3xl sm:text-5xl font-black leading-tight text-white">Roblox &amp; <span class="bg-gradient-to-r from-cyan-300 to-purple-300 bg-clip-text text-transparent">Dragon Adventures</span> Store</h1>
+      <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">Discover rare dragons, in-game coins, Robux, potions and selected game items. All products come from the same shop inventory as our Vietnam store. Prices are managed once in VND and converted to USD using the exchange rate set by the shop admin.</p>
+      <div class="flex flex-wrap gap-2"><a href="#services" class="px-5 py-3 rounded-xl bg-cyan-500 text-slate-950 font-black">Browse products</a><button onclick="InternationalModule.contactShop()" class="px-5 py-3 rounded-xl bg-white/10 border border-white/20 text-white font-bold">Contact the shop</button></div>
+    </section>
     <!-- HERO BANNER -->
-    <section class="relative rounded-3xl bg-gradient-to-br from-[#170c36] via-[#12082b] to-[#1e0f45] border border-purple-700/35 p-6 sm:p-10 shadow-2xl overflow-hidden">
+    <section id="vietnam-hero" class="relative rounded-3xl bg-gradient-to-br from-[#170c36] via-[#12082b] to-[#1e0f45] border border-purple-700/35 p-6 sm:p-10 shadow-2xl overflow-hidden">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div class="lg:col-span-7 space-y-5">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-900/50 border border-purple-500/30 text-xs font-bold text-purple-200 tracking-wide">
@@ -762,6 +787,7 @@
         <button onclick="AdminModule.switchTab('products')" data-admintab="products" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">🐉 Sản Phẩm</button>
         <button onclick="AdminModule.switchTab('users')" data-admintab="users" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">👥 Thành Viên &amp; Ban Acc</button>
         <button onclick="AdminModule.switchTab('settings')" data-admintab="settings" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">⚙️ Tỷ Giá, Thuế Card &amp; QR</button>
+        <button onclick="AdminModule.switchTab('international')" data-admintab="international" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-cyan-200">🌐 Quản Lý Quốc Tế</button>
       </div>
 
       <div id="admin-content-area" class="flex-1 overflow-y-auto pr-1 space-y-4"></div>
@@ -1169,6 +1195,8 @@
         localStorage.setItem('spn_market', this.market);
         document.documentElement.lang = this.isInternational ? 'en' : 'vi';
         document.getElementById('international-panel')?.classList.toggle('hidden', !this.isInternational);
+        document.getElementById('vietnam-hero')?.classList.toggle('hidden', this.isInternational);
+        document.getElementById('international-hero')?.classList.toggle('hidden', !this.isInternational);
         const label = document.getElementById('market-toggle-label'); if (label) label.textContent = this.isInternational ? 'Việt Nam' : 'International';
         const mobile = document.getElementById('mobile-market-toggle-label'); if (mobile) mobile.textContent = this.isInternational ? 'Switch to Vietnam' : 'Switch to International';
         const rateLabel = document.getElementById('international-rate-label'); if (rateLabel) rateLabel.textContent = `1 USD = ${new Intl.NumberFormat('en-US').format(this.rate)} VND`;
@@ -2650,7 +2678,49 @@
         else if (tab === 'products') this.renderProductsAdmin(area);
         else if (tab === 'users') { StorageModule.refreshAllUsers().then(() => this.renderUsersAdmin(area)); this.renderUsersAdmin(area); }
         else if (tab === 'settings') this.renderSettingsAdmin(area);
+        else if (tab === 'international') this.renderInternationalAdmin(area);
         this.updateBadges();
+      },
+
+      renderInternationalAdmin(area) {
+        const s = StorageModule.getSettings();
+        const intl = (s.orderGuides || {}).international || {};
+        area.innerHTML = `
+          <div class="rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-[#09233b] to-[#171039] p-4 sm:p-5 space-y-4">
+            <div><div class="text-cyan-300 text-xs font-black tracking-widest">INTERNATIONAL MANAGEMENT</div><h4 class="text-xl font-black text-white">Quản lý cửa hàng quốc tế</h4><p class="text-xs text-slate-300 mt-1">Dùng chung kho sản phẩm Việt Nam. Bạn chỉ nhập giá sản phẩm bằng VND; hệ thống quy đổi sang USD.</p></div>
+            <form onsubmit="AdminModule.saveInternationalSettings(event)" class="space-y-3">
+              <label class="block text-xs font-bold text-cyan-100">Tỷ giá (VND cho 1 USD)
+                <input id="intl-admin-rate" type="number" min="1" step="1" required value="${Number(s.usdVndRate)||26000}" class="mt-1 w-full bg-[#080f24] border border-cyan-500/40 rounded-xl px-3 py-3 text-base font-black text-white" />
+              </label>
+              <label class="block text-xs font-bold text-cyan-100">Địa chỉ ví nhận USDT BEP20
+                <input id="intl-admin-wallet" type="text" value="${(intl.walletAddress||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" placeholder="0x..." class="mt-1 w-full bg-[#080f24] border border-cyan-500/40 rounded-xl px-3 py-3 text-sm text-white" />
+              </label>
+              <label class="block text-xs font-bold text-cyan-100">Link ảnh QR USDT (HTTPS)
+                <input id="intl-admin-qr" type="url" value="${(intl.qrUrl||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" placeholder="https://..." class="mt-1 w-full bg-[#080f24] border border-cyan-500/40 rounded-xl px-3 py-3 text-sm text-white" />
+              </label>
+              <div class="rounded-xl bg-black/20 p-3 text-xs text-slate-300 space-y-1"><p><b class="text-white">Tách biệt tài chính:</b> ví VND hiện tại không bị thay đổi. Ví USDT chỉ được kích hoạt sau khi backend được kiểm tra và kết nối.</p><p>Không xác nhận nạp tiền chỉ dựa trên ảnh chụp. Cần xác minh TXID và số tiền trên mạng BNB Smart Chain.</p></div>
+              <button class="w-full py-3 rounded-xl bg-cyan-500 text-slate-950 font-black">Lưu cấu hình quốc tế</button>
+            </form>
+          </div>`;
+      },
+      async saveInternationalSettings(e) {
+        e.preventDefault();
+        const rate = Number(document.getElementById('intl-admin-rate').value);
+        const walletAddress = document.getElementById('intl-admin-wallet').value.trim();
+        const qrUrl = document.getElementById('intl-admin-qr').value.trim();
+        if (!Number.isFinite(rate) || rate < 1) return UIHelperModule.toast('Tỷ giá không hợp lệ.', 'error');
+        if (qrUrl && !qrUrl.startsWith('https://')) return UIHelperModule.toast('Link QR phải bắt đầu bằng https://.', 'error');
+        const current = StorageModule.getSettings();
+        const international = { ...((current.orderGuides || {}).international || {}), usdVndRate: rate, walletAddress, qrUrl };
+        const orderGuides = { ...(current.orderGuides || {}), international };
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from('shop_settings').update({ order_guides: orderGuides, updated_at: new Date().toISOString() }).eq('id', 1);
+          if (error) return UIHelperModule.toast('Chưa lưu được cấu hình: ' + error.message, 'error');
+        }
+        StorageModule.state.settings = { ...current, usdVndRate: rate, orderGuides };
+        localStorage.setItem('spn_local_settings', JSON.stringify(StorageModule.state.settings));
+        InternationalModule.setMarket(InternationalModule.market);
+        UIHelperModule.toast('Đã lưu tỷ giá và cấu hình quốc tế.', 'success');
       },
 
       async copyOrderText(text, successMessage) {
