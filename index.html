@@ -1209,7 +1209,8 @@
         grid.innerHTML = products.map(p => {
           const category = p.category === 'dragon' ? 'Rare Dragons' : p.category === 'pot' ? 'Potions & Items' : p.category === 'coin' ? 'In-game Coins' : p.category === 'acc_robux' ? 'Roblox Accounts' : 'Game Services';
           const title = esc(p.name);
-          const desc = p.category === 'dragon' ? 'Rare Dragon Adventures collectible. Contact the shop to confirm details and availability.' : p.category === 'pot' ? 'Dragon Adventures potion or in-game item. Contact the shop for details and availability.' : p.category === 'coin' ? 'In-game currency service. Contact the shop for delivery details.' : p.category === 'acc_robux' ? 'Roblox account listing. Contact the shop for account details and availability.' : 'Game item or service. Contact the shop for details and availability.';
+          const defaultDesc = p.category === 'dragon' ? 'Rare Dragon Adventures collectible. Contact the shop to confirm details and availability.' : p.category === 'pot' ? 'Dragon Adventures potion or in-game item. Contact the shop for details and availability.' : p.category === 'coin' ? 'In-game currency service. Contact the shop for delivery details.' : p.category === 'acc_robux' ? 'Roblox account listing. Contact the shop for account details and availability.' : 'Game item or service. Contact the shop for details and availability.';
+          const desc = esc(p.desc || defaultDesc);
           const image = /^https:\/\//i.test(p.imageUrl || '') ? `<img src="${esc(p.imageUrl)}" alt="${title}" loading="lazy" class="absolute inset-0 w-full h-full object-contain p-2" onerror="this.remove()">` : '';
           const contactText = encodeURIComponent(`Hello Shop Pham Nhat! I am interested in: ${p.name}. Listed price: ${this.money(p.price)}. Is it available?`);
           return `<article class="rounded-2xl sm:rounded-3xl bg-[#130a2b] border border-cyan-700/30 overflow-hidden flex flex-col shadow-xl"><div class="relative aspect-square bg-gradient-to-br from-[#231152] to-[#120829] flex items-center justify-center">${image}<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/70 border border-cyan-400/40 text-cyan-200 text-[10px] font-bold">${category}</span></div><div class="p-3 sm:p-4 flex-1"><h3 class="font-extrabold text-sm sm:text-base text-white">${title}</h3><p class="mt-1 text-xs text-slate-400 line-clamp-3">${desc}</p><div class="mt-3 text-lg font-black text-emerald-300">${this.money(p.price)}</div><div class="text-[10px] text-slate-500">Reference price · confirmed by shop</div></div><div class="p-3 pt-0"><a href="https://m.me/61591895926227?ref=${contactText}" target="_blank" rel="noopener" class="block text-center px-3 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white text-xs font-black">Contact to Order</a></div></article>`;
@@ -3478,22 +3479,33 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
           return;
         }
 
-        const { error } = await supabaseClient
+        const baseSettingsPayload = {
+          coin_per_10k: coinPer10k,
+          robux_per_10k: robuxPer10k,
+          robux_gift_per_10k: robuxGiftPer10k,
+          qr_url: qrUrl,
+          card_fees: updatedFees,
+          order_guides: orderGuides,
+          updated_at: new Date().toISOString()
+        };
+
+        // Ưu tiên lưu tỷ giá vào cột riêng. Nếu database chưa chạy migration,
+        // tự động lưu tỷ giá trong JSONB order_guides để không làm hỏng thao tác lưu Admin.
+        let { error } = await supabaseClient
           .from('shop_settings')
-          .update({
-            coin_per_10k: coinPer10k,
-            robux_per_10k: robuxPer10k,
-            robux_gift_per_10k: robuxGiftPer10k,
-            qr_url: qrUrl,
-            card_fees: updatedFees,
-            order_guides: orderGuides,
-            international_usd_vnd_rate: internationalRate,
-            updated_at: new Date().toISOString()
-          })
+          .update({ ...baseSettingsPayload, international_usd_vnd_rate: internationalRate })
           .eq('id', 1);
 
+        if (error && /international_usd_vnd_rate|column .* does not exist|schema cache/i.test(error.message || '')) {
+          console.warn('Chưa có cột international_usd_vnd_rate; dùng order_guides.international.usdVndRate tạm thời.');
+          ({ error } = await supabaseClient
+            .from('shop_settings')
+            .update(baseSettingsPayload)
+            .eq('id', 1));
+        }
+
         if (error) {
-          UIHelperModule.toast(error.message, 'error');
+          UIHelperModule.toast('Không lưu được cấu hình: ' + error.message, 'error');
           return;
         }
 
