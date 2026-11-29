@@ -165,6 +165,13 @@
       #products-grid { gap:7px !important; }
     }
 
+    body.international-mode #top, body.international-mode main, body.international-mode footer { display:none !important; }
+    body.international-mode header nav,
+    body.international-mode #fulong-toggle-btn,
+    body.international-mode #cart-header-btn,
+    body.international-mode #auth-guest-box,
+    body.international-mode #auth-user-box { display:none !important; }
+    body.international-mode #international-showroom { display:block !important; }
   </style>
 </head>
 <body class="bg-[#090514] text-slate-100 antialiased selection:bg-purple-500 selection:text-white">
@@ -218,7 +225,7 @@
         </button>
 
         <!-- Giỏ Hàng -->
-        <button onclick="CartModule.openCartModal()" class="relative flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#180e36] hover:bg-[#22144b] border border-purple-700/40 text-sm font-semibold transition">
+        <button id="cart-header-btn" onclick="CartModule.openCartModal()" class="relative flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#180e36] hover:bg-[#22144b] border border-purple-700/40 text-sm font-semibold transition">
           <svg class="w-4 h-4 text-purple-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
           </svg>
@@ -248,7 +255,7 @@
           </button>
         </div>
 
-        <button onclick="UIHelperModule.toggleMobileMenu()" class="lg:hidden p-2 rounded-xl bg-[#180e36] border border-purple-700/40 text-purple-200">
+        <button id="mobile-menu-toggle" onclick="UIHelperModule.toggleMobileMenu()" class="lg:hidden p-2 rounded-xl bg-[#180e36] border border-purple-700/40 text-purple-200">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
           </svg>
@@ -258,6 +265,7 @@
 
     <!-- Menu Mobile xổ xuống -->
     <div id="mobile-menu" class="hidden lg:hidden bg-[#110826] border-b border-purple-800/50 px-4 py-3 space-y-2 text-sm">
+      <button onclick="IntlModule.toggle()" class="w-full text-left py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600/25 to-cyan-600/20 border border-cyan-400/40 text-cyan-200 font-black">🌎 International Version / Tiếng Việt</button>
       <a href="#services" onclick="UIHelperModule.toggleMobileMenu()" class="block py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium">🐉 Danh Mục Dịch Vụ</a>
       <button onclick="UIHelperModule.toggleMobileMenu(); UIHelperModule.openTopupModal('qr')" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium">💳 Nạp Số Dư (QR / Thẻ Cào)</button>
       <button onclick="UIHelperModule.toggleMobileMenu(); OrderModule.openOrdersModal()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium">📦 Đơn Hàng &amp; Hỗ Trợ</button>
@@ -274,6 +282,24 @@
   <!-- ========================================================= -->
   <!-- NỘI DUNG CHÍNH (MAIN)                                     -->
   <!-- ========================================================= -->
+  <section id="international-showroom" class="hidden max-w-7xl mx-auto px-3 sm:px-6 py-8 sm:py-12 space-y-8">
+    <div class="rounded-3xl border border-cyan-400/30 bg-gradient-to-br from-[#17113b] via-[#100b29] to-[#09243a] p-6 sm:p-10 shadow-2xl">
+      <div class="text-xs font-black tracking-[.2em] text-cyan-300 uppercase">Shop Phạm Nhật · International</div>
+      <h1 class="mt-3 text-3xl sm:text-5xl font-black text-white">Roblox & Dragon Adventures Shop</h1>
+      <p class="mt-4 max-w-2xl text-sm sm:text-base text-slate-300">Browse our available items and services. Prices are displayed in USD for reference. To purchase, contact the shop directly to confirm availability and complete your order.</p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="px-5 py-3 rounded-xl bg-[#00B2FF] text-white font-black text-sm">Contact via Messenger</a>
+        <a href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="px-5 py-3 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-200 font-bold text-sm">Contact the shop</a>
+      </div>
+      <p id="intl-rate-note" class="mt-4 text-xs text-slate-400">Indicative exchange rate: 1 USD = 26,000 VND. Final price will be confirmed by the shop.</p>
+    </div>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div><h2 class="text-2xl font-black text-white">Available Products</h2><p class="text-sm text-slate-400 mt-1">Select an item to contact the shop. This page does not process payments.</p></div>
+      <button onclick="IntlModule.toggle()" class="px-4 py-2 rounded-xl border border-purple-500/40 bg-purple-900/30 text-purple-200 text-xs font-bold">🇻🇳 Switch to Vietnamese</button>
+    </div>
+    <div id="international-products-grid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 items-start"></div>
+  </section>
+
   <main id="top" class="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-10 space-y-10">
 
     <!-- HERO BANNER -->
@@ -1150,6 +1176,46 @@
       { id: 'p_4', name: 'Rồng Moixaura Legendary', category: 'dragon', price: 420000, desc: 'Moixaura đột biến hiếm chỉ số cao, giao dịch nhanh 24/7.', badge: 'Moixaura', color: 'text-cyan-300' }
     ];
 
+    const IntlModule = {
+      isActive: false,
+      getRate() {
+        const saved = Number(StorageModule.getSettings()?.internationalRate);
+        return Number.isFinite(saved) && saved > 0 ? saved : 26000;
+      },
+      money(vnd) {
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format((Number(vnd) || 0) / this.getRate());
+      },
+      toggle(force) {
+        this.isActive = typeof force === 'boolean' ? force : !this.isActive;
+        document.body.classList.toggle('international-mode', this.isActive);
+        document.getElementById('mobile-menu')?.classList.add('hidden');
+        if (this.isActive) this.render();
+        try { localStorage.setItem('spn_site_language', this.isActive ? 'en' : 'vi'); } catch(e) {}
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+      render() {
+        const rate = this.getRate();
+        const note = document.getElementById('intl-rate-note');
+        if (note) note.textContent = `Indicative exchange rate: 1 USD = ${rate.toLocaleString('en-US')} VND. Final price will be confirmed by the shop.`;
+        const grid = document.getElementById('international-products-grid');
+        if (!grid) return;
+        const products = StorageModule.getProducts().filter(p => p.active !== false);
+        if (!products.length) {
+          grid.innerHTML = '<div class="col-span-full text-center py-12 text-slate-400">No products are currently listed. Please contact the shop for assistance.</div>';
+          return;
+        }
+        const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        grid.innerHTML = products.map(p => {
+          const category = p.category === 'dragon' ? 'Rare Dragons' : p.category === 'pot' ? 'Potions & Items' : p.category === 'coin' ? 'In-game Coins' : p.category === 'acc_robux' ? 'Roblox Accounts' : 'Game Services';
+          const title = esc(p.name);
+          const desc = p.category === 'dragon' ? 'Rare Dragon Adventures collectible. Contact the shop to confirm details and availability.' : p.category === 'pot' ? 'Dragon Adventures potion or in-game item. Contact the shop for details and availability.' : p.category === 'coin' ? 'In-game currency service. Contact the shop for delivery details.' : p.category === 'acc_robux' ? 'Roblox account listing. Contact the shop for account details and availability.' : 'Game item or service. Contact the shop for details and availability.';
+          const image = /^https:\/\//i.test(p.imageUrl || '') ? `<img src="${esc(p.imageUrl)}" alt="${title}" loading="lazy" class="absolute inset-0 w-full h-full object-contain p-2" onerror="this.remove()">` : '';
+          const contactText = encodeURIComponent(`Hello Shop Pham Nhat! I am interested in: ${p.name}. Listed price: ${this.money(p.price)}. Is it available?`);
+          return `<article class="rounded-2xl sm:rounded-3xl bg-[#130a2b] border border-cyan-700/30 overflow-hidden flex flex-col shadow-xl"><div class="relative aspect-square bg-gradient-to-br from-[#231152] to-[#120829] flex items-center justify-center">${image}<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/70 border border-cyan-400/40 text-cyan-200 text-[10px] font-bold">${category}</span></div><div class="p-3 sm:p-4 flex-1"><h3 class="font-extrabold text-sm sm:text-base text-white">${title}</h3><p class="mt-1 text-xs text-slate-400 line-clamp-3">${desc}</p><div class="mt-3 text-lg font-black text-emerald-300">${this.money(p.price)}</div><div class="text-[10px] text-slate-500">Reference price · confirmed by shop</div></div><div class="p-3 pt-0"><a href="https://m.me/61591895926227?ref=${contactText}" target="_blank" rel="noopener" class="block text-center px-3 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white text-xs font-black">Contact to Order</a></div></article>`;
+        }).join('');
+      }
+    };
+
     const StorageModule = {
       state: {
         user: null,
@@ -1158,6 +1224,7 @@
           coinPer10k: 100000,
           robuxPer10k: 80,
           robuxGiftPer10k: 80,
+          internationalRate: 26000,
           qrUrl: 'https://img.vietqr.io/image/MB-0395033213-compact2.png?accountName=PHAM%20MINH%20NHAT',
           cardFees: { Viettel: 16.5, Vinaphone: 16, Garena: 16.5, Zing: 16.5 },
           orderGuides: {
@@ -1204,7 +1271,8 @@
               robuxGiftPer10k: Number(settingsData.robux_gift_per_10k) || 80,
               qrUrl: settingsData.qr_url,
               cardFees: settingsData.card_fees || { Viettel: 16.5, Vinaphone: 16, Garena: 16.5, Zing: 16.5 },
-              orderGuides: { ...this.state.settings.orderGuides, ...(settingsData.order_guides || {}) }
+              orderGuides: { ...this.state.settings.orderGuides, ...(settingsData.order_guides || {}) },
+              internationalRate: Number(settingsData.order_guides?.international?.usdVndRate) || 26000
             };
           }
 
@@ -3331,6 +3399,13 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
               </div>
             </div>
 
+            <div class="p-4 rounded-2xl bg-[#0d0622] border border-cyan-500/40 space-y-3">
+              <h4 class="text-xs font-black text-cyan-300 uppercase">🌎 International showroom · USD reference rate</h4>
+              <p class="text-[11px] text-slate-400">Giá quốc tế chỉ để tham khảo; khách sẽ liên hệ Shop để xác nhận giá và giao dịch bên ngoài. Không can thiệp ví, giỏ hàng hay thanh toán VND.</p>
+              <label for="set-international-rate" class="block text-xs font-bold text-slate-300">Exchange rate (VND per 1 USD)</label>
+              <input id="set-international-rate" type="number" min="1" step="1" required value="${Number(s.internationalRate) || 26000}" class="w-full bg-[#160d33] border border-cyan-700/40 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+
             <div class="p-4 rounded-2xl bg-[#0d0622] border border-purple-700/40 space-y-4">
               <h4 class="text-xs font-black text-emerald-400 uppercase">📦 Hướng dẫn đặt hàng theo từng dịch vụ</h4>
               <p class="text-[11px] text-slate-400">Admin có thể sửa nội dung và link ảnh riêng cho Rồng, Coin, Robux và Pot. Khách sẽ thấy đúng hướng dẫn theo sản phẩm trong chi tiết đơn hàng.</p>
@@ -3365,6 +3440,8 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         const robuxPer10k = Number(document.getElementById('set-robux-rate').value) || 80;
         const robuxGiftPer10k = Number(document.getElementById('set-robux-gift-rate').value) || 80;
         const qrUrl = document.getElementById('set-qr-url').value.trim();
+        const internationalRate = Number(document.getElementById('set-international-rate')?.value) || 26000;
+        if (internationalRate < 1 || internationalRate > 10000000) { UIHelperModule.toast('Tỷ giá USD/VND không hợp lệ.', 'error'); return; }
         const orderGuides = {};
         for (const key of ['dragon', 'coin', 'robux', 'pot']) {
           const imageUrl = document.getElementById(`guide-${key}-image`).value.trim();
@@ -3379,6 +3456,8 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
           };
         }
 
+        orderGuides.international = { usdVndRate: internationalRate };
+
         if (!qrUrl.startsWith('https://')) {
           UIHelperModule.toast('Link ảnh QR bắt buộc phải dùng giao thức https://!', 'error');
           return;
@@ -3391,7 +3470,7 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         }
 
         if (!supabaseClient) {
-          StorageModule.state.settings = { ...current, coinPer10k, robuxPer10k, robuxGiftPer10k, qrUrl, cardFees: updatedFees, orderGuides };
+          StorageModule.state.settings = { ...current, coinPer10k, robuxPer10k, robuxGiftPer10k, internationalRate, qrUrl, cardFees: updatedFees, orderGuides };
           localStorage.setItem('spn_local_settings', JSON.stringify(StorageModule.state.settings));
           CatalogModule.renderProducts();
           UIHelperModule.toast('✅ Đã lưu cấu hình hệ thống!', 'success');
@@ -3431,6 +3510,7 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
       await StorageModule.syncUserData();
       AuthModule.syncHeaderUI();
       CatalogModule.setCategory('all');
+      if (localStorage.getItem('spn_site_language') === 'en') IntlModule.toggle(true);
 
       supabaseClient?.auth.onAuthStateChange(async (event) => {
         if (event === 'SIGNED_OUT') {
