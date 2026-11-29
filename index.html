@@ -213,7 +213,7 @@
 
       <div class="hidden sm:flex items-center gap-1.5">
         <select id="site-language-select" aria-label="Language" onchange="InternationalModule.setLanguage(this.value)" class="max-w-[104px] bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-[11px] text-white"><option value="vi">🇻🇳 Việt Nam</option><option value="en">🌐 International</option></select>
-        <select id="site-currency-select" aria-label="Currency" onchange="InternationalModule.setCurrency(this.value)" class="hidden max-w-[92px] bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-[11px] text-white"><option value="VND">VND – Vietnamese Dong</option><option value="USD">USD – US Dollar</option><option value="PHP">PHP – Philippine Peso</option><option value="IDR">IDR – Indonesian Rupiah</option><option value="THB">THB – Thai Baht</option></select>
+        <select id="site-currency-select" aria-label="Currency" onchange="InternationalModule.setCurrency(this.value)" class="hidden max-w-[92px] bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-[11px] text-white"><option value="VND">🇻🇳 VND</option><option value="USD">🇺🇸 USD</option><option value="PHP">🇵🇭 PHP</option><option value="IDR">🇮🇩 IDR</option><option value="THB">🇹🇭 THB</option></select>
       </div>
       <!-- Khu vực Nút Bật/Tắt Fulong, Giỏ Hàng & Tài Khoản -->
       <div class="flex items-center gap-1.5 sm:gap-2">
@@ -264,9 +264,10 @@
 
     <!-- Menu Mobile xổ xuống -->
     <div id="mobile-menu" class="hidden lg:hidden bg-[#110826] border-b border-purple-800/50 px-4 py-3 space-y-2 text-sm">
+      <div class="text-[11px] font-bold text-purple-300 pb-1">⚙️ SETTINGS · LANGUAGE & CURRENCY</div>
       <div class="grid grid-cols-2 gap-2 pb-2">
         <select id="mobile-language-select" aria-label="Language" onchange="InternationalModule.setLanguage(this.value)" class="bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-xs text-white"><option value="vi">🇻🇳 Việt Nam</option><option value="en">🌐 International</option></select>
-        <select id="mobile-currency-select" aria-label="Currency" onchange="InternationalModule.setCurrency(this.value)" class="hidden bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-xs text-white"><option value="VND">VND</option><option value="USD">USD</option><option value="PHP">PHP</option><option value="IDR">IDR</option><option value="THB">THB</option></select>
+        <select id="mobile-currency-select" aria-label="Currency" onchange="InternationalModule.setCurrency(this.value)" class="hidden bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-xs text-white"><option value="VND">🇻🇳 VND</option><option value="USD">🇺🇸 USD</option><option value="PHP">🇵🇭 PHP</option><option value="IDR">🇮🇩 IDR</option><option value="THB">🇹🇭 THB</option></select>
       </div>
       <a href="#services" onclick="UIHelperModule.toggleMobileMenu()" class="block py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium">🐉 Danh Mục Dịch Vụ</a>
       <button onclick="UIHelperModule.toggleMobileMenu(); UIHelperModule.openTopupModal('qr')" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium">💳 Nạp Số Dư (QR / Thẻ Cào)</button>
@@ -430,18 +431,19 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-end">
           <div class="space-y-2">
-            <label for="vnd-input" class="block text-xs sm:text-sm font-semibold text-slate-300">Nhập số tiền VND</label>
+            <label id="exchange-input-label" for="vnd-input" class="block text-xs sm:text-sm font-semibold text-slate-300">Nhập số tiền VND</label>
             <div class="relative">
               <input
                 type="text"
                 inputmode="numeric"
                 id="vnd-input"
                 value="50.000"
+                inputmode="decimal"
                 oninput="CatalogModule.handleExchangeInput()"
                 placeholder="Ví dụ: 100.000"
                 class="w-full bg-[#0d0622] border border-purple-500/50 rounded-2xl px-4 py-3.5 text-lg font-black text-white focus:outline-none focus:border-purple-400"
               />
-              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-purple-300 bg-purple-900/50 px-2.5 py-1 rounded-lg">VNĐ</span>
+              <span id="exchange-input-currency" class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-purple-300 bg-purple-900/50 px-2.5 py-1 rounded-lg">VND</span>
             </div>
           </div>
 
@@ -458,7 +460,7 @@
 
         <div class="pt-3 border-t border-purple-800/40 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span class="text-xs text-slate-400 block">Thanh toán dự kiến:</span>
+            <span id="exchange-payment-label" class="text-xs text-slate-400 block">Thanh toán dự kiến:</span>
             <div id="exchange-final-price-box" class="flex items-center gap-2 mt-0.5">
               <span id="exchange-final-price" class="text-xl font-black text-white">50.000đ</span>
             </div>
@@ -1791,74 +1793,70 @@
         const isCoin = type === 'coin';
         const isGift = type === 'robux_gift';
         const rate = isCoin ? settings.coinPer10k : (isGift ? settings.robuxGiftPer10k : settings.robuxPer10k);
-
+        const intl = InternationalModule;
+        const currency = intl.currency || 'VND';
+        const flag = intl.currencyFlags[currency] || '💱';
         document.getElementById('exchange-icon-box').innerHTML = isCoin
           ? `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#F59E0B"/><circle cx="12" cy="12" r="7.5" fill="#FBBF24" stroke="#FEF08A" stroke-width="1.2"/><path d="M12 7.5v9M9.5 10c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 2-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2" stroke="#92400E" stroke-width="1.6" stroke-linecap="round"/></svg>`
           : `<span class="w-8 h-8 rounded-lg bg-emerald-500 text-white font-black text-sm flex items-center justify-center shadow">R$</span>`;
-
-        document.getElementById('exchange-title').textContent = isCoin ? 'Quy Đổi Coin Dragon Adventures' : (isGift ? 'Gift Game Pass mọi game và Robux 120H' : 'Robux 1S – Quốc tế');
+        const title = isCoin ? 'Dragon Adventures Coin Converter' : (isGift ? 'Gift Game Pass & Robux 120H' : 'Robux 1S – International');
+        document.getElementById('exchange-title').textContent = intl.isInternational() ? title : (isCoin ? 'Quy Đổi Coin Dragon Adventures' : (isGift ? 'Gift Game Pass mọi game và Robux 120H' : 'Robux 1S – Quốc tế'));
         const vipNote = document.getElementById('exchange-vip-note');
-        if (vipNote) vipNote.classList.toggle('hidden', !isCoin);
-
-        document.getElementById('exchange-subtitle').textContent = isCoin
-          ? `Tỷ giá hiện tại: 10.000đ = ${UIHelperModule.formatDots(rate)} Coin`
-          : `Tỷ giá hiện tại: 10.000đ = ${UIHelperModule.formatDots(rate)} R$ ${isGift ? '• Gift Game Pass mọi game • Robux 120H' : '• Robux 1S – Quốc tế • Nhận Robux nhanh'}`;
-
-        document.getElementById('exchange-output-label').textContent = isCoin ? 'Số Coin nhận được' : 'Số Robux nhận được';
+        if (vipNote) { vipNote.classList.toggle('hidden', !isCoin); vipNote.textContent = intl.t('Automatic VIP discount applied','Ưu đãi VIP tự động áp dụng'); }
+        document.getElementById('exchange-subtitle').textContent = intl.isInternational()
+          ? `Base rate: 10,000 VND = ${UIHelperModule.formatDots(rate)} ${isCoin ? 'Coins' : 'R$'} · Prices shown in ${flag} ${currency}`
+          : `Tỷ giá gốc: 10.000đ = ${UIHelperModule.formatDots(rate)} ${isCoin ? 'Coin' : 'R$'} · Hiển thị theo ${currency}`;
+        document.getElementById('exchange-input-label').textContent = intl.t(`Enter amount in ${currency}`, `Nhập số tiền ${currency}`);
+        document.getElementById('exchange-input-currency').textContent = currency;
+        document.getElementById('exchange-output-label').textContent = intl.t(isCoin ? 'Coins you will receive' : 'Robux you will receive', isCoin ? 'Số Coin nhận được' : 'Số Robux nhận được');
         document.getElementById('exchange-unit-badge').textContent = isCoin ? 'COIN' : 'R$ ROBUX';
-
+        document.getElementById('exchange-payment-label').textContent = intl.t('Estimated total:', 'Thanh toán dự kiến:');
         const presets = [20000, 50000, 100000, 200000, 500000];
-        document.getElementById('exchange-quick-presets').innerHTML = presets.map(val => `
-          <button onclick="CatalogModule.setQuickVnd(${val})" class="px-3.5 py-2 rounded-xl bg-[#160d33] hover:bg-purple-700/40 border border-purple-700/40 text-xs font-bold text-purple-200 transition">
-            ${UIHelperModule.formatMoney(val)}
-          </button>
-        `).join('');
-
+        document.getElementById('exchange-quick-presets').innerHTML = presets.map(val => {
+          const display = intl.convertVndToCurrency(val);
+          return `<button onclick="CatalogModule.setQuickVnd(${val})" class="px-3.5 py-2 rounded-xl bg-[#160d33] hover:bg-purple-700/40 border border-purple-700/40 text-xs font-bold text-purple-200 transition">${display}</button>`;
+        }).join('');
         this.handleExchangeInput();
       },
 
       setQuickVnd(amount) {
         const input = document.getElementById('vnd-input');
-        input.value = UIHelperModule.formatDots(amount);
+        if (!input) return;
+        input.value = InternationalModule.formatCurrencyInput(InternationalModule.convertVndToCurrencyNumber(amount));
         this.handleExchangeInput();
       },
 
       handleExchangeInput() {
         const input = document.getElementById('vnd-input');
         if (!input) return;
-
-        const amount = UIHelperModule.parseDots(input.value);
-        input.value = amount > 0 ? UIHelperModule.formatDots(amount) : '';
-
+        const enteredAmount = InternationalModule.parseCurrencyInput(input.value);
+        input.value = enteredAmount > 0 ? InternationalModule.formatCurrencyInput(enteredAmount) : '';
+        const amountVnd = InternationalModule.convertCurrencyToVnd(enteredAmount);
         const settings = StorageModule.getSettings();
         const isCoin = this.currentCategory === 'coin';
         const isGift = this.currentCategory === 'robux_gift';
         const rate = isCoin ? settings.coinPer10k : (isGift ? settings.robuxGiftPer10k : settings.robuxPer10k);
-        const received = Math.floor((amount / 10000) * rate);
-
+        const received = Math.floor((amountVnd / 10000) * rate);
         document.getElementById('exchange-output-value').textContent = UIHelperModule.formatDots(received);
-
         const user = AuthModule.getCurrentUser();
         const rank = user ? UIHelperModule.getUserRank(user.totalSpent, user.rankOverride) : StorageModule.RANK_TIERS[0];
         const discountPct = isCoin ? rank.discount : 0;
-        const finalPrice = Math.round(amount * (1 - discountPct / 100));
-
+        const finalPriceVnd = Math.round(amountVnd * (1 - discountPct / 100));
+        const finalDisplay = InternationalModule.formatDisplayPrice(finalPriceVnd);
+        const originalDisplay = InternationalModule.formatDisplayPrice(amountVnd);
         const priceBox = document.getElementById('exchange-final-price-box');
-        if (discountPct > 0 && amount > 0) {
-          priceBox.innerHTML = `
-            <span class="text-sm text-slate-400 line-through">${UIHelperModule.formatMoney(amount)}</span>
-            <span class="text-xl font-black text-emerald-400">${UIHelperModule.formatMoney(finalPrice)}</span>
-            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">-${discountPct}% ${rank.name}</span>
-          `;
+        if (discountPct > 0 && amountVnd > 0) {
+          priceBox.innerHTML = `<span class="text-sm text-slate-400 line-through">${originalDisplay}</span><span class="text-xl font-black text-emerald-400">${finalDisplay}</span><span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">-${discountPct}% ${rank.name}</span>`;
         } else {
-          priceBox.innerHTML = `<span class="text-xl font-black text-white">${UIHelperModule.formatMoney(amount)}</span>`;
+          priceBox.innerHTML = `<span class="text-xl font-black text-white">${finalDisplay}</span>`;
         }
       },
 
       async addExchangeToCart(buyNow = false) {
-        const amount = UIHelperModule.parseDots(document.getElementById('vnd-input').value);
+        const enteredAmount = InternationalModule.parseCurrencyInput(document.getElementById('vnd-input').value);
+        const amount = Math.round(InternationalModule.convertCurrencyToVnd(enteredAmount));
         if (amount < 10000) {
-          UIHelperModule.toast('Số tiền quy đổi tối thiểu là 10.000đ!', 'error');
+          UIHelperModule.toast(InternationalModule.t('Minimum converter amount is 10,000 VND equivalent.','Số tiền quy đổi tối thiểu là 10.000đ!'), 'error');
           return;
         }
         const settings = StorageModule.getSettings();
@@ -1866,7 +1864,6 @@
         const isGift = this.currentCategory === 'robux_gift';
         const rate = isCoin ? settings.coinPer10k : (isGift ? settings.robuxGiftPer10k : settings.robuxPer10k);
         const received = Math.floor((amount / 10000) * rate);
-
         const item = {
           id: 'ex_' + amount + '_' + (isCoin ? 'coin' : (isGift ? 'robux_gift' : 'robux')),
           name: isCoin ? `Gói ${UIHelperModule.formatDots(received)} Coin Dragon Adventures` : `Gói ${UIHelperModule.formatDots(received)} R$ ${isGift ? 'Gift Game Pass mọi game và Robux 120H' : 'Robux 1S – Quốc tế'}`,
@@ -1874,7 +1871,6 @@
           price: amount,
           qty: 1
         };
-
         await CartModule.addItem(item);
         if (buyNow) CartModule.openCartModal();
       },
@@ -3453,6 +3449,7 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
     const InternationalModule = {
       language: localStorage.getItem('spn_language') || 'vi',
       currency: localStorage.getItem('spn_currency') || 'USD',
+      currencyFlags: {VND:'🇻🇳',USD:'🇺🇸',PHP:'🇵🇭',IDR:'🇮🇩',THB:'🇹🇭'},
       rates: { VND: 1, USD: null, PHP: null, IDR: null, THB: null },
       rateSource: 'Unavailable', marginPct: 0, rateMode: 'auto', lastUpdated: null,
       labels: {
@@ -3476,6 +3473,24 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
       },
       isInternational(){return this.language==='en';},
       t(en,vi){return this.isInternational()?en:vi;},
+      currencyRate(){const r=this.rates[this.currency];return this.currency==='VND'?1:(Number.isFinite(r)&&r>0?r:null);},
+      parseCurrencyInput(value){
+        let raw=String(value??'').trim().replace(/[^0-9.,-]/g,'');
+        if(!raw)return 0;
+        // Inputs use a dot for grouping on VND/IDR and decimal precision for other currencies.
+        // en-US formatting is used in the input: commas are always grouping separators.
+        raw=raw.replace(/,/g,'');
+        if(['VND','IDR'].includes(this.currency)) raw=raw.replace(/\./g,'');
+        const n=Number(raw);return Number.isFinite(n)&&n>0?n:0;
+      },
+      formatCurrencyInput(value){
+        const n=Number(value)||0;
+        const digits=['VND','IDR'].includes(this.currency)?0:2;
+        return new Intl.NumberFormat('en-US',{minimumFractionDigits:0,maximumFractionDigits:digits}).format(n);
+      },
+      convertCurrencyToVnd(amount){const rate=this.currencyRate();return rate?Number(amount||0)*rate:0;},
+      convertVndToCurrencyNumber(vnd){const rate=this.currencyRate();return rate?Number(vnd||0)/rate:0;},
+      convertVndToCurrency(vnd){return this.formatDisplayPrice(vnd);},
       productText(v){
         if(!this.isInternational()||!v)return v||'';
         const pairs=[
@@ -3495,6 +3510,8 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         const digits=['IDR','VND'].includes(this.currency)?0:2;
         return new Intl.NumberFormat('en-US',{style:'currency',currency:this.currency,minimumFractionDigits:digits,maximumFractionDigits:digits}).format(Number(vnd)/rate);
       },
+      chooseFirstLanguage(lang){localStorage.setItem('spn_language_choice_done','1');this.setLanguage(lang);const modal=document.getElementById('first-language-modal');if(modal){modal.classList.add('hidden');modal.classList.remove('flex');}},
+      showFirstLanguageChoice(){if(localStorage.getItem('spn_language_choice_done'))return;const modal=document.getElementById('first-language-modal');if(modal){modal.classList.remove('hidden');modal.classList.add('flex');}},
       setLanguage(lang){
         const previous=this.language;
         this.language=lang==='en'?'en':'vi';
@@ -3508,6 +3525,7 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         document.querySelectorAll('[onclick*="openTopupModal"]').forEach(el=>el.classList.toggle('hidden',this.isInternational()));
         const userBalance=document.getElementById('header-user-balance');if(userBalance)userBalance.classList.toggle('hidden',this.isInternational());
         CatalogModule.renderProducts();
+        if(['coin','robux','robux_gift'].includes(CatalogModule.currentCategory))CatalogModule.configureExchangePanel(CatalogModule.currentCategory);
         const submit=document.getElementById('checkout-submit-btn');if(submit)submit.textContent=this.t('Request order via Messenger','✅ Xác Nhận Thanh Toán Bằng Số Dư');
         const label=document.querySelector('label[for="checkout-roblox-user"]');if(label&&this.isInternational())label.textContent='Roblox username / Order note';
       },
@@ -3515,7 +3533,7 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         if(!['VND','USD','PHP','IDR','THB'].includes(code))return;
         this.currency=code;localStorage.setItem('spn_currency',code);
         ['site-currency-select','mobile-currency-select'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=code;});
-        CatalogModule.renderProducts();if(!document.getElementById('cart-modal').classList.contains('hidden'))CartModule.renderCartModal();
+        CatalogModule.renderProducts();if(['coin','robux','robux_gift'].includes(CatalogModule.currentCategory))CatalogModule.configureExchangePanel(CatalogModule.currentCategory);if(!document.getElementById('cart-modal').classList.contains('hidden'))CartModule.renderCartModal();
       },
       applyTranslations(){
         if(!this.isInternational())return;
@@ -3587,6 +3605,8 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
     window.addEventListener('DOMContentLoaded', async () => {
       InternationalModule.loadSettings();
       InternationalModule.setLanguage(InternationalModule.language);
+      ['site-currency-select','mobile-currency-select'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=InternationalModule.currency;});
+      InternationalModule.showFirstLanguageChoice();
       await InternationalModule.refreshRates();
       FulongMascotModule.init();
       await StorageModule.syncPublicData();
@@ -3639,5 +3659,17 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
       <p class="text-[11px] text-slate-400">No automatic payment or International wallet is available. Admin will review your screenshot and confirm the order directly.</p>
     </div>
   </div>
+
+  <div id="first-language-modal" class="hidden fixed inset-0 z-[9999] bg-black/85 backdrop-blur-sm items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="first-language-title">
+    <div class="w-full max-w-sm rounded-3xl border border-purple-500/50 bg-[#140b2e] p-5 shadow-2xl space-y-4">
+      <div class="text-3xl text-center">🌐</div>
+      <h2 id="first-language-title" class="text-xl font-black text-center text-white">Choose your language</h2>
+      <p class="text-sm text-center text-slate-300">Choose once. You can change it later in Settings.</p>
+      <button onclick="InternationalModule.chooseFirstLanguage('vi')" class="w-full rounded-2xl border border-purple-500/40 bg-purple-900/30 p-4 text-left text-white font-bold">🇻🇳　Tiếng Việt</button>
+      <button onclick="InternationalModule.chooseFirstLanguage('en')" class="w-full rounded-2xl border border-purple-500/40 bg-purple-900/30 p-4 text-left text-white font-bold">🌐　English – International</button>
+      <p class="text-[11px] text-center text-slate-500">Your choice is saved on this device.</p>
+    </div>
+  </div>
+
 </body>
 </html>
