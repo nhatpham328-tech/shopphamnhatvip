@@ -190,7 +190,7 @@
 
     /* Thẻ chọn dịch vụ: compact mobile, clear CTAs and responsive desktop. */
     .service-choice { min-width:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-    .service-choice-image { width:100%; height:clamp(105px,22vw,220px); object-fit:cover; object-position:center; background:#160d33; }
+    .service-choice-image { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:contain; object-position:center; background:#160d33; }
     .service-choice-cta { background:linear-gradient(110deg,#8b5cf6,#c026d3); color:#fff; border-radius:12px; padding:10px 12px; font-size:clamp(10px,1.5vw,14px); font-weight:900; box-shadow:0 5px 18px #7c3aed55; }
     .robux-cta { background:linear-gradient(110deg,#f59e0b,#facc15); color:#241300; box-shadow:0 5px 18px #f59e0b44; }
     .bright-action { display:inline-flex; align-items:center; justify-content:center; border-radius:12px; padding:11px 16px; font-weight:900; color:#fff; transition:transform .15s,filter .15s; }
@@ -198,7 +198,7 @@
     .support-action { background:linear-gradient(110deg,#0284c7,#38bdf8); color:#06243a; }
     @media(hover:hover) { .service-choice:hover,.bright-action:hover { transform:translateY(-3px); filter:brightness(1.12); } }
     .service-choice:active,.bright-action:active { transform:scale(.97); filter:brightness(1.15); }
-    @media(max-width:420px) { .service-choice-image {height:100px;} .service-choice-cta {padding:8px 9px;} #service-cards {gap:9px;} }
+    @media(max-width:420px) { .service-choice-image {height:auto; aspect-ratio:16/9; object-fit:contain;} .service-choice-cta {padding:8px 9px;} #service-cards {gap:9px;} .service-choice h2 {font-size:clamp(13px,3.7vw,16px)!important; line-height:1.25;} .service-choice p {font-size:clamp(10px,3vw,12px)!important; line-height:1.4;} }
 \n  </style>
 
   <style>
@@ -4678,6 +4678,33 @@
      * ============================================================ */
     const CatalogModule = {
       currentCategory: 'all',
+      currentService: 'all',
+
+      openService(service) {
+        this.currentService = service === 'robux' ? 'robux' : 'dragon';
+        this.currentCategory = 'all';
+        const home = document.getElementById('service-home');
+        const catalog = document.getElementById('services');
+        if (home) home.classList.add('hidden');
+        if (catalog) catalog.classList.remove('hidden');
+        const title = document.getElementById('catalog-service-title');
+        if (title) title.textContent = this.currentService === 'dragon' ? '🐉 DỊCH VỤ DRAGON ADVENTURES' : '🟡 DỊCH VỤ ROBUX';
+        const search = document.getElementById('search-input');
+        if (search) search.value = '';
+        ['price-range-filter','sort-filter'].forEach(id => { const el = document.getElementById(id); if (el) el.value = id === 'price-range-filter' ? 'all' : 'default'; });
+        const exchange = document.getElementById('dynamic-exchange-panel');
+        if (exchange) exchange.classList.add('hidden');
+        this.renderProducts();
+        catalog?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      },
+
+      goHome() {
+        this.currentService = 'all';
+        this.currentCategory = 'all';
+        document.getElementById('services')?.classList.add('hidden');
+        document.getElementById('service-home')?.classList.remove('hidden');
+        document.getElementById('service-home')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      },
 
       setCategory(cat) {
         this.currentCategory = cat;
