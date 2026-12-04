@@ -5607,17 +5607,32 @@
       },
 
       async removeSoldProductsFromShop(order) {
-        const soldIds=(order?.items||[]).map(i=>i.id).filter(Boolean);
-        if(!soldIds.length)return;
-        if(supabaseClient){
-          const {error}=await supabaseClient.from('products').update({active:false}).in('id',soldIds);
-          if(error) UIHelperModule.toast('Đơn đã hoàn tất nhưng chưa tự ẩn sản phẩm: '+error.message,'error');
-          else await StorageModule.syncPublicData();
-        }else{
-          StorageModule.state.products=StorageModule.state.products.filter(p=>!soldIds.includes(p.id));
-          localStorage.setItem('spn_local_products',JSON.stringify(StorageModule.state.products));
+        // Chỉ tự xóa hàng tồn kho Rồng và Acc Roblox có sẵn Robux.
+        // POT là mặt hàng đặc thù: chỉ Admin chủ động xóa thủ công.
+        const soldItems = (order?.items || []).filter(i => ['dragon', 'acc_robux'].includes(String(i.category || i.productCategory || '').toLowerCase()));
+        const soldIds = soldItems.map(i => i.id).filter(Boolean);
+        if (!soldIds.length) return;
+        try {
+          if (supabaseClient) {
+            const { data, error } = await supabaseClient.from('products')
+              .delete().in('id', soldIds).in('category', ['dragon', 'acc_robux']).select('id');
+            if (error) throw error;
+            const deletedIds = (data || []).map(x => x.id);
+            const inv = this.getInventory();
+            this.saveInventory(inv.filter(x => !deletedIds.includes(x.productId)));
+            await StorageModule.syncPublicData();
+            if (deletedIds.length < soldIds.length) {
+              UIHelperModule.toast('Đã xử lý đơn nhưng một số sản phẩm không xóa được/không thuộc Rồng hoặc Acc sẵn Robux. Kiểm tra quyền Database/RLS.', 'error');
+            }
+          } else {
+            StorageModule.state.products = StorageModule.state.products.filter(p => !(soldIds.includes(p.id) && ['dragon','acc_robux'].includes(String(p.category || '').toLowerCase())));
+            localStorage.setItem('spn_local_products', JSON.stringify(StorageModule.state.products));
+            const inv = this.getInventory();
+            this.saveInventory(inv.filter(x => !soldIds.includes(x.productId)));
+          }
+        } catch (e) {
+          UIHelperModule.toast('Đơn đã hoàn tất nhưng không xóa được sản phẩm: ' + (e.message || e), 'error');
         }
-        const inv=this.getInventory(); this.saveInventory(inv.filter(x=>!soldIds.includes(x.productId)));
       },
       async completeOrder(orderId) {
         if (this.isBusy) return;
@@ -5889,7 +5904,7 @@
         area.innerHTML = `
           <div class="p-4 rounded-2xl bg-[#0d0622] border border-purple-700/40 text-sm text-slate-300">
             <strong class="text-amber-300">Đăng sản phẩm từ Kho ảnh</strong><br>
-            Nhập ảnh vào Kho, chỉnh tên/mô tả/giá rồi chọn Đăng bán. Danh sách bên dưới tải cả sản phẩm ẩn để Admin có thể quản lý.
+            Nhập ảnh vào Kho, chỉnh tên/mô tả/giá rồi chọn Đăng bán. Xóa sản phẩm là xóa vĩnh viễn khỏi Database. Rồng và Acc sẵn Robux tự xóa khi đơn hoàn tất; POT chỉ xóa thủ công.
           </div>
           <section class="p-4 rounded-2xl bg-[#0d0622] border border-amber-500/30 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-amber-300">📦 KHO ẢNH HÀNG LOẠT (Rồng / POT)</h3><span id="inv-summary" class="text-xs text-slate-400"></span></div>
@@ -5903,7 +5918,7 @@
             <div class="flex flex-wrap gap-2"><button type="button" onclick="AdminModule.importInventoryUrls()" class="rounded-xl bg-amber-500 text-slate-950 font-bold text-xs px-4 py-2">Nhập link vào kho</button><button type="button" onclick="AdminModule.clearInventoryInput()" class="rounded-xl bg-slate-700 text-white font-bold text-xs px-3 py-2">Xóa ô nhập</button><span id="inv-import-msg" class="text-xs text-slate-400 self-center"></span></div>
             <div id="inv-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div><div id="inv-pagination" class="flex justify-center gap-2"></div>
           </section>
-          <h3 class="text-sm font-black text-white mt-4">Sản phẩm trong Database (${products.length})</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-4"><h3 class="text-sm font-black text-white">Sản phẩm trong Database (${products.length})</h3><button onclick="AdminModule.cleanupHiddenStockProducts()" class="rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-bold text-xs px-3 py-2">🧹 Dọn vĩnh viễn Rồng / Acc đã ẩn</button></div>
           <div class="space-y-2">
             ${products.map(p => `
               <div class="p-3 rounded-2xl bg-[#0d0622] border border-purple-800/40 flex items-center justify-between gap-2 text-xs">
@@ -6057,19 +6072,53 @@
       },
 
       async deleteProduct(id) {
-        if (!supabaseClient) {
-          StorageModule.state.products = StorageModule.state.products.filter(p => p.id !== id);
-          localStorage.setItem('spn_local_products', JSON.stringify(StorageModule.state.products));
+        if (!confirm('XÓA VĨNH VIỄN sản phẩm này khỏi Database và kho ảnh liên kết? Không thể khôi phục.')) return;
+        try {
+          if (!supabaseClient) {
+            StorageModule.state.products = StorageModule.state.products.filter(p => p.id !== id);
+            localStorage.setItem('spn_local_products', JSON.stringify(StorageModule.state.products));
+          } else {
+            const { data, error } = await supabaseClient.from('products').delete().eq('id', id).select('id');
+            if (error) throw error;
+            if (!data || !data.length) throw new Error('Không tìm thấy sản phẩm hoặc Database/RLS không cho phép xóa.');
+            await StorageModule.syncPublicData();
+          }
+          this.saveInventory(this.getInventory().filter(x => x.productId !== id));
           CatalogModule.renderProducts();
+          UIHelperModule.toast('Đã xóa vĩnh viễn sản phẩm.', 'success');
           this.switchTab('products');
-          return;
+        } catch (e) {
+          UIHelperModule.toast('Không thể xóa vĩnh viễn: ' + (e.message || e), 'error');
         }
-        const { data: deletedRows, error } = await supabaseClient.from('products').update({ active: false }).eq('id', id).select('id');
-        if (error) { UIHelperModule.toast('Không thể ẩn/xóa sản phẩm: '+error.message, 'error'); return; }
-        if (!deletedRows || deletedRows.length === 0) { UIHelperModule.toast('Không thao tác được: không tìm thấy sản phẩm hoặc Database/RLS chặn cập nhật.', 'error'); return; }
-        await StorageModule.syncPublicData();
-        CatalogModule.renderProducts();
-        this.switchTab('products');
+      },
+
+      async cleanupHiddenStockProducts() {
+        if (!confirm('Dọn vĩnh viễn TẤT CẢ sản phẩm Rồng và Acc Roblox sẵn Robux đang bị ẩn (active = false)? POT không bị đụng tới. Không thể hoàn tác.')) return;
+        try {
+          let ids = [];
+          if (supabaseClient) {
+            const { data, error } = await supabaseClient.from('products').select('id, category')
+              .eq('active', false).in('category', ['dragon', 'acc_robux']);
+            if (error) throw error;
+            ids = (data || []).map(x => x.id);
+            if (ids.length) {
+              const { data: deleted, error: delError } = await supabaseClient.from('products').delete().in('id', ids).select('id');
+              if (delError) throw delError;
+              ids = (deleted || []).map(x => x.id);
+            }
+            await StorageModule.syncPublicData();
+          } else {
+            ids = StorageModule.state.products.filter(p => p.active === false && ['dragon','acc_robux'].includes(String(p.category || '').toLowerCase())).map(p => p.id);
+            StorageModule.state.products = StorageModule.state.products.filter(p => !ids.includes(p.id));
+            localStorage.setItem('spn_local_products', JSON.stringify(StorageModule.state.products));
+          }
+          this.saveInventory(this.getInventory().filter(x => !ids.includes(x.productId)));
+          CatalogModule.renderProducts();
+          UIHelperModule.toast(`Đã dọn ${ids.length} sản phẩm ẩn Rồng/Acc sẵn Robux. POT được giữ nguyên.`, 'success');
+          this.switchTab('products');
+        } catch (e) {
+          UIHelperModule.toast('Dọn sản phẩm ẩn thất bại: ' + (e.message || e), 'error');
+        }
       },
 
       renderUsersAdmin(area) {
