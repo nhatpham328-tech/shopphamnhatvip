@@ -186,25 +186,26 @@
       #products-grid { gap:7px !important; }
     }
 
-  
 
-    .service-home-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .service-home-card { min-width:0; cursor:pointer; }
-    .service-home-card:hover { transform:translateY(-4px); border-color:#c084fc; box-shadow:0 18px 40px rgba(124,58,237,.24); }
-    .service-home-card:active { transform:scale(.98); }
-    .service-card-art { height:clamp(72px,17vw,180px); display:flex; align-items:center; justify-content:center; font-size:clamp(38px,8vw,82px); background:radial-gradient(circle at center,rgba(139,92,246,.25),rgba(15,8,34,.4)); }
-    .dragon-art { background-image:linear-gradient(135deg,rgba(56,189,248,.13),rgba(139,92,246,.28)); }
-    .robux-art { background-image:linear-gradient(135deg,rgba(250,204,21,.12),rgba(139,92,246,.22)); }
-    .service-cta { background:linear-gradient(110deg,#a855f7,#7c3aed); color:#fff; box-shadow:0 5px 18px rgba(124,58,237,.3); }
-    .robux-service .service-cta { background:linear-gradient(110deg,#facc15,#f59e0b); color:#211044; }
-    .category-nav-btn { display:inline-flex; align-items:center; justify-content:center; padding:10px 14px; border-radius:12px; background:#8b5cf6; color:white; font-size:12px; font-weight:800; }
-    .topup-nav { background:#f59e0b;color:#1b103d; } .support-nav { background:#06b6d4;color:#082f49; }
-    @media(min-width:768px){ .service-home-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
-    @media(max-width:360px){ .service-home-grid{gap:8px;} .service-home-card h2{font-size:13px;} .service-home-card p{font-size:10px;} .service-cta{font-size:10px;padding:7px 8px;} }
- 
-    /* Navigation visibility must win over Tailwind and CatalogModule class rewrites */
-    #services.hidden, #service-home-cards.hidden, #category-navigation.hidden { display:none !important; }
-    #services .cat-btn[style*="display: none"] { display:none !important; }
+    /* Trang chủ chọn dịch vụ - bố cục gọn, 2 thẻ luôn cạnh nhau trên mobile */
+    .shop-service-home { max-width: 1040px; margin: 0 auto; padding: 22px 8px 12px; }
+    .shop-home-heading { margin: 0 0 18px; }
+    .shop-home-heading h1 { color:#67e8f9; font-size:clamp(20px,3vw,28px); font-weight:900; letter-spacing:.02em; }
+    .shop-home-heading p { color:#cbd5e1; margin-top:3px; font-size:clamp(14px,2vw,18px); }
+    .shop-service-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .shop-service-card { min-width:0; overflow:hidden; text-align:left; border:1px solid rgba(167,139,250,.38); border-radius:26px; background:linear-gradient(160deg,#191039,#0e0823); box-shadow:0 12px 30px rgba(0,0,0,.24); cursor:pointer; transition:transform .18s,border-color .18s,box-shadow .18s; }
+    .shop-service-card img { width:100%; height:clamp(135px,25vw,250px); object-fit:cover; background:#17102e; }
+    .shop-service-card-body { padding:clamp(12px,2.5vw,24px); }
+    .shop-service-card h2 { color:#fff; font-size:clamp(14px,2.2vw,25px); font-weight:900; line-height:1.3; }
+    .shop-service-card p { min-height:2.7em; margin-top:10px; color:#cbd5e1; font-size:clamp(11px,1.5vw,16px); line-height:1.5; }
+    .shop-service-cta { display:flex; align-items:center; justify-content:space-between; margin-top:15px; padding:clamp(11px,2vw,19px); border-radius:18px; background:linear-gradient(110deg,#7c3aed,#2563eb); color:#fff; font-size:clamp(12px,1.8vw,20px); font-weight:900; box-shadow:0 8px 20px rgba(79,70,229,.28); }
+    .shop-service-card:hover { transform:translateY(-3px); border-color:#a78bfa; box-shadow:0 16px 35px rgba(91,33,182,.25); }
+    .shop-service-card:active { transform:scale(.985); }
+    .shop-home-footnote { margin-top:26px; text-align:center; color:#94a3b8; font-size:12px; }
+    #services.shop-catalog-hidden { display:none !important; }
+    #service-home.shop-home-hidden { display:none !important; }
+    #services .catalog-toolbar-hidden { display:none !important; }
+    @media(max-width:640px) { .shop-service-home{padding:18px 0 8px;} .shop-service-grid{gap:10px;} .shop-service-card{border-radius:20px;} .shop-service-card img{height:clamp(115px,34vw,165px);} .shop-service-card-body{padding:11px;} .shop-service-card p{margin-top:7px;min-height:3em;} .shop-service-cta{margin-top:10px;border-radius:13px;padding:11px 10px;} .shop-home-footnote{margin-top:20px;} }
   </style>
 
   <style>
@@ -3183,40 +3184,36 @@
   <!-- ========================================================= -->
   <main id="top" class="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-10 space-y-10">
 
-    <section class="shop-welcome text-center py-5 sm:py-8">
-      <h1 class="text-3xl sm:text-4xl font-black text-white">SHOP PHẠM NHẬT</h1>
-      <p class="mt-2 text-slate-300 text-base sm:text-lg">Chọn dịch vụ bạn muốn mua</p>
+    <!-- Trang chọn dịch vụ gọn gàng: Dragon Adventures luôn đứng trước Robux -->
+    <section id="service-home" class="shop-service-home">
+      <div class="shop-home-heading">
+        <h1>SHOP PHẠM NHẬT</h1>
+        <p>Chọn dịch vụ bạn muốn mua</p>
+      </div>
+      <div id="shop-service-cards" class="shop-service-grid">
+        <button type="button" class="shop-service-card" onclick="CatalogModule.chooseService('dragon')">
+          <img src="https://i.postimg.cc/Xv18k1w7/IMG-3260.jpg" alt="Dragon Adventures" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x360/17102e/c4b5fd?text=Dragon+Adventures';">
+          <div class="shop-service-card-body"><h2>🐉 Dragon Adventures</h2><p>Rồng · Coin · POT</p><span class="shop-service-cta">CHỌN DRAGON <b>→</b></span></div>
+        </button>
+        <button type="button" class="shop-service-card" onclick="CatalogModule.chooseService('robux')">
+          <img src="https://i.postimg.cc/mrpwypQD/IMG-1899.jpg" alt="Robux" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x360/17102e/fde047?text=Robux';">
+          <div class="shop-service-card-body"><h2>🟡 Robux</h2><p>Robux 1s · Gift 120h · Acc sẵn Robux</p><span class="shop-service-cta">CHỌN ROBUX <b>→</b></span></div>
+        </button>
+      </div>
+      <p class="shop-home-footnote">Shop Phạm Nhật — Dịch vụ Roblox &amp; Dragon Adventures.</p>
     </section>
-
-    <!-- Trang chủ: chọn một trong hai dịch vụ chính. URL ảnh được tách riêng để dễ đổi sau trong Admin. -->
-    <section id="service-home-cards" class="service-home-grid grid gap-4 sm:gap-6 max-w-5xl mx-auto">
-      <article class="service-home-card dragon-service overflow-hidden rounded-[28px] border border-purple-500/40 bg-[#100b27] shadow-xl" onclick="ShopNavigation.openCategory('dragon')">
-        <img class="service-card-image w-full object-cover" style="height:clamp(150px,34vw,245px)" src="https://i.postimg.cc/Xv18k1w7/IMG-3260.jpg" alt="Dragon Adventures" loading="lazy" />
-        <div class="p-4 sm:p-6 text-center">
-          <h2 class="text-xl sm:text-2xl font-black text-white">🐉 DRAGON ADVENTURES</h2>
-          <p class="mt-3 text-sm sm:text-base text-slate-300">Rồng · Coin · POT</p>
-          <button class="service-cta mt-5 w-full rounded-2xl px-4 py-5 sm:py-6 text-lg sm:text-xl font-black" onclick="event.stopPropagation();ShopNavigation.openCategory('dragon')">MUA NGAY<br><span class="text-2xl">→</span></button>
-        </div>
-      </article>
-      <article class="service-home-card robux-service overflow-hidden rounded-[28px] border border-purple-500/40 bg-[#100b27] shadow-xl" onclick="ShopNavigation.openCategory('robux')">
-        <img class="service-card-image w-full object-cover" style="height:clamp(150px,34vw,245px)" src="https://i.postimg.cc/mrpwypQD/IMG-1899.jpg" alt="Robux" loading="lazy" />
-        <div class="p-4 sm:p-6 text-center">
-          <h2 class="text-xl sm:text-2xl font-black text-white">🟡 ROBUX</h2>
-          <p class="mt-3 text-sm sm:text-base text-slate-300">Robux 1S · Gift 120H · Acc sẵn Robux</p>
-          <button class="service-cta mt-5 w-full rounded-2xl px-4 py-5 sm:py-6 text-lg sm:text-xl font-black" onclick="event.stopPropagation();ShopNavigation.openCategory('robux')">MUA NGAY<br><span class="text-2xl">→</span></button>
-        </div>
-      </article>
-    </section>
-    <div id="category-navigation" class="hidden flex flex-wrap items-center justify-center gap-2">
-      <button class="category-nav-btn" onclick="ShopNavigation.goHome()">← Trang chủ</button>
-      <button class="category-nav-btn topup-nav" onclick="UIHelperModule.openTopupModal('qr')">💳 Nạp số dư</button>
-      <button class="category-nav-btn support-nav" onclick="OrderModule.openOrdersModal()">💬 Hỗ trợ / Đơn hàng</button>
-    </div>
 
     <!-- ========================================================= -->
     <!-- KHU VỰC DANH MỤC & DỊCH VỤ                                -->
     <!-- ========================================================= -->
-    <section id="services" class="space-y-6">
+    <section id="services" class="space-y-6 shop-catalog-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="CatalogModule.goHome()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white font-extrabold text-sm shadow-lg">← Trang chủ</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="UIHelperModule.openTopupModal('qr')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-extrabold text-sm shadow-lg">💳 Nạp tiền</button>
+          <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-extrabold text-sm shadow-lg">🎧 Hỗ trợ</a>
+        </div>
+      </div>
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         <button onclick="CatalogModule.setCategory('dragon')" data-cat="dragon" class="cat-btn min-w-0 px-3 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#160d33] text-slate-300 border border-purple-700/40 hover:text-white transition flex items-center justify-center gap-2">
           <span>🐉 Mua Dragon</span>
@@ -3607,6 +3604,8 @@
         <button onclick="AdminModule.switchTab('orders')" data-admintab="orders" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950">📦 Đơn Hàng &amp; Chat <span id="admin-orders-badge" class="ml-1 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-rose-500 text-white text-[10px]">0</span></button>
         <button onclick="AdminModule.switchTab('topups')" data-admintab="topups" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">💳 Duyệt Nạp Tiền <span id="admin-topups-badge" class="ml-1 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-rose-500 text-white text-[10px]">0</span></button>
         <button onclick="AdminModule.switchTab('products')" data-admintab="products" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">🐉 Sản Phẩm</button>
+        <button onclick="AdminModule.switchTab('services')" data-admintab="services" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">🖼️ Dịch Vụ Trang Chủ</button>
+        <button onclick="AdminModule.switchTab('services')" data-admintab="services" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">🖼️ Dịch Vụ Trang Chủ</button>
         <button onclick="AdminModule.switchTab('users')" data-admintab="users" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">👥 Thành Viên &amp; Ban Acc</button>
         <button onclick="AdminModule.switchTab('settings')" data-admintab="settings" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">⚙️ Tỷ Giá, Thuế Card &amp; QR</button>
         <button onclick="AdminModule.switchTab('international-currency')" data-admintab="international-currency" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-cyan-200">🌐 International Currency Settings</button>
@@ -4613,56 +4612,35 @@
     /* ============================================================
      * MODULE 4: CatalogModule - Danh mục, Lọc giá & Quy đổi động
      * ============================================================ */
-    const ShopNavigation = {
-      current: 'home',
-      openCategory(type) {
-        this.current = type;
-        document.getElementById('service-home-cards')?.classList.add('hidden');
-        document.getElementById('category-navigation')?.classList.remove('hidden');
-        document.querySelectorAll('#services .cat-btn').forEach(btn => {
-          const cat = btn.dataset.cat || '';
-          const show = type === 'dragon' ? ['dragon','coin','pot'].includes(cat) : ['robux','robux_gift','acc_robux'].includes(cat);
-          btn.style.display = show ? 'flex' : 'none';
-        });
-        document.getElementById('services').classList.remove('hidden');
-        document.querySelector('#services > .grid')?.classList.remove('hidden');
-        document.getElementById('search-input')?.closest('.grid')?.classList.remove('hidden');
-        document.getElementById('products-grid')?.classList.remove('hidden');
-        CatalogModule.setCategory(type === 'dragon' ? 'dragon' : 'robux');
-        // CatalogModule rewrites button className, so apply category filtering again after it runs.
-        document.querySelectorAll('#services .cat-btn').forEach(btn => {
-          const cat = btn.dataset.cat || '';
-          const show = type === 'dragon' ? ['dragon','coin','pot'].includes(cat) : ['robux','robux_gift','acc_robux'].includes(cat);
-          btn.style.display = show ? 'flex' : 'none';
-        });
-        document.getElementById('services').scrollIntoView({behavior:'smooth',block:'start'});
-      },
-      goHome() {
-        this.current = 'home';
-        document.getElementById('service-home-cards')?.classList.remove('hidden');
-        document.getElementById('services')?.classList.add('hidden');
-        document.getElementById('category-navigation')?.classList.add('hidden');
-      document.querySelector('#services > .grid')?.classList.add('hidden');
-      document.getElementById('search-input')?.closest('.grid')?.classList.add('hidden');
-      document.getElementById('products-grid')?.classList.add('hidden');
-        document.querySelectorAll('#services .cat-btn').forEach(btn => { btn.style.display = 'flex'; btn.classList.remove('hidden'); });
-        CatalogModule.setCategory('all');
-      document.getElementById('category-navigation')?.classList.add('hidden');
-        window.scrollTo({top:0,behavior:'smooth'});
-      }
-    };
-    window.ShopNavigation = ShopNavigation;
-    document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('services')?.classList.add('hidden');
-      document.querySelector('#services > .grid')?.classList.add('hidden');
-      document.getElementById('search-input')?.closest('.grid')?.classList.add('hidden');
-      document.getElementById('products-grid')?.classList.add('hidden');
-    });
-
-
     const CatalogModule = {
       currentCategory: 'all',
 
+      async loadServiceCards() {
+        if(!supabaseClient)return;
+        const {data,error}=await supabaseClient.from('shop_services').select('*').eq('active',true).order('display_order',{ascending:true});
+        if(error||!data||!data.length)return;
+        const host=document.getElementById('shop-service-cards');if(!host)return;
+        host.innerHTML=data.slice(0,4).map(s=>{const group=String(s.category||'dragon').toLowerCase().includes('robux')?'robux':'dragon';const fallback=group==='dragon'?'https://i.postimg.cc/Xv18k1w7/IMG-3260.jpg':'https://i.postimg.cc/mrpwypQD/IMG-1899.jpg';const image=String(s.image_url||'').startsWith('https://')?s.image_url:fallback;const clean=v=>String(v||'').replace(/[&<>"]/g,'');return `<button type="button" class="shop-service-card" onclick="CatalogModule.chooseService('${group}')"><img src="${image}" alt="${clean(s.name)}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}';"><div class="shop-service-card-body"><h2>${clean(s.name)}</h2><p>${clean(s.description)}</p><span class="shop-service-cta">CHỌN ${group==='dragon'?'DRAGON':'ROBUX'} <b>→</b></span></div></button>`;}).join('');
+      },
+      serviceView: 'home',
+      chooseService(group) {
+        this.serviceView = group;
+        document.getElementById('service-home')?.classList.add('shop-home-hidden');
+        document.getElementById('services')?.classList.remove('shop-catalog-hidden');
+        const allowed = group === 'dragon' ? ['dragon','coin','pot'] : ['robux','robux_gift','acc_robux'];
+        document.querySelectorAll('#services .cat-btn').forEach(btn => {
+          btn.style.display = allowed.includes(btn.dataset.cat) ? '' : 'none';
+        });
+        this.setCategory(allowed[0]);
+        document.getElementById('services')?.scrollIntoView({behavior:'smooth',block:'start'});
+      },
+      goHome() {
+        this.serviceView = 'home';
+        document.getElementById('service-home')?.classList.remove('shop-home-hidden');
+        document.getElementById('services')?.classList.add('shop-catalog-hidden');
+        document.querySelectorAll('#services .cat-btn').forEach(btn => btn.style.display = '');
+        window.scrollTo({top:0,behavior:'smooth'});
+      },
       setCategory(cat) {
         this.currentCategory = cat;
 
@@ -4806,6 +4784,8 @@
         const sortBy = document.getElementById('sort-filter')?.value || 'default';
 
         let products = StorageModule.getProducts();
+        if (this.serviceView === 'dragon') products = products.filter(p => ['dragon','coin','pot'].includes(String(p.category||'').toLowerCase()));
+        else if (this.serviceView === 'robux') products = products.filter(p => ['robux','robux_gift','acc_robux'].includes(String(p.category||'').toLowerCase()));
 
         if (this.currentCategory !== 'all' && this.currentCategory !== 'coin' && this.currentCategory !== 'robux' && this.currentCategory !== 'robux_gift') {
           products = products.filter(p => p.category === this.currentCategory);
@@ -4825,6 +4805,8 @@
         if (sortBy === 'price-asc') products = [...products].sort((a, b) => a.price - b.price);
         else if (sortBy === 'price-desc') products = [...products].sort((a, b) => b.price - a.price);
 
+        const toolbar = document.querySelector('#services > .grid.grid-cols-1.sm\\:grid-cols-12');
+        if (toolbar) toolbar.classList.toggle('catalog-toolbar-hidden', products.length === 0);
         document.getElementById('product-count-badge').textContent = InternationalModule.isInternational() ? `${products.length} products` : `${products.length} sản phẩm`;
 
         const user = AuthModule.getCurrentUser();
@@ -5514,6 +5496,7 @@
         if (tab === 'orders') this.renderOrdersAdmin(area);
         else if (tab === 'topups') this.renderTopupsAdmin(area);
         else if (tab === 'products') this.renderProductsAdmin(area);
+        else if (tab === 'services') this.renderServicesAdmin(area);
         else if (tab === 'users') { StorageModule.refreshAllUsers().then(() => this.renderUsersAdmin(area)); this.renderUsersAdmin(area); }
         else if (tab === 'settings') this.renderSettingsAdmin(area);
         else if (tab === 'international-currency') InternationalModule.renderAdminSettings(area);
@@ -5911,6 +5894,31 @@
           this.isBusy = false;
         }
       },
+
+      async renderServicesAdmin(area) {
+        if (!supabaseClient) { area.innerHTML = '<p class="text-rose-300 text-sm">Supabase chưa kết nối.</p>'; return; }
+        const {data,error}=await supabaseClient.from('shop_services').select('*').order('display_order',{ascending:true});
+        if(error) { area.innerHTML=`<div class="p-4 rounded-xl bg-rose-900/20 border border-rose-500/30 text-sm text-rose-200">Chưa đọc được bảng <b>shop_services</b> trên Supabase. Tạo bảng này để cấu hình dịch vụ đồng bộ toàn bộ khách.<br><code class="block mt-2 text-xs">id uuid primary key default gen_random_uuid(), name text, description text, image_url text, category text, display_order int, active boolean default true</code><br>Bảng chưa có sẽ không ảnh hưởng đến sản phẩm/đơn hàng hiện tại.</div>`; return; }
+        const services=data||[];
+        area.innerHTML=`<form id="service-admin-form" class="p-4 rounded-2xl bg-[#0d0622] border border-purple-700/40 space-y-3"><h3 class="text-sm font-black text-amber-300">🖼️ Quản lý thẻ dịch vụ trang chủ</h3><input type="hidden" id="svc-id">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label class="text-xs text-slate-300">Tên dịch vụ<input id="svc-name" required class="mt-1 w-full bg-[#160d33] border border-purple-700/40 rounded-xl px-3 py-2 text-white"></label>
+          <label class="text-xs text-slate-300">Loại / danh mục<input id="svc-category" required placeholder="dragon hoặc robux" class="mt-1 w-full bg-[#160d33] border border-purple-700/40 rounded-xl px-3 py-2 text-white"></label>
+          <label class="text-xs text-slate-300 sm:col-span-2">Mô tả<input id="svc-desc" class="mt-1 w-full bg-[#160d33] border border-purple-700/40 rounded-xl px-3 py-2 text-white"></label>
+          <label class="text-xs text-slate-300 sm:col-span-2">Link ảnh HTTPS<input id="svc-image" type="url" required oninput="AdminModule.previewServiceImage()" placeholder="https://..." class="mt-1 w-full bg-[#160d33] border border-purple-700/40 rounded-xl px-3 py-2 text-white"></label>
+          <label class="text-xs text-slate-300">Thứ tự<input id="svc-order" type="number" min="0" value="1" class="mt-1 w-full bg-[#160d33] border border-purple-700/40 rounded-xl px-3 py-2 text-white"></label>
+          <label class="text-xs text-slate-300 flex items-center gap-2 pt-5"><input id="svc-active" type="checkbox" checked> Bật hiển thị</label></div>
+          <img id="svc-preview" src="https://placehold.co/600x300/17102e/c4b5fd?text=Preview" alt="Preview ảnh" class="w-full max-w-sm h-40 object-cover rounded-xl border border-purple-700/40" onerror="this.onerror=null;this.src='https://placehold.co/600x300/17102e/c4b5fd?text=Image+Preview';">
+          <div class="flex flex-wrap gap-2"><button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white font-bold text-xs">💾 Lưu</button><button type="button" onclick="AdminModule.resetServiceForm()" class="px-4 py-2 rounded-xl bg-slate-700 text-white font-bold text-xs">Tạo mới</button></div></form>
+          <div class="space-y-2"><h3 class="text-sm font-black text-white">Dịch vụ (${services.length})</h3>${services.map(s=>`<div class="p-3 rounded-xl bg-[#0d0622] border border-purple-800/40 flex items-center gap-3"><img src="${this.inventoryEsc(s.image_url||'')}" class="w-16 h-16 object-cover rounded-lg" onerror="this.onerror=null;this.src='https://placehold.co/100x100/17102e/c4b5fd?text=Image';"><div class="min-w-0 flex-1"><b class="text-white">${this.inventoryEsc(s.name)}</b><p class="text-xs text-slate-400">${this.inventoryEsc(s.description||'')} • ${this.inventoryEsc(s.category)} • thứ tự ${s.display_order} • ${s.active?'Bật':'Tắt'}</p></div><button onclick="AdminModule.editService('${this.inventoryEsc(s.id)}')" class="px-2 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">Sửa</button><button onclick="AdminModule.deleteService('${this.inventoryEsc(s.id)}')" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">Xóa</button></div>`).join('')}</div>`;
+        document.getElementById('service-admin-form').onsubmit=e=>{e.preventDefault();this.saveService();}; this.serviceAdminRows=services;
+      },
+      serviceAdminRows: [],
+      previewServiceImage() { const img=document.getElementById('svc-preview'),url=document.getElementById('svc-image')?.value.trim();if(!img)return;try{if(new URL(url).protocol!=='https:')throw new Error();img.src=url;}catch{img.src='https://placehold.co/600x300/17102e/fda4af?text=HTTPS+required';} },
+      resetServiceForm() { ['svc-id','svc-name','svc-category','svc-desc','svc-image'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});document.getElementById('svc-order').value='1';document.getElementById('svc-active').checked=true;document.getElementById('svc-preview').src='https://placehold.co/600x300/17102e/c4b5fd?text=Preview'; },
+      editService(id) { const s=this.serviceAdminRows.find(x=>String(x.id)===String(id));if(!s)return;document.getElementById('svc-id').value=s.id;document.getElementById('svc-name').value=s.name||'';document.getElementById('svc-category').value=s.category||'';document.getElementById('svc-desc').value=s.description||'';document.getElementById('svc-image').value=s.image_url||'';document.getElementById('svc-order').value=s.display_order||0;document.getElementById('svc-active').checked=s.active!==false;this.previewServiceImage();document.getElementById('service-admin-form').scrollIntoView({behavior:'smooth'}); },
+      async saveService() { const image=document.getElementById('svc-image').value.trim();try{if(new URL(image).protocol!=='https:')throw new Error();}catch{UIHelperModule.toast('Link ảnh phải là HTTPS hợp lệ.','error');return;}const row={name:document.getElementById('svc-name').value.trim(),category:document.getElementById('svc-category').value.trim().toLowerCase(),description:document.getElementById('svc-desc').value.trim(),image_url:image,display_order:Number(document.getElementById('svc-order').value)||0,active:document.getElementById('svc-active').checked};const id=document.getElementById('svc-id').value;if(id)row.id=id;const {error}=await supabaseClient.from('shop_services').upsert(row);if(error){UIHelperModule.toast('Lưu thất bại: '+error.message,'error');return;}UIHelperModule.toast('Đã lưu trên Supabase.','success');await this.renderServicesAdmin(document.getElementById('admin-content-area'));await CatalogModule.loadServiceCards(); },
+      async deleteService(id) { if(!confirm('Xóa cấu hình dịch vụ này?'))return;const {error}=await supabaseClient.from('shop_services').delete().eq('id',id);if(error){UIHelperModule.toast('Xóa thất bại: '+error.message,'error');return;}UIHelperModule.toast('Đã xóa dịch vụ.','success');await this.renderServicesAdmin(document.getElementById('admin-content-area'));await CatalogModule.loadServiceCards(); },
 
       async renderProductsAdmin(area) {
         // Admin fetches all product rows (including inactive/broken-image rows) so they remain manageable.
