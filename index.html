@@ -6633,7 +6633,7 @@ const ShopServices = {
   marketKey:'spn_market_choice',
   chooseMarket(market){
     market = market === 'intl' ? 'intl' : 'vn';
-    try { localStorage.setItem(this.marketKey, market); } catch(e) { console.warn('Could not save region choice', e); }
+    try { localStorage.setItem(this.marketKey, market); localStorage.setItem('spn_market_choice_done','1'); } catch(e) { console.warn('Could not save region choice', e); }
     document.body.classList.toggle('international-mode', market === 'intl');
     document.documentElement.lang = market === 'intl' ? 'en' : 'vi';
     const welcome = document.getElementById('country-welcome');
@@ -6691,8 +6691,25 @@ const ShopServices = {
   }
 };
 document.addEventListener('DOMContentLoaded',()=>{
-  if(!localStorage.getItem(ShopServices.marketKey))document.getElementById('country-welcome').classList.remove('hidden');
-  else ShopServices.chooseMarket(localStorage.getItem(ShopServices.marketKey));
+  // Show the region welcome only once. Do NOT call chooseMarket on every page load:
+  // that function used to reload/open the legacy modal again and trap visitors in a loop.
+  let savedMarket = null;
+  try { savedMarket = localStorage.getItem(ShopServices.marketKey); } catch(e) {}
+  const welcome = document.getElementById('country-welcome');
+  if (!savedMarket) {
+    if (welcome) welcome.classList.remove('hidden');
+  } else {
+    if (welcome) welcome.classList.add('hidden');
+    document.body.classList.toggle('international-mode', savedMarket === 'intl');
+    document.documentElement.lang = savedMarket === 'intl' ? 'en' : 'vi';
+    // Re-apply saved market to the existing shop module without reloading or reopening a modal.
+    if (window.InternationalModule) {
+      InternationalModule.market = savedMarket === 'intl' ? 'intl' : 'vi';
+      InternationalModule.language = savedMarket === 'intl' ? 'en' : 'vi';
+      if (savedMarket !== 'intl') InternationalModule.currency = 'VND';
+      if (typeof InternationalModule.setLanguage === 'function') InternationalModule.setLanguage(InternationalModule.language);
+    }
+  }
   ShopServices.loadServiceCards();
 });
 </script>
