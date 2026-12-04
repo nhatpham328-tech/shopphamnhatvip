@@ -3711,6 +3711,7 @@
         <button onclick="AdminModule.switchTab('orders')" data-admintab="orders" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950">📦 Đơn Hàng &amp; Chat <span id="admin-orders-badge" class="ml-1 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-rose-500 text-white text-[10px]">0</span></button>
         <button onclick="AdminModule.switchTab('topups')" data-admintab="topups" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">💳 Duyệt Nạp Tiền <span id="admin-topups-badge" class="ml-1 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-rose-500 text-white text-[10px]">0</span></button>
         <button onclick="AdminModule.switchTab('products')" data-admintab="products" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">🐉 Sản Phẩm</button>
+        <button onclick="AdminModule.switchTab('services-manager')" data-admintab="services-manager" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-cyan-200">🧩 Quản Lý Dịch Vụ</button>
         <button onclick="AdminModule.switchTab('users')" data-admintab="users" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">👥 Thành Viên &amp; Ban Acc</button>
         <button onclick="AdminModule.switchTab('settings')" data-admintab="settings" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">⚙️ Tỷ Giá, Thuế Card &amp; QR</button>
         <button onclick="AdminModule.switchTab('international-currency')" data-admintab="international-currency" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-cyan-200">🌐 International Currency Settings</button>
@@ -4722,20 +4723,21 @@
       currentService: 'all',
 
       openService(service) {
-        this.currentService = service === 'robux' ? 'robux' : 'dragon';
+        const custom = AdminModule.getManagedServices().find(x => x.id === service && !['dragon','robux'].includes(x.id));
+        this.currentService = custom ? custom.id : (service === 'robux' ? 'robux' : 'dragon');
         this.currentCategory = 'all';
         const home = document.getElementById('service-home');
         const catalog = document.getElementById('services');
         if (home) home.classList.add('hidden');
         if (catalog) catalog.classList.remove('hidden');
         const title = document.getElementById('catalog-service-title');
-        if (title) title.textContent = this.currentService === 'dragon' ? '🐉 DỊCH VỤ DRAGON ADVENTURES' : '🟡 DỊCH VỤ ROBUX';
+        if (title) { const customTitle = AdminModule.getManagedServices().find(x => x.id === this.currentService); title.textContent = customTitle ? `${customTitle.icon || '🛍️'} DỊCH VỤ ${customTitle.name.toUpperCase()}` : (this.currentService === 'dragon' ? '🐉 DỊCH VỤ DRAGON ADVENTURES' : '🟡 DỊCH VỤ ROBUX'); }
         // Chỉ hiện danh mục đúng với dịch vụ đang mở, tránh lẫn Robux vào Dragon và ngược lại.
         document.querySelectorAll('#category-buttons .cat-btn').forEach(btn => {
           const cat = String(btn.dataset.cat || '').toLowerCase();
           const dragonCats = ['all', 'dragon', 'coin', 'pot'];
           const robuxCats = ['all', 'robux', 'robux_gift', 'acc_robux'];
-          btn.style.display = (this.currentService === 'dragon' ? dragonCats : robuxCats).includes(cat) ? '' : 'none';
+          const customCats = custom ? ['all', custom.category] : (this.currentService === 'dragon' ? dragonCats : robuxCats); btn.style.display = customCats.includes(cat) ? '' : 'none';
         });
         const search = document.getElementById('search-input');
         if (search) search.value = '';
@@ -4902,6 +4904,8 @@
           products = products.filter(p => ['dragon','coin','pot'].includes(String(p.category || '').toLowerCase()));
         } else if (this.currentService === 'robux') {
           products = products.filter(p => ['robux','robux_gift','acc_robux'].includes(String(p.category || '').toLowerCase()));
+        } else if (this.currentService !== 'all') {
+          products = products.filter(p => String(p.category || '').toLowerCase() === this.currentService);
         }
         // Khi khách chọn danh mục, chỉ hiển thị đúng loại sản phẩm đó.
         if (this.currentCategory !== 'all') {
@@ -5612,6 +5616,7 @@
         if (tab === 'orders') this.renderOrdersAdmin(area);
         else if (tab === 'topups') this.renderTopupsAdmin(area);
         else if (tab === 'products') this.renderProductsAdmin(area);
+        else if (tab === 'services-manager') this.renderServiceManager(area);
         else if (tab === 'users') { StorageModule.refreshAllUsers().then(() => this.renderUsersAdmin(area)); this.renderUsersAdmin(area); }
         else if (tab === 'settings') this.renderSettingsAdmin(area);
         else if (tab === 'international-currency') InternationalModule.renderAdminSettings(area);
@@ -6238,6 +6243,54 @@
         }
       },
 
+      getManagedServices() {
+        const defaults = [
+          {id:'dragon',name:'Dragon Adventures',icon:'🐉',description:'Rồng · Coin · POT',image:'https://i.postimg.cc/Xv18k1w7/IMG-3260.jpg',color:'#8b5cf6',category:'dragon',button:'CHỌN DRAGON →'},
+          {id:'robux',name:'Robux',icon:'🟡',description:'Robux 1s · Gift 120h · Acc sẵn Robux',image:'https://i.postimg.cc/mrpwypQD/IMG-1899.jpg',color:'#f59e0b',category:'robux',button:'CHỌN ROBUX →'}
+        ];
+        try { const saved=JSON.parse(localStorage.getItem('spn_managed_services')||'[]'); if(Array.isArray(saved)&&saved.length) return saved; } catch(e) {}
+        return defaults;
+      },
+      saveManagedServices(list) { localStorage.setItem('spn_managed_services',JSON.stringify(list)); this.renderManagedServiceCards(); this.refreshInventoryCategoryOptions(); },
+      renderManagedServiceCards() {
+        const host=document.getElementById('service-cards'); if(!host)return;
+        const list=this.getManagedServices();
+        host.innerHTML=list.map(x=>`<button type="button" onclick="CatalogModule.openService('${this.inventoryEsc(x.id)}')" class="service-choice text-left rounded-2xl sm:rounded-3xl overflow-hidden border bg-gradient-to-br from-[#24144f] to-[#110829] shadow-xl transition" style="border-color:${this.inventoryEsc(x.color||'#8b5cf6')}80"><img src="${this.inventoryEsc(x.image||'')}" alt="${this.inventoryEsc(x.name)}" loading="lazy" class="service-choice-image" style="object-fit:cover;width:100%;height:clamp(150px,32vw,260px)" onerror="this.style.opacity='.35'"><div class="p-3 sm:p-6"><h2 class="text-base sm:text-2xl font-black text-white">${this.inventoryEsc(x.icon||'🛍️')} ${this.inventoryEsc(x.name)}</h2><p class="text-xs sm:text-sm text-purple-200 mt-1">${this.inventoryEsc(x.description||'')}</p><span class="service-choice-cta mt-3 sm:mt-5 inline-flex" style="background:${this.inventoryEsc(x.color||'#8b5cf6')}">${this.inventoryEsc(x.button||'CHỌN DỊCH VỤ →')}</span></div></button>`).join('');
+      },
+      refreshInventoryCategoryOptions() {
+        const sel=document.getElementById('inv-category'); if(!sel)return;
+        const current=sel.value; const services=this.getManagedServices();
+        const extras=services.filter(x=>!['dragon','robux'].includes(x.id)).map(x=>`<option value="${this.inventoryEsc(x.category)}">🛍️ ${this.inventoryEsc(x.name)}</option>`).join('');
+        sel.innerHTML='<option value="dragon">🐉 Kho Rồng</option><option value="pot">🧪 Kho POT</option><option value="acc_robux">👑 Acc Roblox sẵn Robux</option><option value="coin">🪙 Coin Dragon Adventures</option><option value="robux">🟩 Robux 1S</option><option value="robux_gift">🎁 Gift 120H</option>'+extras;
+        if([...sel.options].some(o=>o.value===current))sel.value=current;
+      },
+      renderServiceManager(area) {
+        const list=this.getManagedServices();
+        area.innerHTML=`<div class="rounded-2xl border border-cyan-500/30 bg-[#0d0622] p-4 space-y-3"><h3 class="font-black text-cyan-200">🧩 Quản lý dịch vụ / ngành hàng</h3><p class="text-xs text-slate-300">Thêm mảng mới khi shop muốn mở rộng. Mỗi dịch vụ có ảnh HTTPS, tên, mô tả, icon, màu và mã danh mục để gán sản phẩm. Cấu hình này được lưu trong trình duyệt Admin hiện tại (localStorage); muốn đồng bộ mọi thiết bị cần thêm bảng cấu hình trên Supabase.</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="svc-id" placeholder="Mã danh mục (vd: pet-sim) — không dấu, không khoảng trắng" class="bg-[#160d33] border border-purple-700/50 rounded-xl p-2.5 text-xs text-white"><input id="svc-name" placeholder="Tên dịch vụ / ngành hàng" class="bg-[#160d33] border border-purple-700/50 rounded-xl p-2.5 text-xs text-white"><input id="svc-icon" placeholder="Icon / emoji (vd: 🎮)" class="bg-[#160d33] border border-purple-700/50 rounded-xl p-2.5 text-xs text-white"><input id="svc-desc" placeholder="Mô tả ngắn hiện trên thẻ" class="bg-[#160d33] border border-purple-700/50 rounded-xl p-2.5 text-xs text-white"><input id="svc-image" placeholder="URL ảnh HTTPS" class="sm:col-span-2 bg-[#160d33] border border-purple-700/50 rounded-xl p-2.5 text-xs text-white"><input id="svc-button" placeholder="Chữ trên nút (vd: CHỌN DỊCH VỤ →)" class="bg-[#160d33] border border-purple-700/50 rounded-xl p-2.5 text-xs text-white"><div class="flex items-center gap-2 text-xs text-slate-300">Màu chủ đạo <input id="svc-color" type="color" value="#8b5cf6" class="h-9 w-14 rounded bg-transparent border border-purple-700/50"> <span id="svc-color-label">#8b5cf6</span></div><button onclick="AdminModule.addManagedService()" class="rounded-xl bg-cyan-600 hover:bg-cyan-500 px-4 py-2.5 text-xs font-black text-white">＋ Thêm dịch vụ mới</button></div></div><h3 class="text-sm font-black text-white">Dịch vụ đang hiển thị (${list.length})</h3><div class="space-y-3">${list.map(x=>`<div class="grid grid-cols-1 sm:grid-cols-[90px_1fr] gap-3 p-3 rounded-2xl border border-purple-700/40 bg-[#0d0622]"><img src="${this.inventoryEsc(x.image)}" class="w-full h-24 rounded-xl object-cover" onerror="this.style.opacity='.3'"><div class="space-y-2"><div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-white">${this.inventoryEsc(x.icon)} ${this.inventoryEsc(x.name)}</strong><span class="text-xs text-cyan-200">Mã: ${this.inventoryEsc(x.category)}</span></div><div class="text-xs text-slate-400">${this.inventoryEsc(x.description)} • ${this.inventoryEsc(x.color)}</div><div class="flex flex-wrap gap-2"><button onclick="AdminModule.editManagedService('${this.inventoryEsc(x.id)}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">✏️ Sửa thông tin</button>${!['dragon','robux'].includes(x.id)?`<button onclick="AdminModule.deleteManagedService('${this.inventoryEsc(x.id)}')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold">🗑 Xóa dịch vụ</button>`:''}</div></div></div>`).join('')}</div>`;
+        const color=document.getElementById('svc-color'); if(color)color.oninput=()=>{const l=document.getElementById('svc-color-label');if(l)l.textContent=color.value;};
+      },
+      addManagedService() {
+        const id=(document.getElementById('svc-id')?.value||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'');
+        const name=(document.getElementById('svc-name')?.value||'').trim(); const image=(document.getElementById('svc-image')?.value||'').trim();
+        const list=this.getManagedServices(); if(!id||!name){UIHelperModule.toast('Nhập mã danh mục và tên dịch vụ.','error');return;}
+        if(['dragon','robux','coin','pot','robux_gift','acc_robux'].includes(id)||list.some(x=>x.id===id)){UIHelperModule.toast('Mã này đã được dùng hoặc là danh mục hệ thống.','error');return;}
+        if(!/^https:\/\//i.test(image)){UIHelperModule.toast('Ảnh phải là URL HTTPS hợp lệ.','error');return;}
+        list.push({id,name,icon:(document.getElementById('svc-icon')?.value||'🛍️').trim(),description:(document.getElementById('svc-desc')?.value||'').trim(),image,color:document.getElementById('svc-color')?.value||'#8b5cf6',category:id,button:(document.getElementById('svc-button')?.value||'CHỌN DỊCH VỤ →').trim()});
+        this.saveManagedServices(list); this.switchTab('services-manager'); UIHelperModule.toast('Đã thêm dịch vụ. Hãy chọn danh mục này trong Kho ảnh để đăng sản phẩm.','success');
+      },
+      editManagedService(id) {
+        const x=this.getManagedServices().find(v=>v.id===id); if(!x)return;
+        const name=prompt('Tên dịch vụ:',x.name); if(name===null)return;
+        const desc=prompt('Mô tả:',x.description||''); if(desc===null)return;
+        const image=prompt('URL ảnh HTTPS:',x.image||''); if(image===null)return;
+        const icon=prompt('Icon / emoji:',x.icon||'🛍️'); if(icon===null)return;
+        const button=prompt('Nội dung nút:',x.button||'CHỌN DỊCH VỤ →'); if(button===null)return;
+        const color=prompt('Mã màu HEX (vd #8b5cf6):',x.color||'#8b5cf6'); if(color===null)return;
+        if(!/^https:\/\//i.test(image)||!/^#[0-9a-f]{6}$/i.test(color)){UIHelperModule.toast('URL ảnh hoặc mã màu chưa hợp lệ.','error');return;}
+        const list=this.getManagedServices(); const item=list.find(v=>v.id===id); Object.assign(item,{name:name.trim(),description:desc.trim(),image:image.trim(),icon:icon.trim(),button:button.trim(),color}); this.saveManagedServices(list); this.switchTab('services-manager'); UIHelperModule.toast('Đã cập nhật dịch vụ.','success');
+      },
+      deleteManagedService(id) { if(!confirm('Xóa dịch vụ này khỏi trang chủ? Sản phẩm đã đăng thuộc danh mục này vẫn được giữ trong Database.'))return; this.saveManagedServices(this.getManagedServices().filter(x=>x.id!==id)); this.switchTab('services-manager'); UIHelperModule.toast('Đã xóa thẻ dịch vụ.','success'); },
+
       renderUsersAdmin(area) {
         const users = StorageModule.getUsers();
         const q = this.userSearchQuery.toLowerCase();
@@ -6753,7 +6806,9 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
           .subscribe();
       }
     });
-  </script>
+  
+    document.addEventListener('DOMContentLoaded',()=>{ try { AdminModule.renderManagedServiceCards(); AdminModule.refreshInventoryCategoryOptions(); } catch(e){ console.warn('Service manager init',e); } });
+</script>
 
   <div id="international-order-modal" class="modal-layer hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-3xl bg-[#140b2e] border border-cyan-500/40 p-4 sm:p-6 space-y-4 shadow-2xl">
