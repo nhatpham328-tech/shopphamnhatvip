@@ -4070,21 +4070,22 @@
             };
           }
 
-          const { data: productsData } = await supabaseClient
+          // Load all product rows, then hide only explicitly inactive items.
+          // Legacy rows with active NULL/missing remain visible so old stock is not accidentally lost.
+          const { data: productsData, error: productsError } = await supabaseClient
             .from('products')
             .select('*')
-            .eq('active', true)
             .order('created_at', { ascending: false });
 
-          if (productsData) {
-            this.state.products = productsData.map(p => ({
+          if (!productsError && Array.isArray(productsData)) {
+            this.state.products = productsData.filter(p => p.active !== false).map(p => ({
               id: p.id,
               name: p.name,
               category: p.category,
-              price: Number(p.price),
-              desc: p.description || '',
+              price: Number(p.price) || 0,
+              desc: p.description || p.desc || '',
               badge: p.badge,
-              dragonCode: p.category === 'dragon' && /^#\d+$/.test(String(p.badge || '')) ? p.badge : '',
+              dragonCode: String(p.category || '').toLowerCase().includes('dragon') && /^#\d+$/.test(String(p.badge || '')) ? p.badge : '',
               color: p.color,
               imageUrl: p.image_url || p.imageUrl || p.image || p.imageURL || p.photo_url || ''
             }));
@@ -4783,12 +4784,23 @@
         const priceRange = document.getElementById('price-range-filter')?.value || 'all';
         const sortBy = document.getElementById('sort-filter')?.value || 'default';
 
+        // Normalize legacy/category variants so previously added inventory keeps appearing.
+        const normalizeProductCategory = (value) => {
+          const raw = String(value || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+          if (['dragon','dragons','dragon_adventures','rồng','rong','rare_dragon'].includes(raw) || raw.includes('dragon')) return 'dragon';
+          if (['coin','coins','da_coin','dragon_coin','dragon_coins','coin_da'].includes(raw) || raw.includes('coin')) return 'coin';
+          if (['pot','pots','potion','potions','dragon_pot','dragon_pots'].includes(raw) || raw.includes('pot')) return 'pot';
+          if (['robux','robux_1s','robux_1_sec','robux_1_second'].includes(raw) || (raw.includes('robux') && !raw.includes('gift') && !raw.includes('acc'))) return 'robux';
+          if (['robux_gift','gift_robux','robux_120h','gift_120h','robux_gift_120h'].includes(raw) || raw.includes('gift')) return 'robux_gift';
+          if (['acc_robux','robux_acc','account_robux','acc_sẵn_robux'].includes(raw) || raw.includes('acc')) return 'acc_robux';
+          return raw;
+        };
         let products = StorageModule.getProducts();
-        if (this.serviceView === 'dragon') products = products.filter(p => ['dragon','coin','pot'].includes(String(p.category||'').toLowerCase()));
-        else if (this.serviceView === 'robux') products = products.filter(p => ['robux','robux_gift','acc_robux'].includes(String(p.category||'').toLowerCase()));
+        if (this.serviceView === 'dragon') products = products.filter(p => ['dragon','coin','pot'].includes(normalizeProductCategory(p.category)));
+        else if (this.serviceView === 'robux') products = products.filter(p => ['robux','robux_gift','acc_robux'].includes(normalizeProductCategory(p.category)));
 
-        if (this.currentCategory !== 'all' && this.currentCategory !== 'coin' && this.currentCategory !== 'robux' && this.currentCategory !== 'robux_gift') {
-          products = products.filter(p => p.category === this.currentCategory);
+        if (this.currentCategory !== 'all') {
+          products = products.filter(p => normalizeProductCategory(p.category) === normalizeProductCategory(this.currentCategory));
         }
 
         if (keyword) {
