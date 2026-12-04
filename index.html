@@ -3199,7 +3199,7 @@
     <div id="mobile-menu" class="hidden lg:hidden bg-[#110826] border-b border-purple-800/50 px-4 py-3 space-y-2 text-sm">
       <button onclick="InternationalModule.openMarketSettings()" class="w-full flex items-center justify-between gap-3 text-left rounded-2xl border border-cyan-400/50 bg-gradient-to-r from-purple-900/60 to-cyan-900/30 px-4 py-3 mb-2 text-white shadow-lg shadow-purple-950/30"><span class="flex items-center gap-2"><span class="text-xl">🌍</span><span><strong class="block text-sm" id="mobile-market-mode-label">🇻🇳 Việt Nam</strong><small id="mobile-market-change-hint" class="block text-[11px] text-cyan-200">Nhấn để đổi quốc gia / tiền tệ</small></span></span><span class="text-xs font-black text-cyan-200">CHANGE ›</span></button>
       <div class="pb-2"><select id="mobile-currency-select" aria-label="Currency" onchange="InternationalModule.setCurrency(this.value)" class="hidden w-full bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-xs text-white"><option value="USD">🇺🇸 USD</option><option value="PHP">🇵🇭 PHP</option><option value="IDR">🇮🇩 IDR</option><option value="THB">🇹🇭 THB</option></select></div>
-      <a id="mobile-store-link" href="#service-home" onclick="UIHelperModule.toggleMobileMenu()" class="block py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="🐉 Danh Mục Dịch Vụ" data-en-label="🐉 Store Categories">🐉 Danh Mục Dịch Vụ</a>
+      <a id="mobile-store-link" href="#service-home" onclick="UIHelperModule.toggleMobileMenu()" class="block py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="🏠 Về Trang Chủ" data-en-label="🏠 Home">🏠 Về Trang Chủ</a>
       <button onclick="UIHelperModule.toggleMobileMenu(); UIHelperModule.openTopupModal('qr')" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="💳 Nạp Số Dư (QR / Thẻ Cào)" data-en-label="💳 Top Up Balance">💳 Nạp Số Dư (QR / Thẻ Cào)</button>
       <button onclick="UIHelperModule.toggleMobileMenu(); OrderModule.openOrdersModal()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="📦 Đơn Hàng &amp; Hỗ Trợ" data-en-label="📦 Orders &amp; Support">📦 Đơn Hàng &amp; Hỗ Trợ</button>
       <button onclick="UIHelperModule.toggleMobileMenu(); UIHelperModule.openRankModal()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 text-amber-400 font-semibold" data-market-label data-vi-label="👑 Bảng Cấp Bậc VIP (Giảm tới 6%)" data-en-label="👑 VIP Membership (Up to 6% off)">👑 Bảng Cấp Bậc VIP (Giảm tới 6%)</button>
@@ -3491,7 +3491,22 @@
         <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm shadow-lg">
           Đăng Nhập Ngay
         </button>
+        <button type="button" id="forgot-password-btn" onclick="AuthModule.resetPassword()" class="w-full text-right text-xs font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-4">
+          Quên mật khẩu?
+        </button>
       </form>
+    </div>
+  </div>
+
+
+  <!-- MODAL: ĐẶT LẠI MẬT KHẨU SAU EMAIL RECOVERY -->
+  <div id="new-password-modal" class="modal-layer hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#140b2e] border border-purple-600/40 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <h3 class="text-xl font-black text-white">🔐 Đặt mật khẩu mới</h3>
+      <p class="text-sm text-slate-300">Nhập mật khẩu mới cho tài khoản của bạn.</p>
+      <input id="new-password-input" type="password" minlength="6" autocomplete="new-password" placeholder="Mật khẩu mới (ít nhất 6 ký tự)" class="w-full bg-[#0d0622] border border-purple-700/50 rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-purple-400">
+      <input id="new-password-confirm" type="password" minlength="6" autocomplete="new-password" placeholder="Nhập lại mật khẩu mới" class="w-full bg-[#0d0622] border border-purple-700/50 rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-purple-400">
+      <button type="button" onclick="submitNewPassword()" id="save-new-password-btn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold">Lưu mật khẩu mới</button>
     </div>
   </div>
 
@@ -4584,12 +4599,41 @@
         document.getElementById('auth-modal-title').textContent = isReg ? 'Đăng Ký Tài Khoản Mới' : 'Đăng Nhập Tài Khoản';
         document.getElementById('register-name-group').classList.toggle('hidden', !isReg);
         document.getElementById('auth-submit-btn').textContent = isReg ? 'Tạo Tài Khoản' : 'Đăng Nhập Ngay';
+        document.getElementById('forgot-password-btn').classList.toggle('hidden', isReg);
         document.getElementById('tab-login-btn').className = !isReg
           ? 'py-2 rounded-xl text-xs font-bold bg-purple-600 text-white'
           : 'py-2 rounded-xl text-xs font-bold text-slate-400';
         document.getElementById('tab-register-btn').className = isReg
           ? 'py-2 rounded-xl text-xs font-bold bg-purple-600 text-white'
           : 'py-2 rounded-xl text-xs font-bold text-slate-400';
+      },
+
+      async resetPassword() {
+        const email = document.getElementById('auth-email-input').value.trim().toLowerCase();
+        if (!email) {
+          UIHelperModule.toast('Vui lòng nhập email đăng nhập trước để nhận link đặt lại mật khẩu.', 'error');
+          document.getElementById('auth-email-input').focus();
+          return;
+        }
+        if (!supabaseClient) {
+          UIHelperModule.toast('Chức năng đặt lại mật khẩu cần kết nối Supabase.', 'error');
+          return;
+        }
+        const btn = document.getElementById('forgot-password-btn');
+        btn.disabled = true;
+        btn.textContent = 'Đang gửi email...';
+        try {
+          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin + window.location.pathname
+          });
+          if (error) throw error;
+          UIHelperModule.toast('Đã gửi link đặt lại mật khẩu. Hãy kiểm tra hộp thư và mục Spam.', 'success');
+        } catch (err) {
+          UIHelperModule.toast('Không gửi được email đặt lại mật khẩu: ' + (err.message || 'Vui lòng thử lại.'), 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Quên mật khẩu?';
+        }
       },
 
       async handleSubmit(e) {
@@ -6565,7 +6609,7 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
       rateSource: 'Unavailable', marginPct: 0, rateMode: 'auto', lastUpdated: null,
       labels: {
         'Cửa Hàng':'Store','Nạp Tiền':'Top Up','Đơn Hàng':'Orders','Hỗ Trợ Zalo':'Zalo Support','Đăng Nhập':'Log In','Fulong: Bật':'Fulong: On','Fulong: Tắt':'Fulong: Off','Cửa Hàng':'Store',
-        'Danh Mục Dịch Vụ':'Service Categories','Nạp Số Dư (QR / Thẻ Cào)':'Top Up Balance (QR / Cards)',
+        'Về Trang Chủ':'Home','Nạp Số Dư (QR / Thẻ Cào)':'Top Up Balance (QR / Cards)',
         'Đơn Hàng & Hỗ Trợ':'Orders & Support','Bảng Cấp Bậc VIP (Giảm tới 6%)':'VIP Membership (Up to 6% off)',
         'KHUYẾN MÃI ĐẶC BIỆT • GIAO DỊCH TỰ ĐỘNG & AN TOÀN 100%':'SPECIAL OFFERS • SAFE AND RELIABLE SERVICE',
         '🔥 Khám Phá Ngay':'🔥 Explore Store','💳 Nạp Số Dư Nhanh':'💳 Top Up Balance',
@@ -6755,6 +6799,26 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
       }
     };
 
+
+    window.submitNewPassword = async function() {
+      const password = document.getElementById('new-password-input').value;
+      const confirm = document.getElementById('new-password-confirm').value;
+      const btn = document.getElementById('save-new-password-btn');
+      if (password.length < 6) { UIHelperModule.toast('Mật khẩu cần ít nhất 6 ký tự.', 'error'); return; }
+      if (password !== confirm) { UIHelperModule.toast('Hai mật khẩu không khớp.', 'error'); return; }
+      if (!supabaseClient) { UIHelperModule.toast('Chưa kết nối Supabase.', 'error'); return; }
+      btn.disabled = true; btn.textContent = 'Đang cập nhật...';
+      try {
+        const { error } = await supabaseClient.auth.updateUser({ password });
+        if (error) throw error;
+        document.getElementById('new-password-modal').classList.add('hidden');
+        UIHelperModule.toast('Đổi mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.', 'success');
+        document.getElementById('new-password-input').value = '';
+        document.getElementById('new-password-confirm').value = '';
+      } catch (err) { UIHelperModule.toast('Không đổi được mật khẩu: ' + (err.message || 'Vui lòng mở lại link email.'), 'error'); }
+      finally { btn.disabled = false; btn.textContent = 'Lưu mật khẩu mới'; }
+    };
+
     /* ============================================================
      * KHỞI CHẠY ỨNG DỤNG & RỒNG FULONG KHI TẢI TRANG
      * ============================================================ */
@@ -6773,7 +6837,9 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
       CatalogModule.setCategory('all');
 
       supabaseClient?.auth.onAuthStateChange(async (event) => {
-        if (event === 'SIGNED_OUT') {
+        if (event === 'PASSWORD_RECOVERY') {
+          document.getElementById('new-password-modal')?.classList.remove('hidden');
+        } else if (event === 'SIGNED_OUT') {
           await StorageModule.syncUserData();
           AuthModule.syncHeaderUI();
           CatalogModule.renderProducts();
