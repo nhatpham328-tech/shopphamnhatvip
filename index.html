@@ -201,7 +201,11 @@
     .topup-nav { background:#f59e0b;color:#1b103d; } .support-nav { background:#06b6d4;color:#082f49; }
     @media(min-width:768px){ .service-home-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
     @media(max-width:360px){ .service-home-grid{gap:8px;} .service-home-card h2{font-size:13px;} .service-home-card p{font-size:10px;} .service-cta{font-size:10px;padding:7px 8px;} }
-</style>
+ 
+    /* Navigation visibility must win over Tailwind and CatalogModule class rewrites */
+    #services.hidden, #service-home-cards.hidden, #category-navigation.hidden { display:none !important; }
+    #services .cat-btn[style*="display: none"] { display:none !important; }
+  </style>
 
   <style>
     body.international-mode a[href*="zalo.me"] { display: none !important; }
@@ -4618,23 +4622,30 @@
         document.querySelectorAll('#services .cat-btn').forEach(btn => {
           const cat = btn.dataset.cat || '';
           const show = type === 'dragon' ? ['dragon','coin','pot'].includes(cat) : ['robux','robux_gift','acc_robux'].includes(cat);
-          btn.classList.toggle('hidden', !show);
+          btn.style.display = show ? 'flex' : 'none';
         });
         document.getElementById('services').classList.remove('hidden');
         document.querySelector('#services > .grid')?.classList.remove('hidden');
         document.getElementById('search-input')?.closest('.grid')?.classList.remove('hidden');
         document.getElementById('products-grid')?.classList.remove('hidden');
         CatalogModule.setCategory(type === 'dragon' ? 'dragon' : 'robux');
+        // CatalogModule rewrites button className, so apply category filtering again after it runs.
+        document.querySelectorAll('#services .cat-btn').forEach(btn => {
+          const cat = btn.dataset.cat || '';
+          const show = type === 'dragon' ? ['dragon','coin','pot'].includes(cat) : ['robux','robux_gift','acc_robux'].includes(cat);
+          btn.style.display = show ? 'flex' : 'none';
+        });
         document.getElementById('services').scrollIntoView({behavior:'smooth',block:'start'});
       },
       goHome() {
         this.current = 'home';
         document.getElementById('service-home-cards')?.classList.remove('hidden');
+        document.getElementById('services')?.classList.add('hidden');
         document.getElementById('category-navigation')?.classList.add('hidden');
-        document.querySelector('#services > .grid')?.classList.add('hidden');
+      document.querySelector('#services > .grid')?.classList.add('hidden');
       document.getElementById('search-input')?.closest('.grid')?.classList.add('hidden');
       document.getElementById('products-grid')?.classList.add('hidden');
-        document.querySelectorAll('#services .cat-btn').forEach(btn => btn.classList.remove('hidden'));
+        document.querySelectorAll('#services .cat-btn').forEach(btn => { btn.style.display = 'flex'; btn.classList.remove('hidden'); });
         CatalogModule.setCategory('all');
       document.getElementById('category-navigation')?.classList.add('hidden');
         window.scrollTo({top:0,behavior:'smooth'});
@@ -4642,6 +4653,7 @@
     };
     window.ShopNavigation = ShopNavigation;
     document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('services')?.classList.add('hidden');
       document.querySelector('#services > .grid')?.classList.add('hidden');
       document.getElementById('search-input')?.closest('.grid')?.classList.add('hidden');
       document.getElementById('products-grid')?.classList.add('hidden');
