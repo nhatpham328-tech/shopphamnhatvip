@@ -232,7 +232,8 @@
     @media(hover:hover) { .service-choice:hover,.bright-action:hover { transform:translateY(-3px); filter:brightness(1.12); } }
     .service-choice:active,.bright-action:active { transform:scale(.97); filter:brightness(1.15); }
     @media(max-width:420px) { .service-choice-image {height:clamp(135px,36vw,190px); aspect-ratio:16/9; object-fit:cover;} .service-choice-cta {padding:8px 9px;} #service-cards {gap:9px;} .service-choice h2 {font-size:clamp(13px,3.7vw,16px)!important; line-height:1.25;} .service-choice p {font-size:clamp(10px,3vw,12px)!important; line-height:1.4;} }
-\n  </style>
+
+  </style>
 
   <style>
     body.international-mode a[href*="zalo.me"] { display: none !important; }
@@ -3120,7 +3121,8 @@
   }
 </style>
 
-<style id="ios-auth-keyboard-fix">\n
+<style id="ios-auth-keyboard-fix">
+
   /* Fix iPhone keyboard: keep login popup anchored and scroll its contents instead of squeezing/re-centering. */
   @media (max-width: 640px) {
     #auth-modal {
@@ -3140,7 +3142,9 @@
     }
     #auth-modal input, #auth-modal button { font-size: 16px; }
   }
-\n</style>\n
+
+</style>
+
 <style id="ios-catalog-keyboard-layout-fix">
   /* iPhone Safari: keep catalog controls inside viewport while search keyboard is open. */
   @media (max-width: 640px) {
@@ -3256,7 +3260,7 @@
     <div id="mobile-menu" class="hidden lg:hidden bg-[#110826] border-b border-purple-800/50 px-4 py-3 space-y-2 text-sm">
       <button onclick="InternationalModule.openMarketSettings()" class="w-full flex items-center justify-between gap-3 text-left rounded-2xl border border-cyan-400/50 bg-gradient-to-r from-purple-900/60 to-cyan-900/30 px-4 py-3 mb-2 text-white shadow-lg shadow-purple-950/30"><span class="flex items-center gap-2"><span class="text-xl">🌍</span><span><strong class="block text-sm" id="mobile-market-mode-label">🇻🇳 Việt Nam</strong><small id="mobile-market-change-hint" class="block text-[11px] text-cyan-200">Nhấn để đổi quốc gia / tiền tệ</small></span></span><span class="text-xs font-black text-cyan-200">CHANGE ›</span></button>
       <div class="pb-2"><select id="mobile-currency-select" aria-label="Currency" onchange="InternationalModule.setCurrency(this.value)" class="hidden w-full bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-xs text-white"><option value="USD">🇺🇸 USD</option><option value="PHP">🇵🇭 PHP</option><option value="IDR">🇮🇩 IDR</option><option value="THB">🇹🇭 THB</option></select></div>
-      <a id="mobile-store-link" href="#service-home" onclick="UIHelperModule.toggleMobileMenu()" class="block py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="🏠 Về Trang Chủ" data-en-label="🏠 Home">🏠 Về Trang Chủ</a>
+      <a id="mobile-store-link" href="#service-home" onclick="UIHelperModule.toggleMobileMenu(); CatalogModule.goHome(); window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="block py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="🏠 Về Trang Chủ" data-en-label="🏠 Home">🏠 Về Trang Chủ</a>
       <button onclick="UIHelperModule.toggleMobileMenu(); UIHelperModule.openTopupModal('qr')" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="💳 Nạp Số Dư (QR / Thẻ Cào)" data-en-label="💳 Top Up Balance">💳 Nạp Số Dư (QR / Thẻ Cào)</button>
       <button onclick="UIHelperModule.toggleMobileMenu(); OrderModule.openOrdersModal()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="📦 Đơn Hàng &amp; Hỗ Trợ" data-en-label="📦 Orders &amp; Support">📦 Đơn Hàng &amp; Hỗ Trợ</button>
       <button onclick="UIHelperModule.toggleMobileMenu(); UIHelperModule.openRankModal()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 text-amber-400 font-semibold" data-market-label data-vi-label="👑 Bảng Cấp Bậc VIP (Giảm tới 6%)" data-en-label="👑 VIP Membership (Up to 6% off)">👑 Bảng Cấp Bậc VIP (Giảm tới 6%)</button>
