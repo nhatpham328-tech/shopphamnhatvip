@@ -3101,7 +3101,27 @@
   }
 </style>
 
-</head>
+<style id="ios-auth-keyboard-fix">\n
+  /* Fix iPhone keyboard: keep login popup anchored and scroll its contents instead of squeezing/re-centering. */
+  @media (max-width: 640px) {
+    #auth-modal {
+      align-items: flex-start !important;
+      justify-content: center !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
+      padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom)) !important;
+    }
+    #auth-modal > div {
+      flex: 0 0 auto !important;
+      max-height: 86dvh !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      margin: 0 auto !important;
+      padding: 18px !important;
+    }
+    #auth-modal input, #auth-modal button { font-size: 16px; }
+  }
+\n</style>\n</head>
 <body class="bg-[#090514] text-slate-100 antialiased selection:bg-purple-500 selection:text-white">
 
   <!-- ========================================================= -->
@@ -3726,6 +3746,7 @@
         <button onclick="AdminModule.switchTab('orders')" data-admintab="orders" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950">📦 Đơn Hàng &amp; Chat <span id="admin-orders-badge" class="ml-1 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-rose-500 text-white text-[10px]">0</span></button>
         <button onclick="AdminModule.switchTab('topups')" data-admintab="topups" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">💳 Duyệt Nạp Tiền <span id="admin-topups-badge" class="ml-1 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-rose-500 text-white text-[10px]">0</span></button>
         <button onclick="AdminModule.switchTab('products')" data-admintab="products" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">🐉 Sản Phẩm</button>
+        <button onclick="AdminModule.switchTab('cleanup')" data-admintab="cleanup" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-emerald-200">🧹 Dọn Dẹp & Tối Ưu</button>
         <button onclick="AdminModule.switchTab('services-manager')" data-admintab="services-manager" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-cyan-200">🧩 Quản Lý Dịch Vụ</button>
         <button onclick="AdminModule.switchTab('users')" data-admintab="users" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">👥 Thành Viên &amp; Ban Acc</button>
         <button onclick="AdminModule.switchTab('settings')" data-admintab="settings" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">⚙️ Tỷ Giá, Thuế Card &amp; QR</button>
@@ -5660,6 +5681,7 @@
         if (tab === 'orders') this.renderOrdersAdmin(area);
         else if (tab === 'topups') this.renderTopupsAdmin(area);
         else if (tab === 'products') this.renderProductsAdmin(area);
+        else if (tab === 'cleanup') this.renderCleanupAdmin(area);
         else if (tab === 'services-manager') this.renderServiceManager(area);
         else if (tab === 'users') { StorageModule.refreshAllUsers().then(() => this.renderUsersAdmin(area)); this.renderUsersAdmin(area); }
         else if (tab === 'settings') this.renderSettingsAdmin(area);
@@ -6057,6 +6079,34 @@
         } finally {
           this.isBusy = false;
         }
+      },
+
+      renderCleanupAdmin(area) {
+        const orders = StorageModule.getOrders() || [];
+        const topups = StorageModule.getTopups() || [];
+        const products = StorageModule.getProducts() || [];
+        const users = StorageModule.getUsers() || [];
+        const doneTopups = topups.filter(t => ['approved', 'rejected'].includes(String(t.status || '').toLowerCase())).length;
+        const pendingOrders = orders.filter(o => String(o.status || '').toLowerCase() === 'pending').length;
+        const hiddenProducts = products.filter(p => p.active === false || p.active === 0).length;
+        area.innerHTML = `
+          <section class="rounded-2xl border border-emerald-500/30 bg-[#160d33] p-4 space-y-3">
+            <h3 class="text-base font-black text-emerald-200">🧹 Dọn Dẹp & Tối Ưu Dữ Liệu</h3>
+            <p class="text-xs text-slate-300">Thống kê dữ liệu đang tải trên Admin. Các nút bên dưới chỉ gọi chức năng dọn có sẵn và có xác nhận; không tự xóa đơn đang chờ, số dư hay tài khoản.</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div class="rounded-xl bg-black/20 p-3"><div class="text-[11px] text-slate-400">Đơn hàng</div><b class="text-xl text-white">${orders.length}</b><div class="text-[10px] text-amber-300">Đang chờ: ${pendingOrders}</div></div>
+              <div class="rounded-xl bg-black/20 p-3"><div class="text-[11px] text-slate-400">Lịch sử nạp</div><b class="text-xl text-white">${topups.length}</b><div class="text-[10px] text-emerald-300">Đã xử lý: ${doneTopups}</div></div>
+              <div class="rounded-xl bg-black/20 p-3"><div class="text-[11px] text-slate-400">Sản phẩm</div><b class="text-xl text-white">${products.length}</b><div class="text-[10px] text-rose-300">Đang ẩn: ${hiddenProducts}</div></div>
+              <div class="rounded-xl bg-black/20 p-3"><div class="text-[11px] text-slate-400">Thành viên</div><b class="text-xl text-white">${users.length}</b><div class="text-[10px] text-slate-400">Không tự xóa</div></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="AdminModule.switchTab('topups')" class="rounded-xl bg-rose-700 hover:bg-rose-600 px-3 py-2 text-xs font-bold text-white">Dọn lịch sử nạp đã xử lý →</button>
+              <button onclick="AdminModule.switchTab('products')" class="rounded-xl bg-purple-700 hover:bg-purple-600 px-3 py-2 text-xs font-bold text-white">Dọn sản phẩm Rồng / Acc đã ẩn →</button>
+              <button onclick="AdminModule.switchTab('orders')" class="rounded-xl bg-indigo-700 hover:bg-indigo-600 px-3 py-2 text-xs font-bold text-white">Quản lý / xóa đơn thủ công →</button>
+            </div>
+            <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-100"><b>Lưu ý:</b> HTML không thể đo chính xác dung lượng database Supabase. Dọn dữ liệu trong bảng cũng không đồng nghĩa dung lượng quota được giảm ngay do Supabase/Postgres còn cơ chế lưu trữ và vacuum. Chưa bật tự xóa theo ngày vì cần kiểm tra schema, quan hệ bảng và chính sách lưu đơn trước để tránh mất dữ liệu khách.</div>
+            <button onclick="Promise.all([StorageModule.refreshOrders(),StorageModule.refreshTopups(),StorageModule.refreshAllUsers(),StorageModule.syncPublicData()]).then(()=>AdminModule.switchTab('cleanup'))" class="rounded-xl bg-slate-700 hover:bg-slate-600 px-3 py-2 text-xs font-bold text-white">🔄 Làm mới thống kê</button>
+          </section>`;
       },
 
       async renderProductsAdmin(area) {
