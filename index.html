@@ -6632,12 +6632,31 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
 const ShopServices = {
   marketKey:'spn_market_choice',
   chooseMarket(market){
-    localStorage.setItem(this.marketKey,market);
-    document.body.classList.toggle('international-mode',market==='intl');
-    document.documentElement.lang=market==='intl'?'en':'vi';
-    document.getElementById('country-welcome').classList.add('hidden');
-    if(market==='intl') InternationalModule.openMarketSettings();
-    else { try{InternationalModule.setCurrency('VND');}catch(e){} }
+    market = market === 'intl' ? 'intl' : 'vn';
+    try { localStorage.setItem(this.marketKey, market); } catch(e) { console.warn('Could not save region choice', e); }
+    document.body.classList.toggle('international-mode', market === 'intl');
+    document.documentElement.lang = market === 'intl' ? 'en' : 'vi';
+    const welcome = document.getElementById('country-welcome');
+    if (welcome) welcome.classList.add('hidden');
+    if (market === 'intl') {
+      // Open the existing region/currency selector; user must choose a currency to finish.
+      if (window.InternationalModule && typeof InternationalModule.openMarketSettings === 'function') {
+        InternationalModule.market = 'intl';
+        InternationalModule.language = 'en';
+        try { localStorage.setItem('spn_market', 'intl'); localStorage.setItem('spn_language', 'en'); } catch(e) {}
+        InternationalModule.openMarketSettings();
+      } else {
+        // Fail safe: don't leave the visitor trapped behind a hidden first modal.
+        if (welcome) welcome.classList.remove('hidden');
+        alert('Region settings are still loading. Please try again.');
+      }
+    } else if (window.InternationalModule && typeof InternationalModule.chooseMarket === 'function') {
+      // Persist the Vietnamese market through the same settings flow as the legacy selector.
+      InternationalModule.chooseMarket('vi', 'VND');
+    } else {
+      try { localStorage.setItem('spn_market', 'vi'); localStorage.setItem('spn_language', 'vi'); localStorage.setItem('spn_currency', 'VND'); } catch(e) {}
+      location.reload();
+    }
   },
   openMarket(){document.getElementById('country-welcome').classList.remove('hidden');},
   showHome(){
