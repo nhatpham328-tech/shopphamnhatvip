@@ -173,7 +173,26 @@
       #services > .flex:first-child::-webkit-scrollbar { display:none; }
       #services > .flex:first-child .cat-btn { flex:0 0 auto; white-space:nowrap; padding:9px 11px !important; }
       #services .grid.grid-cols-1.sm\:grid-cols-12 { gap:8px !important; }
-      #services #search-input, #services select { min-height:40px; font-size:12px !important; }
+      /* iOS Safari tự phóng to trang khi input/select có font dưới 16px.
+         Giữ zoom cố định khi focus và mở bàn phím, tránh khung trang bị tràn ngang. */
+      #services #search-input, #services select {
+        min-height:44px !important;
+        font-size:16px !important;
+        max-width:100%;
+        box-sizing:border-box;
+      }
+      input, textarea, select {
+        font-size:16px !important;
+        max-width:100%;
+        box-sizing:border-box;
+      }
+      main, section, #services, #products-grid {
+        min-width:0;
+        max-width:100%;
+        box-sizing:border-box;
+      }
+      html { overflow-x:clip; }
+      body { overflow-x:hidden !important; }
       #services h2 { font-size:16px !important; line-height:1.25; }
       #products-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px !important; }
       footer { padding:20px 12px !important; text-align:center; }
@@ -3537,6 +3556,24 @@
   </div>
 
 
+  <!-- MODAL: QUÊN MẬT KHẨU - GỬI LINK QUA EMAIL -->
+  <div id="forgot-password-modal" class="modal-layer hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#140b2e] border border-purple-600/40 rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="text-xl font-black text-white">🔐 Khôi phục mật khẩu</h3>
+        <button type="button" onclick="UIHelperModule.closeModal('forgot-password-modal')" aria-label="Đóng" class="p-2 rounded-xl bg-white/5 text-slate-300">✕</button>
+      </div>
+      <p class="text-sm leading-relaxed text-slate-300">Nhập <strong class="text-white">Gmail hoặc email bạn đã dùng để đăng ký tài khoản</strong>. Shop sẽ gửi đường dẫn đặt lại mật khẩu vào hộp thư của bạn.</p>
+      <form onsubmit="AuthModule.sendPasswordResetLink(event)" class="space-y-3">
+        <label for="forgot-email-input" class="block text-xs font-semibold text-slate-300">Email đăng ký tài khoản</label>
+        <input id="forgot-email-input" type="email" required autocomplete="email" inputmode="email" placeholder="Ví dụ: tenban@gmail.com" class="w-full bg-[#0d0622] border border-purple-700/50 rounded-xl px-3.5 py-3 text-base text-white focus:outline-none focus:border-purple-400">
+        <div class="rounded-xl bg-purple-950/50 border border-purple-800/40 p-3 text-xs leading-relaxed text-slate-300">📩 Sau khi gửi, hãy mở Gmail và kiểm tra cả mục <strong class="text-white">Thư rác (Spam)</strong>. Bấm vào link trong email để tạo mật khẩu mới.</div>
+        <button id="send-reset-link-btn" type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-sm">📨 Gửi link đổi mật khẩu</button>
+        <button type="button" onclick="UIHelperModule.closeModal('forgot-password-modal')" class="w-full py-2 text-sm font-semibold text-slate-400">Quay lại đăng nhập</button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: ĐẶT LẠI MẬT KHẨU SAU EMAIL RECOVERY -->
   <div id="new-password-modal" class="modal-layer hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#140b2e] border border-purple-600/40 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl">
@@ -4647,31 +4684,32 @@
           : 'py-2 rounded-xl text-xs font-bold text-slate-400';
       },
 
-      async resetPassword() {
-        const email = document.getElementById('auth-email-input').value.trim().toLowerCase();
-        if (!email) {
-          UIHelperModule.toast('Vui lòng nhập email đăng nhập trước để nhận link đặt lại mật khẩu.', 'error');
-          document.getElementById('auth-email-input').focus();
-          return;
-        }
-        if (!supabaseClient) {
-          UIHelperModule.toast('Chức năng đặt lại mật khẩu cần kết nối Supabase.', 'error');
-          return;
-        }
-        const btn = document.getElementById('forgot-password-btn');
-        btn.disabled = true;
-        btn.textContent = 'Đang gửi email...';
+      resetPassword() {
+        const currentEmail = document.getElementById('auth-email-input').value.trim().toLowerCase();
+        document.getElementById('forgot-email-input').value = currentEmail;
+        UIHelperModule.openModal('forgot-password-modal');
+        setTimeout(() => document.getElementById('forgot-email-input')?.focus(), 250);
+      },
+
+      async sendPasswordResetLink(e) {
+        e.preventDefault();
+        const email = document.getElementById('forgot-email-input').value.trim().toLowerCase();
+        const btn = document.getElementById('send-reset-link-btn');
+        if (!email) { UIHelperModule.toast('Bạn hãy nhập email đã đăng ký tài khoản.', 'error'); return; }
+        if (!supabaseClient) { UIHelperModule.toast('Chức năng khôi phục mật khẩu hiện chưa kết nối. Vui lòng thử lại sau.', 'error'); return; }
+        btn.disabled = true; btn.textContent = 'Đang gửi email...';
         try {
           const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
             redirectTo: window.location.origin + window.location.pathname
           });
           if (error) throw error;
-          UIHelperModule.toast('Đã gửi link đặt lại mật khẩu. Hãy kiểm tra hộp thư và mục Spam.', 'success');
+          UIHelperModule.closeModal('forgot-password-modal');
+          UIHelperModule.toast('Đã yêu cầu gửi link khôi phục. Hãy kiểm tra email và mục Thư rác (Spam).', 'success');
         } catch (err) {
-          UIHelperModule.toast('Không gửi được email đặt lại mật khẩu: ' + (err.message || 'Vui lòng thử lại.'), 'error');
+          UIHelperModule.toast('Gửi link chưa thành công. Hãy kiểm tra email hoặc thử lại sau.', 'error');
+          console.error('Password reset email error:', err);
         } finally {
-          btn.disabled = false;
-          btn.textContent = 'Quên mật khẩu?';
+          btn.disabled = false; btn.textContent = '📨 Gửi link đổi mật khẩu';
         }
       },
 
