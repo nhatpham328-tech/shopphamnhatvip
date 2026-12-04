@@ -190,7 +190,7 @@
 
     /* Thẻ chọn dịch vụ: compact mobile, clear CTAs and responsive desktop. */
     .service-choice { min-width:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-    .service-choice-image { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:contain; object-position:center; background:#160d33; }
+    .service-choice-image { display:block; width:100%; height:clamp(150px,32vw,260px); aspect-ratio:16/9; object-fit:cover; object-position:center; background:#160d33; }
     .service-choice-cta { background:linear-gradient(110deg,#8b5cf6,#c026d3); color:#fff; border-radius:12px; padding:10px 12px; font-size:clamp(10px,1.5vw,14px); font-weight:900; box-shadow:0 5px 18px #7c3aed55; }
     .robux-cta { background:linear-gradient(110deg,#f59e0b,#facc15); color:#241300; box-shadow:0 5px 18px #f59e0b44; }
     .bright-action { display:inline-flex; align-items:center; justify-content:center; border-radius:12px; padding:11px 16px; font-weight:900; color:#fff; transition:transform .15s,filter .15s; }
@@ -198,7 +198,7 @@
     .support-action { background:linear-gradient(110deg,#0284c7,#38bdf8); color:#06243a; }
     @media(hover:hover) { .service-choice:hover,.bright-action:hover { transform:translateY(-3px); filter:brightness(1.12); } }
     .service-choice:active,.bright-action:active { transform:scale(.97); filter:brightness(1.15); }
-    @media(max-width:420px) { .service-choice-image {height:auto; aspect-ratio:16/9; object-fit:contain;} .service-choice-cta {padding:8px 9px;} #service-cards {gap:9px;} .service-choice h2 {font-size:clamp(13px,3.7vw,16px)!important; line-height:1.25;} .service-choice p {font-size:clamp(10px,3vw,12px)!important; line-height:1.4;} }
+    @media(max-width:420px) { .service-choice-image {height:clamp(135px,36vw,190px); aspect-ratio:16/9; object-fit:cover;} .service-choice-cta {padding:8px 9px;} #service-cards {gap:9px;} .service-choice h2 {font-size:clamp(13px,3.7vw,16px)!important; line-height:1.25;} .service-choice p {font-size:clamp(10px,3vw,12px)!important; line-height:1.4;} }
 \n  </style>
 
   <style>
@@ -3280,7 +3280,8 @@
         <div class="flex gap-2"><button onclick="UIHelperModule.openTopupModal('qr')" class="bright-action topup-action">💳 Nạp tiền</button><a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="bright-action support-action">🎧 Hỗ trợ</a></div>
       </div>
       <h1 id="catalog-service-title" class="text-xl sm:text-3xl font-black text-white"></h1>
-      <div class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+      <div id="category-buttons" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <button onclick="CatalogModule.setCategory('all')" data-cat="all" class="cat-btn min-w-0 px-3 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#160d33] text-slate-300 border border-purple-700/40 hover:text-white transition flex items-center justify-center gap-2"><span>🛍️ Tất cả</span></button>
         <button onclick="CatalogModule.setCategory('dragon')" data-cat="dragon" class="cat-btn min-w-0 px-3 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#160d33] text-slate-300 border border-purple-700/40 hover:text-white transition flex items-center justify-center gap-2">
           <span>🐉 Mua Dragon</span>
         </button>
@@ -4854,8 +4855,10 @@
           products = products.filter(p => ['dragon','coin','pot'].includes(String(p.category || '').toLowerCase()));
         } else if (this.currentService === 'robux') {
           products = products.filter(p => ['robux','robux_gift','acc_robux'].includes(String(p.category || '').toLowerCase()));
-        } else if (this.currentCategory !== 'all' && !['coin','robux','robux_gift'].includes(this.currentCategory)) {
-          products = products.filter(p => p.category === this.currentCategory);
+        }
+        // Khi khách chọn danh mục, chỉ hiển thị đúng loại sản phẩm đó.
+        if (this.currentCategory !== 'all') {
+          products = products.filter(p => String(p.category || '').toLowerCase() === this.currentCategory);
         }
 
         if (keyword) {
