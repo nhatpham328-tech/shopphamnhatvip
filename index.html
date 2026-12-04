@@ -173,7 +173,10 @@
       #services > .flex:first-child::-webkit-scrollbar { display:none; }
       #services > .flex:first-child .cat-btn { flex:0 0 auto; white-space:nowrap; padding:9px 11px !important; }
       #services .grid.grid-cols-1.sm\:grid-cols-12 { gap:8px !important; }
-      #services #search-input, #services select { min-height:40px; font-size:12px !important; }
+      #services #search-input, #services select { min-height:44px; font-size:16px !important; }
+      #services input, #services select, #services textarea { font-size:16px !important; }
+      #services #search-input { line-height:1.35; }
+      html { -webkit-text-size-adjust:100%; }
       #services h2 { font-size:16px !important; line-height:1.25; }
       #products-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px !important; }
       footer { padding:20px 12px !important; text-align:center; }
@@ -202,6 +205,16 @@
     .shop-service-card:hover { transform:translateY(-3px); border-color:#a78bfa; box-shadow:0 16px 35px rgba(91,33,182,.25); }
     .shop-service-card:active { transform:scale(.985); }
     .shop-home-footnote { margin-top:26px; text-align:center; color:#94a3b8; font-size:12px; }
+    /* Nút thao tác chính trong danh mục: rõ ràng, nổi bật cả trên màn hình nhỏ */
+    #services > .flex:first-child { align-items:center; gap:12px; }
+    #services > .flex:first-child > div { display:flex; gap:10px; }
+    .catalog-action-btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:48px; padding:12px 20px; border-radius:16px; color:#fff; font-size:15px; font-weight:900; letter-spacing:.01em; border:1px solid rgba(255,255,255,.22); box-shadow:0 8px 22px rgba(0,0,0,.28); transition:transform .16s,filter .16s,box-shadow .16s; }
+    .catalog-action-btn span { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,.2); font-size:18px; }
+    .catalog-topup-btn { background:linear-gradient(115deg,#f59e0b,#f97316 55%,#ea580c); box-shadow:0 7px 22px rgba(249,115,22,.28); }
+    .catalog-support-btn { background:linear-gradient(115deg,#06b6d4,#2563eb 65%,#4f46e5); box-shadow:0 7px 22px rgba(37,99,235,.3); }
+    .catalog-action-btn:hover { filter:brightness(1.12); transform:translateY(-2px); box-shadow:0 12px 28px rgba(0,0,0,.35); }
+    .catalog-action-btn:active { transform:scale(.96); filter:brightness(1.18); }
+    @media(max-width:640px) { #services > .flex:first-child { align-items:stretch; } #services > .flex:first-child > div { flex:1; gap:8px; } .catalog-action-btn { flex:1; min-width:0; min-height:48px; padding:11px 9px; font-size:13px; border-radius:14px; } }
     #services.shop-catalog-hidden { display:none !important; }
     #service-home.shop-home-hidden { display:none !important; }
     #services .catalog-toolbar-hidden { display:none !important; }
@@ -3210,8 +3223,8 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <button type="button" onclick="CatalogModule.goHome()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white font-extrabold text-sm shadow-lg">← Trang chủ</button>
         <div class="flex gap-2">
-          <button type="button" onclick="UIHelperModule.openTopupModal('qr')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-extrabold text-sm shadow-lg">💳 Nạp tiền</button>
-          <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-extrabold text-sm shadow-lg">🎧 Hỗ trợ</a>
+          <button type="button" onclick="UIHelperModule.openTopupModal('qr')" class="catalog-action-btn catalog-topup-btn">💳 Nạp tiền <span>＋</span></button>
+          <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="catalog-action-btn catalog-support-btn">🎧 Hỗ trợ <span>↗</span></a>
         </div>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
@@ -3640,8 +3653,11 @@
       !SUPABASE_CONFIG.URL.includes('YOUR_PROJECT_ID') &&
       !SUPABASE_CONFIG.ANON_KEY.includes('YOUR_SUPABASE_ANON_PUBLIC_KEY');
 
+    // Explicit auth persistence, keeping Supabase's default storage key for existing sessions.
     const supabaseClient = isSupabaseConfigured
-      ? window.supabase.createClient(SUPABASE_CONFIG.URL, SUPABASE_CONFIG.ANON_KEY)
+      ? window.supabase.createClient(SUPABASE_CONFIG.URL, SUPABASE_CONFIG.ANON_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage }
+        })
       : null;
 
     /* ============================================================
@@ -4078,17 +4094,21 @@
             .order('created_at', { ascending: false });
 
           if (!productsError && Array.isArray(productsData)) {
-            this.state.products = productsData.filter(p => p.active !== false).map(p => ({
-              id: p.id,
-              name: p.name,
-              category: p.category,
-              price: Number(p.price) || 0,
-              desc: p.description || p.desc || '',
-              badge: p.badge,
-              dragonCode: String(p.category || '').toLowerCase().includes('dragon') && /^#\d+$/.test(String(p.badge || '')) ? p.badge : '',
-              color: p.color,
-              imageUrl: p.image_url || p.imageUrl || p.image || p.imageURL || p.photo_url || ''
-            }));
+            // Empty response must not overwrite a previously loaded legacy/local catalog.
+            // The old logic assigned [] unconditionally, causing the blank '0 sản phẩm' page.
+            if (productsData.length > 0) {
+              this.state.products = productsData.filter(p => p.active !== false).map(p => ({
+                id: p.id, name: p.name, category: p.category, price: Number(p.price) || 0,
+                desc: p.description || p.desc || '', badge: p.badge,
+                dragonCode: String(p.category || '').toLowerCase().includes('dragon') && /^#\d+$/.test(String(p.badge || '')) ? p.badge : '',
+                color: p.color, imageUrl: p.image_url || p.imageUrl || p.image || p.imageURL || p.photo_url || ''
+              }));
+            } else {
+              console.warn('Supabase products query returned []; existing catalog retained. Check products table and public SELECT/RLS.');
+            }
+          } else if (productsError) {
+            console.warn('Supabase products SELECT/RLS failed; keeping current catalog:', productsError.message);
+            this.state.catalogSyncError = productsError.message;
           }
         } catch (err) {
           console.warn('Chạy dữ liệu cục bộ:', err);
@@ -4817,8 +4837,15 @@
         if (sortBy === 'price-asc') products = [...products].sort((a, b) => a.price - b.price);
         else if (sortBy === 'price-desc') products = [...products].sort((a, b) => b.price - a.price);
 
-        const toolbar = document.querySelector('#services > .grid.grid-cols-1.sm\\:grid-cols-12');
-        if (toolbar) toolbar.classList.toggle('catalog-toolbar-hidden', products.length === 0);
+        // Keep toolbar visible when the category has products, even if current search returns none.
+        const toolbar = document.querySelector('#services > .grid.grid-cols-1.sm\:grid-cols-12');
+        const baseCatalog = StorageModule.getProducts().filter(p => {
+          const c = normalizeProductCategory(p.category);
+          const allowedByService = this.serviceView === 'dragon' ? ['dragon','coin','pot'].includes(c)
+            : (this.serviceView === 'robux' ? ['robux','robux_gift','acc_robux'].includes(c) : true);
+          return allowedByService && (this.currentCategory === 'all' || c === normalizeProductCategory(this.currentCategory));
+        });
+        if (toolbar) toolbar.classList.toggle('catalog-toolbar-hidden', baseCatalog.length === 0);
         document.getElementById('product-count-badge').textContent = InternationalModule.isInternational() ? `${products.length} products` : `${products.length} sản phẩm`;
 
         const user = AuthModule.getCurrentUser();
