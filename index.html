@@ -6978,11 +6978,11 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
 #spn-extra-modal input,#spn-extra-modal textarea,#spn-extra-modal select{width:100%;min-width:0;box-sizing:border-box;color:#fff;background:#1b1037;border:1px solid #6b32a5;border-radius:12px;padding:12px}
 #spn-extra-modal .spn-social-card{min-width:0;overflow-wrap:anywhere}
 @media(max-width:600px){#spn-extra-modal>div{padding-left:12px!important;padding-right:12px!important}#spn-extra-modal h2{font-size:clamp(22px,6vw,30px);line-height:1.2}#spn-extra-modal .flex.flex-wrap{gap:8px!important}#spn-extra-modal .grid{grid-template-columns:minmax(0,1fr)!important}}
-.spn-extra-sticky-nav{position:sticky;top:0;z-index:100000;display:flex;gap:10px;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(19,10,43,.97);border-bottom:1px solid rgba(139,92,246,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.spn-extra-sticky-nav{position:fixed;top:0;left:0;right:0;width:100%;z-index:100000;display:flex;gap:10px;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(19,10,43,.97);border-bottom:1px solid rgba(139,92,246,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-sizing:border-box}
 .spn-extra-nav-close,.spn-extra-nav-home{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:12px;font-weight:800;font-size:14px;white-space:nowrap;color:#fff;border:1px solid rgba(167,139,250,.65);background:#28164c;touch-action:manipulation}
 .spn-extra-nav-close{background:#3a1748;border-color:#d946ef}.spn-extra-nav-home{background:linear-gradient(120deg,#6d28d9,#a21caf)}
-#spn-extra-content{padding:18px 16px 30px!important}
-@media(max-width:420px){.spn-extra-sticky-nav{padding-left:10px;padding-right:10px;gap:7px}.spn-extra-nav-close,.spn-extra-nav-home{font-size:12px;padding:9px 10px;flex:1}}
+#spn-extra-content{padding:calc(72px + env(safe-area-inset-top)) 16px 30px!important}
+@media(max-width:420px){.spn-extra-sticky-nav{padding-left:10px;padding-right:10px;gap:7px}.spn-extra-nav-close,.spn-extra-nav-home{font-size:12px;padding:9px 10px;flex:1}#spn-extra-content{padding-top:calc(76px + env(safe-area-inset-top))!important}}
 </style>
 <script>
 (function(){
