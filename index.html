@@ -173,26 +173,7 @@
       #services > .flex:first-child::-webkit-scrollbar { display:none; }
       #services > .flex:first-child .cat-btn { flex:0 0 auto; white-space:nowrap; padding:9px 11px !important; }
       #services .grid.grid-cols-1.sm\:grid-cols-12 { gap:8px !important; }
-      /* iOS Safari tự phóng to trang khi input/select có font dưới 16px.
-         Giữ zoom cố định khi focus và mở bàn phím, tránh khung trang bị tràn ngang. */
-      #services #search-input, #services select {
-        min-height:44px !important;
-        font-size:16px !important;
-        max-width:100%;
-        box-sizing:border-box;
-      }
-      input, textarea, select {
-        font-size:16px !important;
-        max-width:100%;
-        box-sizing:border-box;
-      }
-      main, section, #services, #products-grid {
-        min-width:0;
-        max-width:100%;
-        box-sizing:border-box;
-      }
-      html { overflow-x:clip; }
-      body { overflow-x:hidden !important; }
+      #services #search-input, #services select { min-height:40px; font-size:12px !important; }
       #services h2 { font-size:16px !important; line-height:1.25; }
       #products-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px !important; }
       footer { padding:20px 12px !important; text-align:center; }
@@ -3120,43 +3101,11 @@
   }
 </style>
 
-<style id="ios-auth-keyboard-fix">\n
-  /* Fix iPhone keyboard: keep login popup anchored and scroll its contents instead of squeezing/re-centering. */
-  @media (max-width: 640px) {
-    #auth-modal {
-      align-items: flex-start !important;
-      justify-content: center !important;
-      overflow-y: auto !important;
-      -webkit-overflow-scrolling: touch;
-      padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom)) !important;
-    }
-    #auth-modal > div {
-      flex: 0 0 auto !important;
-      max-height: 86dvh !important;
-      overflow-y: auto !important;
-      overscroll-behavior: contain;
-      margin: 0 auto !important;
-      padding: 18px !important;
-    }
-    #auth-modal input, #auth-modal button { font-size: 16px; }
-  }
-\n</style>\n
-<style id="ios-catalog-keyboard-layout-fix">
-  /* iPhone Safari: keep catalog controls inside viewport while search keyboard is open. */
-  @media (max-width: 640px) {
-    #services, #services > *, #category-buttons, #catalog-tools, #catalog-tools > div {
-      width:100% !important; max-width:100% !important; min-width:0 !important; box-sizing:border-box !important;
-    }
-    #category-buttons { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
-    #category-buttons .cat-btn { min-width:0 !important; max-width:100% !important; white-space:normal !important; overflow-wrap:anywhere; text-align:center; }
-    #catalog-tools { grid-template-columns:minmax(0,1fr) !important; }
-    #catalog-tools input, #catalog-tools select {
-      display:block; width:100% !important; max-width:100% !important; min-width:0 !important;
-      box-sizing:border-box !important; font-size:16px !important;
-    }
-    #catalog-tools > div { min-width:0 !important; }
-    #services { overflow-x:clip !important; }
-  }
+
+<style>
+.ff-buy-cta,.social-order-cta{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:58px;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.22)}
+.ff-buy-cta{box-shadow:0 0 18px rgba(217,70,239,.22),0 8px 22px rgba(249,115,22,.18)}
+.social-order-cta{box-shadow:0 0 18px rgba(34,211,238,.22),0 8px 22px rgba(59,130,246,.18)}
 </style>
 </head>
 <body class="bg-[#090514] text-slate-100 antialiased selection:bg-purple-500 selection:text-white">
@@ -3256,7 +3205,7 @@
     <div id="mobile-menu" class="hidden lg:hidden bg-[#110826] border-b border-purple-800/50 px-4 py-3 space-y-2 text-sm">
       <button onclick="InternationalModule.openMarketSettings()" class="w-full flex items-center justify-between gap-3 text-left rounded-2xl border border-cyan-400/50 bg-gradient-to-r from-purple-900/60 to-cyan-900/30 px-4 py-3 mb-2 text-white shadow-lg shadow-purple-950/30"><span class="flex items-center gap-2"><span class="text-xl">🌍</span><span><strong class="block text-sm" id="mobile-market-mode-label">🇻🇳 Việt Nam</strong><small id="mobile-market-change-hint" class="block text-[11px] text-cyan-200">Nhấn để đổi quốc gia / tiền tệ</small></span></span><span class="text-xs font-black text-cyan-200">CHANGE ›</span></button>
       <div class="pb-2"><select id="mobile-currency-select" aria-label="Currency" onchange="InternationalModule.setCurrency(this.value)" class="hidden w-full bg-[#180e36] border border-purple-700/40 rounded-lg px-2 py-2 text-xs text-white"><option value="USD">🇺🇸 USD</option><option value="PHP">🇵🇭 PHP</option><option value="IDR">🇮🇩 IDR</option><option value="THB">🇹🇭 THB</option></select></div>
-      <a id="mobile-store-link" href="#service-home" onclick="UIHelperModule.toggleMobileMenu(); CatalogModule.goHome(); window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="block py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="🏠 Về Trang Chủ" data-en-label="🏠 Home">🏠 Về Trang Chủ</a>
+      <a id="mobile-store-link" href="#service-home" onclick="UIHelperModule.toggleMobileMenu()" class="block py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="🏠 Về Trang Chủ" data-en-label="🏠 Home">🏠 Về Trang Chủ</a>
       <button onclick="UIHelperModule.toggleMobileMenu(); UIHelperModule.openTopupModal('qr')" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="💳 Nạp Số Dư (QR / Thẻ Cào)" data-en-label="💳 Top Up Balance">💳 Nạp Số Dư (QR / Thẻ Cào)</button>
       <button onclick="UIHelperModule.toggleMobileMenu(); OrderModule.openOrdersModal()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="📦 Đơn Hàng &amp; Hỗ Trợ" data-en-label="📦 Orders &amp; Support">📦 Đơn Hàng &amp; Hỗ Trợ</button>
       <button onclick="UIHelperModule.toggleMobileMenu(); UIHelperModule.openRankModal()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 text-amber-400 font-semibold" data-market-label data-vi-label="👑 Bảng Cấp Bậc VIP (Giảm tới 6%)" data-en-label="👑 VIP Membership (Up to 6% off)">👑 Bảng Cấp Bậc VIP (Giảm tới 6%)</button>
@@ -3556,24 +3505,6 @@
   </div>
 
 
-  <!-- MODAL: QUÊN MẬT KHẨU - GỬI LINK QUA EMAIL -->
-  <div id="forgot-password-modal" class="modal-layer hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#140b2e] border border-purple-600/40 rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between gap-3">
-        <h3 class="text-xl font-black text-white">🔐 Khôi phục mật khẩu</h3>
-        <button type="button" onclick="UIHelperModule.closeModal('forgot-password-modal')" aria-label="Đóng" class="p-2 rounded-xl bg-white/5 text-slate-300">✕</button>
-      </div>
-      <p class="text-sm leading-relaxed text-slate-300">Nhập <strong class="text-white">Gmail hoặc email bạn đã dùng để đăng ký tài khoản</strong>. Shop sẽ gửi đường dẫn đặt lại mật khẩu vào hộp thư của bạn.</p>
-      <form onsubmit="AuthModule.sendPasswordResetLink(event)" class="space-y-3">
-        <label for="forgot-email-input" class="block text-xs font-semibold text-slate-300">Email đăng ký tài khoản</label>
-        <input id="forgot-email-input" type="email" required autocomplete="email" inputmode="email" placeholder="Ví dụ: tenban@gmail.com" class="w-full bg-[#0d0622] border border-purple-700/50 rounded-xl px-3.5 py-3 text-base text-white focus:outline-none focus:border-purple-400">
-        <div class="rounded-xl bg-purple-950/50 border border-purple-800/40 p-3 text-xs leading-relaxed text-slate-300">📩 Sau khi gửi, hãy mở Gmail và kiểm tra cả mục <strong class="text-white">Thư rác (Spam)</strong>. Bấm vào link trong email để tạo mật khẩu mới.</div>
-        <button id="send-reset-link-btn" type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-sm">📨 Gửi link đổi mật khẩu</button>
-        <button type="button" onclick="UIHelperModule.closeModal('forgot-password-modal')" class="w-full py-2 text-sm font-semibold text-slate-400">Quay lại đăng nhập</button>
-      </form>
-    </div>
-  </div>
-
   <!-- MODAL: ĐẶT LẠI MẬT KHẨU SAU EMAIL RECOVERY -->
   <div id="new-password-modal" class="modal-layer hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#140b2e] border border-purple-600/40 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl">
@@ -3801,7 +3732,6 @@
         <button onclick="AdminModule.switchTab('orders')" data-admintab="orders" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950">📦 Đơn Hàng &amp; Chat <span id="admin-orders-badge" class="ml-1 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-rose-500 text-white text-[10px]">0</span></button>
         <button onclick="AdminModule.switchTab('topups')" data-admintab="topups" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">💳 Duyệt Nạp Tiền <span id="admin-topups-badge" class="ml-1 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-rose-500 text-white text-[10px]">0</span></button>
         <button onclick="AdminModule.switchTab('products')" data-admintab="products" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">🐉 Sản Phẩm</button>
-        <button onclick="AdminModule.switchTab('cleanup')" data-admintab="cleanup" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-emerald-200">🧹 Dọn Dẹp & Tối Ưu</button>
         <button onclick="AdminModule.switchTab('services-manager')" data-admintab="services-manager" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-cyan-200">🧩 Quản Lý Dịch Vụ</button>
         <button onclick="AdminModule.switchTab('users')" data-admintab="users" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">👥 Thành Viên &amp; Ban Acc</button>
         <button onclick="AdminModule.switchTab('settings')" data-admintab="settings" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">⚙️ Tỷ Giá, Thuế Card &amp; QR</button>
@@ -4684,32 +4614,31 @@
           : 'py-2 rounded-xl text-xs font-bold text-slate-400';
       },
 
-      resetPassword() {
-        const currentEmail = document.getElementById('auth-email-input').value.trim().toLowerCase();
-        document.getElementById('forgot-email-input').value = currentEmail;
-        UIHelperModule.openModal('forgot-password-modal');
-        setTimeout(() => document.getElementById('forgot-email-input')?.focus(), 250);
-      },
-
-      async sendPasswordResetLink(e) {
-        e.preventDefault();
-        const email = document.getElementById('forgot-email-input').value.trim().toLowerCase();
-        const btn = document.getElementById('send-reset-link-btn');
-        if (!email) { UIHelperModule.toast('Bạn hãy nhập email đã đăng ký tài khoản.', 'error'); return; }
-        if (!supabaseClient) { UIHelperModule.toast('Chức năng khôi phục mật khẩu hiện chưa kết nối. Vui lòng thử lại sau.', 'error'); return; }
-        btn.disabled = true; btn.textContent = 'Đang gửi email...';
+      async resetPassword() {
+        const email = document.getElementById('auth-email-input').value.trim().toLowerCase();
+        if (!email) {
+          UIHelperModule.toast('Vui lòng nhập email đăng nhập trước để nhận link đặt lại mật khẩu.', 'error');
+          document.getElementById('auth-email-input').focus();
+          return;
+        }
+        if (!supabaseClient) {
+          UIHelperModule.toast('Chức năng đặt lại mật khẩu cần kết nối Supabase.', 'error');
+          return;
+        }
+        const btn = document.getElementById('forgot-password-btn');
+        btn.disabled = true;
+        btn.textContent = 'Đang gửi email...';
         try {
           const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
             redirectTo: window.location.origin + window.location.pathname
           });
           if (error) throw error;
-          UIHelperModule.closeModal('forgot-password-modal');
-          UIHelperModule.toast('Đã yêu cầu gửi link khôi phục. Hãy kiểm tra email và mục Thư rác (Spam).', 'success');
+          UIHelperModule.toast('Đã gửi link đặt lại mật khẩu. Hãy kiểm tra hộp thư và mục Spam.', 'success');
         } catch (err) {
-          UIHelperModule.toast('Gửi link chưa thành công. Hãy kiểm tra email hoặc thử lại sau.', 'error');
-          console.error('Password reset email error:', err);
+          UIHelperModule.toast('Không gửi được email đặt lại mật khẩu: ' + (err.message || 'Vui lòng thử lại.'), 'error');
         } finally {
-          btn.disabled = false; btn.textContent = '📨 Gửi link đổi mật khẩu';
+          btn.disabled = false;
+          btn.textContent = 'Quên mật khẩu?';
         }
       },
 
@@ -4720,7 +4649,7 @@
         const name = document.getElementById('auth-name-input').value.trim();
         const submitBtn = document.getElementById('auth-submit-btn');
 
-        // Chỉ cho phép Gmail khi tạo tài khoản mới; đăng nhập tài khoản cũ vẫn giữ nguyên.
+        // Chỉ giới hạn Gmail khi đăng ký mới; đăng nhập tài khoản cũ vẫn bình thường.
         if (this.mode === 'register' && !/^[a-z0-9._%+-]+@gmail\.com$/i.test(email)) {
           UIHelperModule.toast('Đăng ký chỉ chấp nhận địa chỉ Gmail kết thúc bằng @gmail.com!', 'error');
           return;
@@ -5521,7 +5450,7 @@
           UIHelperModule.toast('Vui lòng nhập đầy đủ Serial và Mã thẻ!', 'error');
           return;
         }
-        // Chặn dữ liệu quá ngắn/rác ngay trên giao diện trước khi gọi RPC Supabase.
+        // Chặn dữ liệu quá ngắn trước khi gọi RPC Supabase.
         if (serial.length < 5) {
           UIHelperModule.toast('Serial thẻ phải có ít nhất 5 ký tự!', 'error');
           document.getElementById('card-serial-input').focus();
@@ -5754,7 +5683,6 @@
         if (tab === 'orders') this.renderOrdersAdmin(area);
         else if (tab === 'topups') this.renderTopupsAdmin(area);
         else if (tab === 'products') this.renderProductsAdmin(area);
-        else if (tab === 'cleanup') this.renderCleanupAdmin(area);
         else if (tab === 'services-manager') this.renderServiceManager(area);
         else if (tab === 'users') { StorageModule.refreshAllUsers().then(() => this.renderUsersAdmin(area)); this.renderUsersAdmin(area); }
         else if (tab === 'settings') this.renderSettingsAdmin(area);
@@ -6152,34 +6080,6 @@
         } finally {
           this.isBusy = false;
         }
-      },
-
-      renderCleanupAdmin(area) {
-        const orders = StorageModule.getOrders() || [];
-        const topups = StorageModule.getTopups() || [];
-        const products = StorageModule.getProducts() || [];
-        const users = StorageModule.getUsers() || [];
-        const doneTopups = topups.filter(t => ['approved', 'rejected'].includes(String(t.status || '').toLowerCase())).length;
-        const pendingOrders = orders.filter(o => String(o.status || '').toLowerCase() === 'pending').length;
-        const hiddenProducts = products.filter(p => p.active === false || p.active === 0).length;
-        area.innerHTML = `
-          <section class="rounded-2xl border border-emerald-500/30 bg-[#160d33] p-4 space-y-3">
-            <h3 class="text-base font-black text-emerald-200">🧹 Dọn Dẹp & Tối Ưu Dữ Liệu</h3>
-            <p class="text-xs text-slate-300">Thống kê dữ liệu đang tải trên Admin. Các nút bên dưới chỉ gọi chức năng dọn có sẵn và có xác nhận; không tự xóa đơn đang chờ, số dư hay tài khoản.</p>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <div class="rounded-xl bg-black/20 p-3"><div class="text-[11px] text-slate-400">Đơn hàng</div><b class="text-xl text-white">${orders.length}</b><div class="text-[10px] text-amber-300">Đang chờ: ${pendingOrders}</div></div>
-              <div class="rounded-xl bg-black/20 p-3"><div class="text-[11px] text-slate-400">Lịch sử nạp</div><b class="text-xl text-white">${topups.length}</b><div class="text-[10px] text-emerald-300">Đã xử lý: ${doneTopups}</div></div>
-              <div class="rounded-xl bg-black/20 p-3"><div class="text-[11px] text-slate-400">Sản phẩm</div><b class="text-xl text-white">${products.length}</b><div class="text-[10px] text-rose-300">Đang ẩn: ${hiddenProducts}</div></div>
-              <div class="rounded-xl bg-black/20 p-3"><div class="text-[11px] text-slate-400">Thành viên</div><b class="text-xl text-white">${users.length}</b><div class="text-[10px] text-slate-400">Không tự xóa</div></div>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="AdminModule.switchTab('topups')" class="rounded-xl bg-rose-700 hover:bg-rose-600 px-3 py-2 text-xs font-bold text-white">Dọn lịch sử nạp đã xử lý →</button>
-              <button onclick="AdminModule.switchTab('products')" class="rounded-xl bg-purple-700 hover:bg-purple-600 px-3 py-2 text-xs font-bold text-white">Dọn sản phẩm Rồng / Acc đã ẩn →</button>
-              <button onclick="AdminModule.switchTab('orders')" class="rounded-xl bg-indigo-700 hover:bg-indigo-600 px-3 py-2 text-xs font-bold text-white">Quản lý / xóa đơn thủ công →</button>
-            </div>
-            <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-100"><b>Lưu ý:</b> HTML không thể đo chính xác dung lượng database Supabase. Dọn dữ liệu trong bảng cũng không đồng nghĩa dung lượng quota được giảm ngay do Supabase/Postgres còn cơ chế lưu trữ và vacuum. Chưa bật tự xóa theo ngày vì cần kiểm tra schema, quan hệ bảng và chính sách lưu đơn trước để tránh mất dữ liệu khách.</div>
-            <button onclick="Promise.all([StorageModule.refreshOrders(),StorageModule.refreshTopups(),StorageModule.refreshAllUsers(),StorageModule.syncPublicData()]).then(()=>AdminModule.switchTab('cleanup'))" class="rounded-xl bg-slate-700 hover:bg-slate-600 px-3 py-2 text-xs font-bold text-white">🔄 Làm mới thống kê</button>
-          </section>`;
       },
 
       async renderProductsAdmin(area) {
@@ -7031,5 +6931,54 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
     </div>
   </div>
 
+<style id="spn-extra-responsive-fix">
+#spn-extra-modal{position:fixed!important;inset:0!important;z-index:99999!important;display:block!important;background:rgba(4,2,12,.94)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;padding:0!important}
+#spn-extra-modal>div{width:100%!important;min-height:100dvh!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+#spn-extra-modal button{cursor:pointer;touch-action:manipulation;max-width:100%;white-space:normal}
+#spn-extra-modal #spn-extra-content{padding-top:18px!important;padding-bottom:28px!important;min-height:60vh}
+#spn-extra-modal input,#spn-extra-modal textarea,#spn-extra-modal select{width:100%;min-width:0;box-sizing:border-box;color:#fff;background:#1b1037;border:1px solid #6b32a5;border-radius:12px;padding:12px}
+#spn-extra-modal .spn-social-card{min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){#spn-extra-modal>div{padding-left:12px!important;padding-right:12px!important}#spn-extra-modal h2{font-size:clamp(22px,6vw,30px);line-height:1.2}#spn-extra-modal .flex.flex-wrap{gap:8px!important}#spn-extra-modal .grid{grid-template-columns:minmax(0,1fr)!important}}
+</style>
+<script>
+(function(){
+const KEY='spn_ff_social_data'; const defaults={ff:[],social:[{platform:'TikTok',service:'Follow',price:0},{platform:'TikTok',service:'Like',price:0},{platform:'TikTok',service:'View',price:0},{platform:'Facebook',service:'Follow',price:0},{platform:'Facebook',service:'Like',price:0},{platform:'Facebook',service:'Share',price:0},{platform:'Instagram',service:'Follow',price:0},{platform:'Instagram',service:'Like',price:0},{platform:'Instagram',service:'View',price:0},{platform:'YouTube',service:'Subscribe',price:0},{platform:'YouTube',service:'View',price:0},{platform:'YouTube',service:'Like',price:0},{platform:'Telegram',service:'Member',price:0},{platform:'Telegram',service:'View',price:0},{platform:'Threads',service:'Follow',price:0},{platform:'Threads',service:'Like',price:0}]};
+function data(){try{return Object.assign({},defaults,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return defaults}}
+function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
+async function loadSocialFromSupabase(){if(!window.supabaseClient && typeof supabaseClient==='undefined')return null;try{const {data:rows,error}=await supabaseClient.from('spn_social_services').select('id,platform,service_name,description,price_per_1000,enabled,sold_out,min_quantity,max_quantity,sort_order').order('sort_order').order('created_at');if(error){console.warn('Không tải được bảng giá Supabase:',error.message);return null;}return (rows||[]).map(r=>({id:r.id,platform:r.platform,service:r.service_name,description:r.description||'',price:Number(r.price_per_1000||0),enabled:r.enabled,sold_out:r.sold_out,min_quantity:r.min_quantity,max_quantity:r.max_quantity}));}catch(e){console.warn(e);return null}}
+async function syncSocialToSupabase(row){if(!supabaseClient)throw new Error('Supabase chưa cấu hình');const payload={platform:row.platform,service_name:row.service,description:row.description||'',price_per_1000:Number(row.price||0),enabled:row.enabled!==false,sold_out:!!row.sold_out,min_quantity:Number(row.min_quantity||1),max_quantity:Number(row.max_quantity||1000000)};let q=row.id?supabaseClient.from('spn_social_services').update(payload).eq('id',row.id):supabaseClient.from('spn_social_services').insert(payload);const {error}=await q;if(error)throw error}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function card(title,desc,img,color,onclick){return `<button onclick="${onclick}" class="service-choice text-left rounded-2xl sm:rounded-3xl overflow-hidden border bg-gradient-to-br from-[#24144f] to-[#110829] shadow-xl transition" style="border-color:${color}80;padding:0;display:flex;flex-direction:column"><img src="${img}" class="service-choice-image" style="display:block;flex:0 0 auto;object-fit:cover;object-position:center;width:100%;height:clamp(190px,48vw,340px);aspect-ratio:16/9;margin:0;padding:0"><div class="p-3 sm:p-6"><h2 class="text-base sm:text-2xl font-black text-white">${title}</h2><p class="text-xs sm:text-sm text-purple-200 mt-1">${desc}</p><span class="service-choice-cta mt-3 inline-flex">XEM DỊCH VỤ →</span></div></button>`}
+function injectCards(){let host=document.getElementById('service-cards');if(!host||host.dataset.ffAdded)return;host.dataset.ffAdded='1';host.insertAdjacentHTML('beforeend',card('🔥 Free Fire','Bán acc · Thuê acc','https://i.postimg.cc/QMwry35V/IMG-3327.jpg','#ef4444','SPNExtras.showFF()')+card('📱 Dịch vụ mạng xã hội','TikTok · Facebook · Instagram · YouTube · ...','https://i.postimg.cc/FsWCZx0V/IMG-3329.jpg','#8b5cf6','SPNExtras.showSocial()'));}
+function show(html){let m=document.getElementById('spn-extra-modal');if(!m){m=document.createElement('div');m.id='spn-extra-modal';m.className='fixed inset-0 z-[9999] bg-black/95 flex items-start justify-center p-0';m.innerHTML='<div class="w-full rounded-none border-0 sm:border sm:border-purple-500 bg-[#130a2b] p-4 sm:p-6"><button onclick="document.getElementById(\'spn-extra-modal\').remove()" class="float-right text-white p-2">✕ Đóng</button><div id="spn-extra-content" class="pt-5"></div></div>';document.body.appendChild(m)}m.querySelector('#spn-extra-content').innerHTML=html;}
+function showFF(){let d=data();show(`<h2 class="text-xl font-black text-white mb-4">🔥 Free Fire — Bán acc / Thuê acc</h2><div class="flex gap-2 mb-4"><button onclick="SPNExtras.listFF('sale')" class="bg-purple-700 rounded-lg px-3 py-2 text-white">Acc bán (mua đứt)</button><button onclick="SPNExtras.listFF('rent')" class="bg-purple-700 rounded-lg px-3 py-2 text-white">Acc thuê</button></div><div id="ff-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>`);listFF('sale')}
+function listFF(type){let items=data().ff.filter(x=>x.type===type);let el=document.getElementById('ff-list');if(el)el.innerHTML=items.length?items.map((x,i)=>`<article class="rounded-2xl border border-purple-500/50 bg-[#1a1036] p-3 sm:p-5 text-white shadow-lg"><div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-3"><div><h3 class="text-xl sm:text-2xl font-black">${esc(x.name)}</h3><p class="text-slate-300 mt-1">${esc(x.desc)}</p></div><span class="text-xs rounded-full bg-purple-800 px-3 py-1 self-start">${type==='sale'?'MUA ĐỨT':'ACC CHO THUÊ'}</span></div><div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">${x.images.map((a,j)=>`<div class="overflow-hidden rounded-xl border border-purple-400/30 bg-[#0f0823]"><img loading="lazy" src="${esc(a)}" alt="Ảnh acc ${j+1}" class="w-full h-auto object-contain" style="display:block;max-height:75vh;margin:0 auto" onerror="this.style.display='none';this.parentElement.innerHTML='<p class=\'p-3 text-xs text-red-300\'>Ảnh lỗi / link không truy cập được</p>'"></div>`).join('')}</div><div class="mt-4 rounded-xl bg-[#0f0823] p-3 sm:p-4">${type==='sale'?`<p class="text-amber-300 text-xl sm:text-2xl font-black">Giá mua đứt: ${Number(x.price||0).toLocaleString()}đ</p>`:`<div class="grid grid-cols-2 gap-3"><div><p class="text-slate-400 text-sm">Thuê theo giờ</p><p class="text-amber-300 text-xl font-black">${Number(x.hour||0).toLocaleString()}đ</p></div><div><p class="text-slate-400 text-sm">Thuê cả ngày</p><p class="text-amber-300 text-xl font-black">${Number(x.day||0).toLocaleString()}đ</p></div></div>`}<p class="text-sm text-slate-400 mt-2">Liên hệ shop để mua / đặt thuê acc.</p><button onclick="SPNExtras.buyFF('${esc(x.name)}','${type}',${Number(type==='sale'?x.price:x.hour||0)})" class="ff-buy-cta mt-4 w-full rounded-xl bg-gradient-to-r from-orange-500 via-pink-600 to-purple-600 p-4 font-black text-white text-lg shadow-lg shadow-fuchsia-500/30 ring-1 ring-white/20 transition-all duration-200 hover:brightness-110 active:scale-[0.98">${type==='sale'?'🛒 MUA ACC NÀY':'🔑 ĐẶT THUÊ ACC NÀY'}</button></div></article>`).join(''):'<p class="text-slate-300 rounded-xl border border-purple-500/40 p-5">Chưa có acc trong danh mục này.</p>'}
+async function showSocial(){
+let remote=await loadSocialFromSupabase();if(remote){let d=data();d.social=remote;save(d)}let list=data().social.filter(x=>x.enabled!==false),icons={'TikTok':'♪','Facebook':'f','Instagram':'◎','YouTube':'▶','Telegram':'➤','Threads':'@','X (Twitter)':'𝕏','Discord':'☁','Spotify':'♫','LinkedIn':'in','Google':'G','Twitch':'▣','Snapchat':'👻'};
+let platforms=[...new Set(list.map(x=>x.platform))],platformBtns=platforms.map(p=>`<button type="button" onclick="SPNExtras.pickPlatform('${esc(p)}')" class="spn-platform rounded-xl border border-purple-400/40 bg-[#211342] px-3 py-3 text-white font-bold flex items-center justify-center gap-2"><span class="text-xl">${icons[p]||'✦'}</span>${esc(p)}</button>`).join('');
+show(`<h2 class="text-2xl sm:text-3xl font-black text-white mb-2">📱 Dịch vụ mạng xã hội</h2><p class="text-slate-400 mb-4">Chọn nền tảng, dịch vụ, nhập link và số lượng. Giá sẽ tự tính theo bảng giá shop.</p>
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-5">${platformBtns}</div>
+<div class="rounded-2xl border border-purple-500/50 bg-[#1a1036] p-4 sm:p-5 text-white space-y-4">
+<label class="block font-bold">Nền tảng<select id="spn-social-platform" onchange="SPNExtras.updateSocialServices()" class="block w-full mt-2 rounded-xl bg-[#0f0823] border border-purple-400/40 p-3 text-white">${platforms.map(p=>`<option>${esc(p)}</option>`).join('')}</select></label>
+<label class="block font-bold">Dịch vụ<select id="spn-social-service" onchange="SPNExtras.updateSocialPrice()" class="block w-full mt-2 rounded-xl bg-[#0f0823] border border-purple-400/40 p-3 text-white"></select></label>
+<label class="block font-bold">Link bài viết / tài khoản<input id="spn-social-link" type="url" placeholder="https://..." class="block w-full mt-2 rounded-xl bg-[#0f0823] border border-purple-400/40 p-3 text-white"></label>
+<label class="block font-bold">Số lượng<input id="spn-social-qty" type="number" min="1" value="100" oninput="SPNExtras.updateSocialPrice()" class="block w-full mt-2 rounded-xl bg-[#0f0823] border border-purple-400/40 p-3 text-white"><span id="spn-social-range" class="text-xs text-slate-400 font-normal">Nhập số lượng cần đặt</span></label>
+<div class="rounded-xl bg-[#0f0823] p-4 flex justify-between items-center"><span class="text-slate-300">Tạm tính</span><strong id="spn-social-total" class="text-2xl text-amber-300">0đ</strong></div>
+<button onclick="SPNExtras.submitSocialOrder()" class="social-order-cta w-full rounded-xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-blue-600 p-4 font-black text-white text-lg shadow-lg shadow-cyan-500/30 ring-1 ring-white/20 transition-all duration-200 hover:brightness-110 active:scale-[0.98]">ĐẶT DỊCH VỤ →</button><p class="text-xs text-slate-400">Đơn sẽ cần kết nối backend/API nhà cung cấp để tự động chạy và trừ số dư. Bản giao diện hiện tại hiển thị tạm tính và xác nhận yêu cầu.</p>
+</div>`);
+updateSocialServices();
+}
+function admin(area){let d=data();area.innerHTML=`<div class="space-y-5 text-white"><section class="rounded-xl border border-red-500/40 p-4"><h3 class="font-black text-red-200 mb-3">🔥 Quản lý acc Free Fire</h3><p class="text-xs text-slate-400 mb-3">Mỗi acc lưu nhiều ảnh; thêm xong bấm Lưu acc để tạo thẻ riêng. Bán acc và thuê acc tách biệt.</p><div class="grid sm:grid-cols-2 gap-2"><select id="ff-type" class="bg-[#160d33] p-2 rounded"><option value="sale">Bán acc — mua đứt</option><option value="rent">Thuê acc</option></select><input id="ff-name" placeholder="Tên acc / tiêu đề" class="bg-[#160d33] p-2 rounded"><input id="ff-desc" placeholder="Mô tả acc" class="bg-[#160d33] p-2 rounded sm:col-span-2"><textarea id="ff-images" placeholder="URL ảnh, mỗi dòng một ảnh" class="bg-[#160d33] p-2 rounded sm:col-span-2"></textarea><input id="ff-price" type="number" placeholder="Giá bán mua đứt (đ)" class="bg-[#160d33] p-2 rounded"><input id="ff-hour" type="number" placeholder="Giá thuê theo giờ (đ)" class="bg-[#160d33] p-2 rounded"><input id="ff-day" type="number" placeholder="Giá thuê cả ngày (đ)" class="bg-[#160d33] p-2 rounded"><button onclick="SPNExtras.saveFF()" class="bg-purple-700 rounded-lg p-2 font-bold">＋ Lưu acc thành thẻ mới</button></div><div class="mt-3 space-y-2">${d.ff.map((x,i)=>`<div class="bg-[#160d33] rounded p-2 flex justify-between"><span>${esc(x.name)} (${x.type==='sale'?'Bán':'Thuê'}) — ${x.images.length} ảnh</span><button onclick="SPNExtras.deleteFF(${i})" class="text-red-300">Xóa</button></div>`).join('')}</div></section><section class="rounded-xl border border-cyan-500/40 p-4"><h3 class="font-black text-cyan-200 mb-3">📱 Quản lý dịch vụ mạng xã hội</h3><div class="grid sm:grid-cols-2 gap-2"><input id="soc-platform" placeholder="Nền tảng (Facebook, TikTok...)" class="bg-[#160d33] p-2 rounded"><input id="soc-service" placeholder="Tên dịch vụ (Follow, Like, View...)" class="bg-[#160d33] p-2 rounded"><input id="soc-price" type="number" placeholder="Giá / 1.000 lượt (đ)" class="bg-[#160d33] p-2 rounded"><input id="soc-desc" placeholder="Mô tả / số lượng / ghi chú" class="bg-[#160d33] p-2 rounded"><button onclick="SPNExtras.addSocial()" class="bg-cyan-700 rounded-lg p-2 font-bold">＋ Thêm dịch vụ</button></div><div class="mt-3 space-y-2">${d.social.map((x,i)=>`<div class="bg-[#160d33] rounded p-2 flex flex-wrap justify-between gap-2"><span>${esc(x.platform)} — ${esc(x.service)}: ${Number(x.price||0).toLocaleString()}đ</span><div><button onclick="SPNExtras.editSocial(${i})" class="text-cyan-200 mr-2">Sửa giá</button><button onclick="SPNExtras.deleteSocial(${i})" class="text-red-300">Xóa</button></div></div>`).join('')}</div></section><p class="text-xs text-amber-200">Lưu ý: dữ liệu mới đang lưu localStorage trên trình duyệt này, chưa đồng bộ Supabase/chưa đi vào giỏ hàng hoặc thanh toán hiện tại.</p></div>`}
+function selectedSocial(){let p=document.getElementById('spn-social-platform'),s=document.getElementById('spn-social-service');if(!p||!s||s.value==='')return null;let items=data().social.filter(x=>x.enabled!==false&&x.platform===p.value);return items[Number(s.value)]||null}
+function updateSocialServices(){let p=document.getElementById('spn-social-platform'),s=document.getElementById('spn-social-service');if(!p||!s)return;let items=data().social.filter(x=>x.enabled!==false&&x.platform===p.value);s.innerHTML='<option value="">-- Chọn dịch vụ --</option>'+items.map((x,i)=>`<option value="${i}">${esc(x.service)}</option>`).join('');if(items.length)s.value='0';updateSocialPrice()}
+function updateSocialPrice(){let s=document.getElementById('spn-social-service'),q=document.getElementById('spn-social-qty'),totalEl=document.getElementById('spn-social-total'),range=document.getElementById('spn-social-range');if(!s||!q||!totalEl||!range)return;let x=selectedSocial(),qty=Math.max(0,Number(q.value)||0),rate=Number(x?.price||0),total=Math.round(rate*qty/1000);totalEl.textContent=total.toLocaleString()+'đ';range.textContent=x?'Giá dịch vụ: '+rate.toLocaleString()+'đ / 1.000 đơn vị':'Vui lòng chọn dịch vụ';}
+function pickPlatform(p){let s=document.getElementById('spn-social-platform');if(s){s.value=p;updateSocialServices();document.querySelectorAll('.spn-platform').forEach(b=>b.classList.toggle('ring-2',b.textContent.trim().endsWith(p)))}}
+function submitSocialOrder(){let s=document.getElementById('spn-social-service'),link=document.getElementById('spn-social-link').value.trim(),qty=Number(document.getElementById('spn-social-qty').value),x=selectedSocial();if(!x)return alert('Vui lòng chọn dịch vụ');if(!/^https?:\/\//i.test(link))return alert('Vui lòng nhập link hợp lệ bắt đầu bằng http:// hoặc https://');if(!Number.isFinite(qty)||qty<1)return alert('Số lượng phải lớn hơn 0');let total=Math.round(Number(x.price||0)*qty/1000);alert('Thông tin đặt dịch vụ đã nhập:\\n'+x.platform+' — '+x.service+'\\nLink: '+link+'\\nSố lượng: '+qty+'\\nTạm tính: '+total.toLocaleString()+'đ\\n\\nHiện chưa kết nối API nhà cung cấp hoặc hệ thống đơn hàng Supabase, nên chưa tạo đơn/trừ tiền tự động.');}
+function buyFF(name,type,price){let action=type==="sale"?"mua đứt":"thuê";let msg="Bạn muốn "+action+" acc "+name+" giá "+Number(price).toLocaleString()+"đ? Nhấn OK để liên hệ shop qua Zalo.";if(confirm(msg)){window.open("https://zalo.me/0395033213","_blank");}}
+window.SPNExtras={showFF,listFF,showSocial,updateSocialServices,updateSocialPrice,pickPlatform,submitSocialOrder,buyFF,saveFF(){let d=data(),type=document.getElementById('ff-type').value,images=document.getElementById('ff-images').value.split(/\n/).map(x=>x.trim()).filter(x=>/^https:\/\//i.test(x));let name=document.getElementById('ff-name').value.trim();if(!name||!images.length){alert('Nhập tên acc và ít nhất một URL ảnh HTTPS');return}d.ff.push({type,name,desc:document.getElementById('ff-desc').value,images,price:+document.getElementById('ff-price').value,hour:+document.getElementById('ff-hour').value,day:+document.getElementById('ff-day').value});save(d);AdminModule.switchTab('ff-social');},deleteFF(i){let d=data();d.ff.splice(i,1);save(d);AdminModule.switchTab('ff-social')},async addSocial(){let d=data(),platform=document.getElementById('soc-platform').value.trim(),service=document.getElementById('soc-service').value.trim(),row={platform,service,price:+document.getElementById('soc-price').value,description:document.getElementById('soc-desc').value};if(!platform||!service)return alert('Nhập nền tảng và dịch vụ');try{await syncSocialToSupabase(row);let remote=await loadSocialFromSupabase();if(remote)d.social=remote;else d.social.push(row);save(d);alert('Đã lưu dịch vụ lên Supabase.');AdminModule.switchTab('ff-social')}catch(e){alert('Không lưu được Supabase: '+e.message+'\nKiểm tra quyền INSERT/RLS của bảng spn_social_services.')}},async editSocial(i){let d=data(),row=d.social[i],p=prompt('Nhập giá mới / 1.000 lượt (đ)',row.price);if(p!==null&&Number(p)>=0){row.price=Number(p);try{if(row.id)await syncSocialToSupabase(row);else await syncSocialToSupabase(row);let remote=await loadSocialFromSupabase();if(remote)d.social=remote;save(d);alert('Đã cập nhật giá trên Supabase.');AdminModule.switchTab('ff-social')}catch(e){alert('Lỗi cập nhật Supabase: '+e.message)}}},async deleteSocial(i){let d=data(),row=d.social[i];if(confirm('Xóa dịch vụ này khỏi bảng giá Supabase?')){try{if(row.id){const {error}=await supabaseClient.from('spn_social_services').delete().eq('id',row.id);if(error)throw error;}d.social.splice(i,1);save(d);alert('Đã xóa dịch vụ.');AdminModule.switchTab('ff-social')}catch(e){alert('Không xóa được Supabase: '+e.message)}}}};
+window.addEventListener('DOMContentLoaded',()=>{injectCards();let b=document.querySelector('[data-admintab="international-currency"]');if(b){let n=document.createElement('button');n.dataset.admintab='ff-social';n.className=b.className;n.textContent='🔥 Free Fire & 📱 Mạng xã hội';n.onclick=()=>AdminModule.switchTab('ff-social');b.parentNode.appendChild(n)}let orig=AdminModule.switchTab.bind(AdminModule);AdminModule.switchTab=function(tab){if(tab==='ff-social'){this.currentTab=tab;document.querySelectorAll('.admin-tab-btn').forEach(x=>x.className=x.dataset.admintab===tab?'admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950':'admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300');admin(document.getElementById('admin-content-area'));return}orig(tab)};});
+})();
+
+</script>
 </body>
 </html>
