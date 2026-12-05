@@ -4856,13 +4856,13 @@
         if (home) home.classList.add('hidden');
         if (catalog) catalog.classList.remove('hidden');
         const title = document.getElementById('catalog-service-title');
-        if (title) { const customTitle = AdminModule.getManagedServices().find(x => x.id === this.currentService); title.textContent = customTitle ? `${customTitle.icon || '🛍️'} DỊCH VỤ ${customTitle.name.toUpperCase()}` : (this.currentService === 'dragon' ? '🐉 DỊCH VỤ DRAGON ADVENTURES' : '🟡 DỊCH VỤ ROBUX'); }
+        if (title) { const customTitle = AdminModule.getManagedServices().find(x => x.id === this.currentService); title.textContent = customTitle ? `${customTitle.icon || '🛍️'} DỊCH VỤ ${customTitle.name.toUpperCase()}` : (this.currentService === 'dragon' ? '🐉 DỊCH VỤ DRAGON ADVENTURES' : this.currentService === 'robux' ? '🟡 DỊCH VỤ ROBUX' : this.currentService === 'freefire' ? '🔥 DỊCH VỤ FREE FIRE' : '📱 DỊCH VỤ MẠNG XÃ HỘI'); }
         // Chỉ hiện danh mục đúng với dịch vụ đang mở, tránh lẫn Robux vào Dragon và ngược lại.
         document.querySelectorAll('#category-buttons .cat-btn').forEach(btn => {
           const cat = String(btn.dataset.cat || '').toLowerCase();
           const dragonCats = ['all', 'dragon', 'coin', 'pot'];
           const robuxCats = ['all', 'robux', 'robux_gift', 'acc_robux'];
-          const customCats = custom ? ['all', custom.category] : (this.currentService === 'dragon' ? dragonCats : robuxCats); btn.style.display = customCats.includes(cat) ? '' : 'none';
+          const customCats = custom ? ['all', custom.category, ...(custom.id === 'freefire' ? ['freefire_sell','freefire_rent'] : custom.id === 'social' ? ['social_tiktok','social_facebook','social_instagram','social_youtube','social_telegram','social_threads'] : [])] : (this.currentService === 'dragon' ? dragonCats : robuxCats); btn.style.display = customCats.includes(cat) ? '' : 'none';
         });
         const search = document.getElementById('search-input');
         if (search) search.value = '';
@@ -5030,7 +5030,7 @@
         } else if (this.currentService === 'robux') {
           products = products.filter(p => ['robux','robux_gift','acc_robux'].includes(String(p.category || '').toLowerCase()));
         } else if (this.currentService !== 'all') {
-          products = products.filter(p => String(p.category || '').toLowerCase() === this.currentService);
+          products = products.filter(p => this.currentService === 'freefire' ? ['freefire_sell','freefire_rent'].includes(String(p.category||'').toLowerCase()) : this.currentService === 'social' ? String(p.category||'').toLowerCase().startsWith('social_') : String(p.category || '').toLowerCase() === this.currentService);
         }
         // Khi khách chọn danh mục, chỉ hiển thị đúng loại sản phẩm đó.
         if (this.currentCategory !== 'all') {
@@ -6400,7 +6400,9 @@
       getManagedServices() {
         const defaults = [
           {id:'dragon',name:'Dragon Adventures',icon:'🐉',description:'Rồng · Coin · POT',image:'https://i.postimg.cc/Xv18k1w7/IMG-3260.jpg',color:'#8b5cf6',category:'dragon',button:'CHỌN DRAGON →'},
-          {id:'robux',name:'Robux',icon:'🟡',description:'Robux 1s · Gift 120h · Acc sẵn Robux',image:'https://i.postimg.cc/mrpwypQD/IMG-1899.jpg',color:'#f59e0b',category:'robux',button:'CHỌN ROBUX →'}
+          {id:'robux',name:'Robux',icon:'🟡',description:'Robux 1s · Gift 120h · Acc sẵn Robux',image:'https://i.postimg.cc/mrpwypQD/IMG-1899.jpg',color:'#f59e0b',category:'robux',button:'CHỌN ROBUX →'},
+          {id:'freefire',name:'Free Fire',icon:'🔥',description:'Bán acc · Thuê acc | Xem nhiều ảnh từng acc',image:'https://i.postimg.cc/QMwry35V/IMG-3327.jpg',color:'#ef4444',category:'freefire',button:'CHỌN FREE FIRE →'},
+          {id:'social',name:'Dịch vụ mạng xã hội',icon:'📱',description:'TikTok · Facebook · Instagram · YouTube · Telegram · Threads',image:'https://i.postimg.cc/FsWCZx0V/IMG-3329.jpg',color:'#a855f7',category:'social',button:'CHỌN DỊCH VỤ →'}
         ];
         try { const saved=JSON.parse(localStorage.getItem('spn_managed_services')||'[]'); if(Array.isArray(saved)&&saved.length) return saved; } catch(e) {}
         return defaults;
@@ -6415,7 +6417,7 @@
         const sel=document.getElementById('inv-category'); if(!sel)return;
         const current=sel.value; const services=this.getManagedServices();
         const extras=services.filter(x=>!['dragon','robux'].includes(x.id)).map(x=>`<option value="${this.inventoryEsc(x.category)}">🛍️ ${this.inventoryEsc(x.name)}</option>`).join('');
-        sel.innerHTML='<option value="dragon">🐉 Kho Rồng</option><option value="pot">🧪 Kho POT</option><option value="acc_robux">👑 Acc Roblox sẵn Robux</option><option value="coin">🪙 Coin Dragon Adventures</option><option value="robux">🟩 Robux 1S</option><option value="robux_gift">🎁 Gift 120H</option>'+extras;
+        sel.innerHTML='<option value="dragon">🐉 Kho Rồng</option><option value="pot">🧪 Kho POT</option><option value="acc_robux">👑 Acc Roblox sẵn Robux</option><option value="coin">🪙 Coin Dragon Adventures</option><option value="robux">🟩 Robux 1S</option><option value="robux_gift">🎁 Gift 120H</option><option value="freefire_sell">🔥 Free Fire - Bán Acc</option><option value="freefire_rent">🔥 Free Fire - Thuê Acc</option><option value="social_tiktok">📱 TikTok</option><option value="social_facebook">📘 Facebook</option><option value="social_instagram">📸 Instagram</option><option value="social_youtube">▶️ YouTube</option><option value="social_telegram">✈️ Telegram</option><option value="social_threads">🧵 Threads</option>'+extras;
         if([...sel.options].some(o=>o.value===current))sel.value=current;
       },
       renderServiceManager(area) {
