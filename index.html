@@ -3356,19 +3356,12 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
           </svg>
         </div>
-        <div class="sm:col-span-3">
-          <select id="price-range-filter" onchange="CatalogModule.renderProducts()" class="w-full bg-[#150c30] border border-purple-700/40 rounded-2xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-purple-400">
-            <option value="all">Mọi mức giá</option>
-            <option value="under100">Dưới 100.000đ</option>
-            <option value="100to500">100.000đ - 500.000đ</option>
-            <option value="over500">Trên 500.000đ</option>
-          </select>
-        </div>
-        <div class="sm:col-span-3">
-          <select id="sort-filter" onchange="CatalogModule.renderProducts()" class="w-full bg-[#150c30] border border-purple-700/40 rounded-2xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-purple-400">
-            <option value="default">Sắp xếp: Mới nhất</option>
-            <option value="price-asc">Giá: Thấp đến Cao</option>
-            <option value="price-desc">Giá: Cao đến Thấp</option>
+        <div class="sm:col-span-6">
+          <label for="sort-filter" class="block text-xs font-bold tracking-wide text-slate-400 mb-1.5">SẮP XẾP TÀI KHOẢN</label>
+          <select id="sort-filter" onchange="CatalogModule.renderProducts()" class="catalog-sort w-full bg-gradient-to-r from-[#211044] to-[#150c30] border border-purple-500/50 rounded-xl px-4 py-3 text-sm font-bold text-white shadow-lg focus:outline-none focus:border-fuchsia-400 focus:ring-2 focus:ring-purple-500/20">
+            <option value="default">✦ Mặc định</option>
+            <option value="price-asc">↗ Giá thấp đến cao</option>
+            <option value="price-desc">↘ Giá cao đến thấp</option>
           </select>
         </div>
       </div>
@@ -4173,6 +4166,9 @@
       ],
 
       async syncPublicData() {
+        // Dùng số thứ tự yêu cầu để phản hồi tải cũ không ghi đè dữ liệu mới hơn.
+        this._publicSyncSeq = (this._publicSyncSeq || 0) + 1;
+        const syncSeq = this._publicSyncSeq;
         const localSettings = JSON.parse(localStorage.getItem('spn_local_settings') || 'null');
         if (localSettings) this.state.settings = { ...this.state.settings, ...localSettings, robuxGiftPer10k: Number(localSettings.robuxGiftPer10k) || 80 };
         const localProducts = JSON.parse(localStorage.getItem('spn_local_products') || 'null');
@@ -4205,6 +4201,7 @@
 
           // Không ghi đè danh sách đang có bằng mảng rỗng do query/RLS/cache trả về.
           // Điều này tránh catalog đang hiển thị bị biến thành rỗng sau khi người dùng tìm kiếm.
+          if (syncSeq !== this._publicSyncSeq) return;
           if (Array.isArray(productsData) && productsData.length > 0) {
             const remoteProducts = productsData.map(p => ({
               id: p.id,
@@ -4217,8 +4214,12 @@
               color: p.color,
               imageUrl: p.image_url || p.imageUrl || p.image || p.imageURL || p.photo_url || ''
             }));
-            this.state.products = remoteProducts;
-            try { localStorage.setItem('spn_local_products', JSON.stringify(remoteProducts)); } catch (_) {}
+            const cached = Array.isArray(this.state.products) ? this.state.products : [];
+            const remoteIds = new Set(remoteProducts.map(p => String(p.id)));
+            const preservedLocal = cached.filter(p => String(p.id || '').startsWith('p_') || !remoteIds.has(String(p.id)));
+            const stableProducts = [...remoteProducts, ...preservedLocal];
+            this.state.products = stableProducts;
+            try { localStorage.setItem('spn_local_products', JSON.stringify(stableProducts)); } catch (_) {}
           } else if (Array.isArray(productsData) && productsData.length === 0 && this.state.products.length) {
             console.warn('Supabase trả về 0 sản phẩm; giữ danh sách hiện có để tránh làm trống catalog ngoài ý muốn.');
           }
@@ -4803,7 +4804,7 @@
         });
         const search = document.getElementById('search-input');
         if (search) search.value = '';
-        ['price-range-filter','sort-filter'].forEach(id => { const el = document.getElementById(id); if (el) el.value = id === 'price-range-filter' ? 'all' : 'default'; });
+        const sortEl = document.getElementById('sort-filter'); if (sortEl) sortEl.value = 'default';
         const exchange = document.getElementById('dynamic-exchange-panel');
         if (exchange) exchange.classList.add('hidden');
         this.setCategory('all');
@@ -4955,7 +4956,6 @@
         try { localStorage.setItem('spn_local_products', JSON.stringify(StorageModule.state.products)); } catch(e) {}
       },
       renderProducts() {
-        this.ensureDragonCodes();
         const settings = StorageModule.getSettings();
         document.getElementById('hero-coin-rate').textContent = `10k = ${UIHelperModule.formatDots(settings.coinPer10k)}`;
         document.getElementById('hero-robux-rate').textContent = `10k = ${UIHelperModule.formatDots(settings.robuxPer10k)} R$`;
@@ -4963,7 +4963,6 @@
         if (giftRateEl) giftRateEl.textContent = `10k = ${UIHelperModule.formatDots(settings.robuxGiftPer10k)} R$`;
 
         const keyword = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
-        const priceRange = document.getElementById('price-range-filter')?.value || 'all';
         const sortBy = document.getElementById('sort-filter')?.value || 'default';
 
         let products = StorageModule.getProducts();
@@ -4981,23 +4980,35 @@
         }
 
         if (keyword) {
-          // Tìm kiếm không dấu, gom mọi trường mô tả/mã/danh mục; chỉ lọc bản hiển thị,
-          // tuyệt đối không sửa hoặc ghi đè danh sách sản phẩm gốc trong Storage/Supabase.
-          const normalizeSearch = value => String(value ?? '').toLocaleLowerCase('vi')
-            .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim();
+          // Search chỉ tạo chuỗi chỉ mục tạm cho từng sản phẩm, không mutate product/state/cache.
+          // Chuẩn hóa Unicode (NFD/NFKD), dấu tiếng Việt, ký tự phân cách và các trường tên thường gặp.
+          const normalizeSearch = value => {
+            if (value === null || value === undefined) return '';
+            let text = (typeof value === 'object' ? Object.values(value).join(' ') : String(value));
+            try { text = text.normalize('NFKD'); } catch (_) {}
+            return text.toLocaleLowerCase('vi-VN')
+              .replace(/[\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]/g, '')
+              .replace(/đ/g, 'd')
+              .replace(/[^a-z0-9#]+/g, ' ')
+              .replace(/\s+/g, ' ').trim();
+          };
           const needle = normalizeSearch(keyword);
-          const terms = needle.split(/\s+/).filter(Boolean);
-          products = products.filter(p => {
-            const haystack = [p.name, p.desc, p.dragonCode, p.badge, p.code, p.category, p.id]
-              .map(normalizeSearch).join(' ');
-            // Cho phép tìm theo nhiều từ/đoạn mã, không phụ thuộc dấu tiếng Việt hay cách viết liền.
-            return haystack.includes(needle) || terms.every(term => haystack.includes(term));
-          });
+          if (needle) {
+            const terms = needle.split(' ').filter(Boolean);
+            products = products.filter(p => {
+              const fields = [
+                p.name, p.title, p.product_name, p.display_name, p.desc, p.description,
+                p.dragonCode, p.badge, p.code, p.sku, p.category, p.type, p.id,
+                p.details, p.tags, p.game, p.status
+              ];
+              const haystack = normalizeSearch(fields.map(normalizeSearch).join(' '));
+              // Match cả cụm, mọi từ riêng lẻ, hoặc từ khóa liền nhau sau khi bỏ dấu/phân cách.
+              const compactHaystack = haystack.replace(/\s/g, '');
+              const compactNeedle = needle.replace(/\s/g, '');
+              return haystack.includes(needle) || compactHaystack.includes(compactNeedle) || terms.every(term => haystack.includes(term));
+            });
+          }
         }
-
-        if (priceRange === 'under100') products = products.filter(p => p.price < 100000);
-        else if (priceRange === '100to500') products = products.filter(p => p.price >= 100000 && p.price <= 500000);
-        else if (priceRange === 'over500') products = products.filter(p => p.price > 500000);
 
         if (sortBy === 'price-asc') products = [...products].sort((a, b) => a.price - b.price);
         else if (sortBy === 'price-desc') products = [...products].sort((a, b) => b.price - a.price);
