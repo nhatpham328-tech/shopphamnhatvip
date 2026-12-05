@@ -6404,7 +6404,7 @@
           {id:'freefire',name:'Free Fire',icon:'🔥',description:'Bán acc · Thuê acc | Xem nhiều ảnh từng acc',image:'https://i.postimg.cc/QMwry35V/IMG-3327.jpg',color:'#ef4444',category:'freefire',button:'CHỌN FREE FIRE →'},
           {id:'social',name:'Dịch vụ mạng xã hội',icon:'📱',description:'TikTok · Facebook · Instagram · YouTube · Telegram · Threads',image:'https://i.postimg.cc/FsWCZx0V/IMG-3329.jpg',color:'#a855f7',category:'social',button:'CHỌN DỊCH VỤ →'}
         ];
-        try { const saved=JSON.parse(localStorage.getItem('spn_managed_services')||'[]'); if(Array.isArray(saved)&&saved.length) return saved; } catch(e) {}
+        try { const saved=JSON.parse(localStorage.getItem('spn_managed_services')||'[]'); if(Array.isArray(saved)&&saved.length) { const byId=new Map(saved.map(x=>[x.id,x])); return defaults.map(d=>({...d,...(byId.get(d.id)||{})})).concat(saved.filter(x=>!defaults.some(d=>d.id===x.id))); } } catch(e) {}
         return defaults;
       },
       saveManagedServices(list) { localStorage.setItem('spn_managed_services',JSON.stringify(list)); this.renderManagedServiceCards(); this.refreshInventoryCategoryOptions(); },
