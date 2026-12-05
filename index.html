@@ -4799,11 +4799,35 @@
       },
 
       goHome() {
+        // Reset catalog state before returning to the service lobby.
         this.currentService = 'all';
         this.currentCategory = 'all';
+        const search = document.getElementById('search-input');
+        if (search) search.value = '';
+        const price = document.getElementById('price-range-filter');
+        if (price) price.value = 'all';
+        const sort = document.getElementById('sort-filter');
+        if (sort) sort.value = 'default';
+        document.querySelectorAll('#category-buttons .cat-btn').forEach(btn => {
+          btn.classList.toggle('bg-purple-600', btn.dataset.cat === 'all');
+        });
         document.getElementById('services')?.classList.add('hidden');
         document.getElementById('service-home')?.classList.remove('hidden');
-        document.getElementById('service-home')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('service-home')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      },
+
+      clearCatalogFilters() {
+        const search = document.getElementById('search-input'); if (search) search.value = '';
+        const price = document.getElementById('price-range-filter'); if (price) price.value = 'all';
+        const sort = document.getElementById('sort-filter'); if (sort) sort.value = 'default';
+        this.currentCategory = 'all';
+        document.querySelectorAll('#category-buttons .cat-btn').forEach(btn => {
+          const active = String(btn.dataset.cat || '') === 'all';
+          btn.className = active
+            ? 'cat-btn min-w-0 px-3 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-purple-600 text-white shadow-md shadow-purple-600/30 transition flex items-center justify-center gap-2'
+            : 'cat-btn min-w-0 px-3 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#160d33] text-slate-300 border border-purple-700/40 hover:text-white transition flex items-center justify-center gap-2';
+        });
+        this.renderProducts();
       },
 
       setCategory(cat) {
@@ -4948,7 +4972,9 @@
         const priceRange = document.getElementById('price-range-filter')?.value || 'all';
         const sortBy = document.getElementById('sort-filter')?.value || 'default';
 
-        let products = StorageModule.getProducts();
+        // Tạo bản sao mỗi lần render: lọc/sắp xếp chỉ tác động danh sách tạm,
+        // không bao giờ mutate mảng sản phẩm gốc đang được Storage/Supabase dùng.
+        let products = Array.from(StorageModule.getProducts() || []);
 
         if (this.currentService === 'dragon') {
           products = products.filter(p => ['dragon','coin','pot'].includes(String(p.category || '').toLowerCase()));
@@ -4983,22 +5009,27 @@
           });
         }
 
-        if (priceRange === 'under100') products = products.filter(p => p.price < 100000);
-        else if (priceRange === '100to500') products = products.filter(p => p.price >= 100000 && p.price <= 500000);
-        else if (priceRange === 'over500') products = products.filter(p => p.price > 500000);
+        const safePrice = p => { const n = Number(p && p.price); return Number.isFinite(n) ? n : 0; };
+        if (priceRange === 'under100') products = products.filter(p => safePrice(p) < 100000);
+        else if (priceRange === '100to500') products = products.filter(p => safePrice(p) >= 100000 && safePrice(p) <= 500000);
+        else if (priceRange === 'over500') products = products.filter(p => safePrice(p) > 500000);
 
-        if (sortBy === 'price-asc') products = [...products].sort((a, b) => a.price - b.price);
-        else if (sortBy === 'price-desc') products = [...products].sort((a, b) => b.price - a.price);
+        if (sortBy === 'price-asc') products = products.sort((a, b) => safePrice(a) - safePrice(b));
+        else if (sortBy === 'price-desc') products = products.sort((a, b) => safePrice(b) - safePrice(a));
 
         document.getElementById('product-count-badge').textContent = InternationalModule.isInternational() ? `${products.length} products` : `${products.length} sản phẩm`;
-        document.getElementById('catalog-tools')?.classList.toggle('hidden', products.length === 0);
+        // Giữ thanh tìm kiếm và bộ lọc luôn hiện cả khi không có kết quả.
+        // Trước đây ẩn catalog-tools khi kết quả = 0 khiến thanh search/filter
+        // biến mất và tạo cảm giác toàn bộ danh mục bị mất.
+        document.getElementById('catalog-tools')?.classList.remove('hidden');
 
         const user = AuthModule.getCurrentUser();
         const rank = user ? UIHelperModule.getUserRank(user.totalSpent, user.rankOverride) : StorageModule.RANK_TIERS[0];
 
         const grid = document.getElementById('products-grid');
         if (products.length === 0) {
-          grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 text-sm bg-[#130a2b] rounded-3xl border border-purple-800/30">Không tìm thấy sản phẩm phù hợp.</div>`;
+          const hasActiveFilter = Boolean(keyword) || priceRange !== 'all' || sortBy !== 'default' || this.currentCategory !== 'all';
+          grid.innerHTML = `<div class="col-span-full text-center py-10 px-4 text-slate-400 text-sm bg-[#130a2b] rounded-3xl border border-purple-800/30"><p class="mb-4">${hasActiveFilter ? 'Không có sản phẩm khớp tìm kiếm / bộ lọc hiện tại. Sản phẩm gốc vẫn được giữ nguyên.' : 'Chưa có sản phẩm phù hợp.'}</p>${hasActiveFilter ? '<button type="button" onclick="CatalogModule.clearCatalogFilters()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold">Xóa tìm kiếm & bộ lọc · Hiện tất cả</button>' : ''}</div>`;
           return;
         }
 
@@ -6081,7 +6112,9 @@
 
       async renderProductsAdmin(area) {
         // Admin fetches all product rows (including inactive/broken-image rows) so they remain manageable.
-        let products = StorageModule.getProducts();
+        // Tạo bản sao mỗi lần render: lọc/sắp xếp chỉ tác động danh sách tạm,
+        // không bao giờ mutate mảng sản phẩm gốc đang được Storage/Supabase dùng.
+        let products = Array.from(StorageModule.getProducts() || []);
         if (supabaseClient && StorageModule.state.profile?.role === 'admin') {
           const { data, error } = await supabaseClient.from('products').select('*').order('created_at', { ascending: false });
           if (!error && data) products = data.map(p => ({ id:p.id, name:p.name||'(Chưa có tên)', category:p.category, price:Number(p.price)||0, desc:p.description||'', badge:p.badge, dragonCode:p.category === 'dragon' && /^#\d+$/.test(String(p.badge||'')) ? p.badge : '', color:p.color, imageUrl:p.image_url||p.imageUrl||p.image||p.imageURL||p.photo_url||'', active:p.active !== false }));
