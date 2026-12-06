@@ -4377,6 +4377,21 @@
               }))
           }));
         }
+        // Merge social-service orders into the same customer order history.
+        try {
+          const { data: socialOrders, error: socialErr } = await supabaseClient
+            .from('spn_social_orders').select('*').order('created_at', { ascending: false });
+          if (!socialErr && socialOrders) {
+            const mapped = socialOrders.map(o => ({
+              id: o.order_code, userId: o.user_id, userName: this.state.profile.name || '', robloxUser: '',
+              items: [{ id: o.service_id, name: `${o.platform} — ${o.service_name}`, category: 'social', qty: Number(o.quantity), price: Number(o.unit_price), targetUrl: o.target_url }],
+              totalPaid: Number(o.total_paid), status: o.status === 'completed' ? 'done' : o.status === 'cancelled' || o.status === 'refunded' ? 'cancelled' : o.status === 'processing' ? 'processing' : 'pending',
+              createdAt: new Date(o.created_at).toLocaleString('vi-VN'),
+              messages: [{ sender: 'system', text: `Đơn mạng xã hội • Link đích: ${o.target_url} • Số lượng: ${Number(o.quantity).toLocaleString()} • Trạng thái: ${o.status}`, time: new Date(o.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) }]
+            }));
+            this.state.orders = [...(this.state.orders || []), ...mapped].sort((a,b) => new Date(b.createdAt)-new Date(a.createdAt));
+          }
+        } catch (socialOrderErr) { console.warn('Không tải được đơn mạng xã hội:', socialOrderErr); }
         if (typeof AdminModule !== 'undefined') AdminModule.updateBadges();
       },
 
@@ -5620,7 +5635,7 @@
               </div>
               <div class="text-[11px] text-slate-300 mt-1 line-clamp-1">${o.items.map(i => i.category === 'dragon' ? `${this.getDragonOrderCode(i)} (x${i.qty})` : `${i.name} (x${i.qty})`).join(', ')}</div>
               <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1.5">
-                <span>Ingame: <strong class="text-purple-300">${o.robloxUser}</strong></span>
+                <span>${o.items.some(i=>i.category==='social')?'Link / Đối tượng dịch vụ':'Ingame'}: <strong class="text-purple-300">${o.items.some(i=>i.category==='social')?'Đơn dịch vụ mạng xã hội':o.robloxUser}</strong></span>
                 <span class="font-bold text-emerald-400">${UIHelperModule.formatMoney(o.totalPaid)}</span>
               </div>
             </div>
@@ -7087,10 +7102,10 @@ show(`<h2 class="text-2xl sm:text-3xl font-black text-white mb-2">📱 Dịch v�
 <div class="rounded-2xl border border-purple-500/50 bg-[#1a1036] p-4 sm:p-5 text-white space-y-4">
 <label class="block font-bold">Nền tảng<select id="spn-social-platform" onchange="SPNExtras.updateSocialServices()" class="block w-full mt-2 rounded-xl bg-[#0f0823] border border-purple-400/40 p-3 text-white">${platforms.map(p=>`<option>${esc(p)}</option>`).join('')}</select></label>
 <label class="block font-bold">Dịch vụ<select id="spn-social-service" onchange="SPNExtras.updateSocialPrice()" class="block w-full mt-2 rounded-xl bg-[#0f0823] border border-purple-400/40 p-3 text-white"></select></label>
-<label class="block font-bold">Link bài viết / tài khoản<input id="spn-social-link" type="url" placeholder="https://..." class="block w-full mt-2 rounded-xl bg-[#0f0823] border border-purple-400/40 p-3 text-white"></label><button type="button" onclick="SPNExtras.copySocialLink()" class="w-full rounded-xl border border-purple-400/50 bg-[#241343] p-3 font-bold text-white">📋 Sao chép link đã nhập</button>
+<label class="block font-bold">Link bài viết / tài khoản<input id="spn-social-link" type="url" placeholder="https://..." class="block w-full mt-2 rounded-xl bg-[#0f0823] border border-purple-400/40 p-3 text-white"></label>
 <label class="block font-bold">Số lượng<input id="spn-social-qty" type="number" min="1" value="100" oninput="SPNExtras.updateSocialPrice()" class="block w-full mt-2 rounded-xl bg-[#0f0823] border border-purple-400/40 p-3 text-white"><span id="spn-social-range" class="text-xs text-slate-400 font-normal">Nhập số lượng cần đặt</span></label>
 <div class="rounded-xl bg-[#0f0823] p-4 flex justify-between items-center"><span class="text-slate-300">Tạm tính</span><strong id="spn-social-total" class="text-2xl text-amber-300">0đ</strong></div>
-<button onclick="SPNExtras.submitSocialOrder()" class="social-order-cta w-full rounded-xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-blue-600 p-4 font-black text-white text-lg shadow-lg shadow-cyan-500/30 ring-1 ring-white/20 transition-all duration-200 hover:brightness-110 active:scale-[0.98]">ĐẶT DỊCH VỤ →</button><p class="text-xs text-slate-400">Đơn sẽ cần kết nối backend/API nhà cung cấp để tự động chạy và trừ số dư. Bản giao diện hiện tại hiển thị tạm tính và xác nhận yêu cầu.</p>
+<button onclick="SPNExtras.submitSocialOrder()" class="social-order-cta w-full rounded-xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-blue-600 p-4 font-black text-white text-lg shadow-lg shadow-cyan-500/30 ring-1 ring-white/20 transition-all duration-200 hover:brightness-110 active:scale-[0.98]">🛒 MUA DỊCH VỤ & THANH TOÁN →</button><p class="text-xs text-slate-400">Máy chủ sẽ xác thực giá, số lượng và số dư, sau đó tạo đơn hàng an toàn.</p>
 </div>`);
 updateSocialServices();
 }
@@ -7099,8 +7114,30 @@ function selectedSocial(){let p=document.getElementById('spn-social-platform'),s
 function updateSocialServices(){let p=document.getElementById('spn-social-platform'),s=document.getElementById('spn-social-service');if(!p||!s)return;let items=data().social.filter(x=>x.enabled!==false&&x.platform===p.value);s.innerHTML='<option value="">-- Chọn dịch vụ --</option>'+items.map((x,i)=>`<option value="${i}">${esc(x.service)}</option>`).join('');if(items.length)s.value='0';updateSocialPrice()}
 function updateSocialPrice(){let s=document.getElementById('spn-social-service'),q=document.getElementById('spn-social-qty'),totalEl=document.getElementById('spn-social-total'),range=document.getElementById('spn-social-range');if(!s||!q||!totalEl||!range)return;let x=selectedSocial(),qty=Math.max(0,Number(q.value)||0),rate=Number(x?.price||0),total=Math.round(rate*qty/1000);totalEl.textContent=total.toLocaleString()+'đ';range.textContent=x?'Giá dịch vụ: '+rate.toLocaleString()+'đ / 1.000 đơn vị':'Vui lòng chọn dịch vụ';}
 function pickPlatform(p){let s=document.getElementById('spn-social-platform');if(s){s.value=p;updateSocialServices();document.querySelectorAll('.spn-platform').forEach(b=>b.classList.toggle('ring-2',b.textContent.trim().endsWith(p)))}}
-async function submitSocialOrder(){let link=document.getElementById('spn-social-link').value.trim(),qty=Number(document.getElementById('spn-social-qty').value),x=selectedSocial();if(!x)return alert('Vui lòng chọn dịch vụ');if(!/^https?:\/\//i.test(link))return alert('Vui lòng nhập link hợp lệ bắt đầu bằng http:// hoặc https://');if(!Number.isFinite(qty)||qty<1)return alert('Số lượng phải lớn hơn 0');let total=Math.round(Number(x.price||0)*qty/1000);if(!supabaseClient)return alert('Chưa kết nối Supabase, chưa thể tạo đơn hoặc trừ số dư.');try{let {data,error}=await supabaseClient.rpc('rpc_checkout_social_order',{p_platform:x.platform,p_service:x.service,p_target_link:link,p_quantity:qty,p_total:total,p_idempotency_key:crypto.randomUUID()});if(error)throw error;await StorageModule.syncUserData();AuthModule.syncHeaderUI();alert('Đã tạo đơn mạng xã hội thành công! Mã đơn: '+(data?.order_id||data?.id||'Đã ghi nhận'));OrderModule.openOrdersModal(data?.order_id||data?.id||null);}catch(e){alert('Chưa thể tạo đơn/trừ số dư. Cần cấu hình RPC rpc_checkout_social_order ở Supabase để kiểm tra ví và tạo đơn an toàn.\n'+e.message)}}
-async function buyFF(name,type,price){let action=type==='sale'?'mua đứt':'đặt thuê',amount=Number(price||0);if(!confirm('Xác nhận '+action+' acc '+name+' với giá '+amount.toLocaleString()+'đ? Đơn sẽ được thanh toán từ số dư ví.'))return;if(!supabaseClient)return alert('Chưa kết nối Supabase, chưa thể tạo đơn hoặc trừ số dư.');try{let {data,error}=await supabaseClient.rpc('rpc_checkout_ff_order',{p_account_name:name,p_order_type:type,p_total:amount,p_idempotency_key:crypto.randomUUID()});if(error)throw error;await StorageModule.syncUserData();AuthModule.syncHeaderUI();alert('Đặt acc thành công! Mã đơn: '+(data?.order_id||data?.id||'Đã ghi nhận'));OrderModule.openOrdersModal(data?.order_id||data?.id||null);}catch(e){alert('Chưa thể tạo đơn/trừ số dư. Cần cấu hình RPC rpc_checkout_ff_order ở Supabase để kiểm tra ví và tạo đơn an toàn.\n'+e.message)}}
+async function submitSocialOrder(){
+ const btn=document.querySelector('#spn-extra-content .social-order-cta');
+ const link=document.getElementById('spn-social-link')?.value.trim(),qty=Number(document.getElementById('spn-social-qty')?.value),x=selectedSocial();
+ if(!x)return alert('Vui lòng chọn dịch vụ');
+ let parsed;try{parsed=new URL(link)}catch(_){return alert('Vui lòng nhập link HTTPS hợp lệ')}
+ if(parsed.protocol!=='https:')return alert('Chỉ chấp nhận link HTTPS an toàn.');
+ if(!Number.isSafeInteger(qty)||qty<1)return alert('Số lượng phải là số nguyên lớn hơn 0');
+ if(x.sold_out)return alert('Dịch vụ đang tạm hết. Vui lòng chọn dịch vụ khác.');
+ if(qty<Number(x.min_quantity||1)||qty>Number(x.max_quantity||1000000))return alert(`Số lượng hợp lệ: ${Number(x.min_quantity||1).toLocaleString()} – ${Number(x.max_quantity||1000000).toLocaleString()}`);
+ const user=AuthModule.getCurrentUser();if(!user){UIHelperModule.toast('Vui lòng đăng nhập để đặt dịch vụ mạng xã hội.','error');AuthModule.openAuthModal('login');return;}
+ if(!supabaseClient||String(user.id).startsWith('local_')){UIHelperModule.toast('Thanh toán đang khóa: cần đăng nhập Supabase và triển khai SQL bảo mật trước.','error');return;}
+ const total=Math.round(Number(x.price||0)*qty/1000);if(total<1){UIHelperModule.toast('Giá dịch vụ chưa được shop cấu hình.','error');return;}
+ if(!confirm(`Xác nhận đặt dịch vụ?\\n${x.platform} — ${x.service}\\nLink: ${link}\\nSố lượng: ${qty.toLocaleString()}\\nTạm tính: ${total.toLocaleString()}đ\\n\\nMáy chủ sẽ xác thực lại giá và số dư trước khi tạo đơn.`))return;
+ if(btn){btn.disabled=true;btn.textContent='⏳ Đang tạo đơn & thanh toán...';}
+ try{
+  const {data:order,error}=await supabaseClient.rpc('rpc_social_checkout',{p_service_id:x.id,p_target_url:link,p_quantity:qty,p_idempotency_key:crypto.randomUUID()});
+  if(error)throw error;if(!order||!order.order_id)throw new Error('Máy chủ chưa trả mã đơn hàng.');
+  await StorageModule.syncUserData();AuthModule.syncHeaderUI();
+  alert(`🎉 Đặt dịch vụ thành công!\\nMã đơn: ${order.order_id}\\n${x.platform} — ${x.service}\\nSố lượng: ${qty.toLocaleString()}\\nĐã thanh toán: ${Number(order.total_paid||total).toLocaleString()}đ\\nTrạng thái: Chờ xử lý\\n\\nĐơn đã lưu an toàn trên hệ thống. Shop sẽ xử lý và cập nhật trạng thái.`);
+  const content=document.getElementById('spn-extra-content');if(content)content.insertAdjacentHTML('afterbegin',`<div class="m-3 rounded-xl border border-emerald-500/40 bg-emerald-900/20 p-3 text-emerald-100"><b>Đơn đã tạo: ${esc(order.order_id)}</b><br>Đã thanh toán ${Number(order.total_paid||total).toLocaleString()}đ · Chờ xử lý</div>`);
+ }catch(e){console.error('Social checkout failed:',e);UIHelperModule.toast(e.message||'Không tạo được đơn. Vui lòng thử lại.','error');}
+ finally{if(btn){btn.disabled=false;btn.textContent='🛒 MUA DỊCH VỤ & THANH TOÁN →';}}
+}
+function buyFF(name,type,price){let action=type==="sale"?"mua đứt":"thuê";let msg="Bạn muốn "+action+" acc "+name+" giá "+Number(price).toLocaleString()+"đ? Nhấn OK để liên hệ shop qua Zalo.";if(confirm(msg)){window.open("https://zalo.me/0395033213","_blank");}}
 window.SPNExtras={toggleCustomPlatform(){let s=document.getElementById('soc-platform'),c=document.getElementById('soc-platform-custom');if(s&&c)c.classList.toggle('hidden',s.value!=='__custom')},showFF,listFF,showSocial,updateSocialServices,updateSocialPrice,pickPlatform,submitSocialOrder,buyFF,async saveFF(){let d=data(),type=document.getElementById('ff-type').value,images=document.getElementById('ff-images').value.split(/\n/).map(x=>x.trim()).filter(x=>/^https:\/\//i.test(x));let name=document.getElementById('ff-name').value.trim();if(!name||!images.length)return alert('Nhập tên acc và ít nhất một URL ảnh HTTPS');let row={type,name,desc:document.getElementById('ff-desc').value,images,price:Number(document.getElementById('ff-price').value||0),hour:Number(document.getElementById('ff-hour').value||0),day:Number(document.getElementById('ff-day').value||0)};if(row.price<0||row.hour<0||row.day<0)return alert('Giá không được âm');try{await syncFFToSupabase(row);let remote=await loadFFFromSupabase();if(remote)d.ff=remote;save(d);alert('Đã lưu acc lên Supabase.');AdminModule.switchTab('ff-social')}catch(e){alert('Không lưu được acc Supabase: '+e.message)}},async deleteFF(i){let d=data(),row=d.ff[i];if(!row||!confirm('Xóa acc này khỏi Supabase?'))return;try{if(row.id){const {error}=await supabaseClient.from('spn_free_fire_accounts').delete().eq('id',row.id);if(error)throw error;}d.ff.splice(i,1);save(d);alert('Đã xóa acc.');AdminModule.switchTab('ff-social')}catch(e){alert('Không xóa được acc Supabase: '+e.message)}},async addSocial(){let d=data(),sel=document.getElementById('soc-platform'),platform=(sel.value==='__custom'?document.getElementById('soc-platform-custom').value:sel.value).trim(),service=document.getElementById('soc-service').value.trim(),price=Number(document.getElementById('soc-price').value),row={platform,service,price,description:document.getElementById('soc-desc').value};if(!platform||!service)return alert('Nhập nền tảng và dịch vụ');if(!Number.isFinite(price)||price<0)return alert('Giá phải là số không âm');try{await syncSocialToSupabase(row);let remote=await loadSocialFromSupabase();if(remote)d.social=remote;save(d);alert('Đã lưu dịch vụ và giá lên Supabase.');AdminModule.switchTab('ff-social')}catch(e){alert('Không lưu được dịch vụ Supabase: '+e.message)}},async editSocial(i){let d=data(),row=d.social[i],p=prompt('Nhập giá mới / 1.000 lượt (đ)',row.price);if(p!==null&&Number.isFinite(Number(p))&&Number(p)>=0){row.price=Number(p);try{await syncSocialToSupabase(row);let remote=await loadSocialFromSupabase();if(remote)d.social=remote;save(d);alert('Đã cập nhật giá trên Supabase.');AdminModule.switchTab('ff-social')}catch(e){alert('Lỗi cập nhật Supabase: '+e.message)}}},async deleteSocial(i){let d=data(),row=d.social[i];if(!row||!confirm('Xóa dịch vụ này khỏi Supabase?'))return;try{if(row.id){const {error}=await supabaseClient.from('spn_social_services').delete().eq('id',row.id);if(error)throw error;}d.social.splice(i,1);save(d);alert('Đã xóa dịch vụ.');AdminModule.switchTab('ff-social')}catch(e){alert('Không xóa được dịch vụ Supabase: '+e.message)}}};
 window.addEventListener('DOMContentLoaded',()=>{injectCards();let b=document.querySelector('[data-admintab="international-currency"]');if(b){let n=document.createElement('button');n.dataset.admintab='ff-social';n.className=b.className;n.textContent='🔥 Free Fire & 📱 Mạng xã hội';n.onclick=()=>AdminModule.switchTab('ff-social');b.parentNode.appendChild(n)}let orig=AdminModule.switchTab.bind(AdminModule);AdminModule.switchTab=function(tab){if(tab==='ff-social'){this.currentTab=tab;document.querySelectorAll('.admin-tab-btn').forEach(x=>x.className=x.dataset.admintab===tab?'admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950':'admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300');let area=document.getElementById('admin-content-area');admin(area);(async()=>{try{let ff=await loadFFFromSupabase(),social=await loadSocialFromSupabase(),d=data();if(ff)d.ff=ff;if(social)d.social=social;save(d);admin(area)}catch(e){console.warn('Admin Supabase refresh:',e.message)}})();return}orig(tab)};});
 })();
@@ -7170,9 +7207,20 @@ window.addEventListener('DOMContentLoaded',()=>{injectCards();let b=document.que
 </style>
 
 <style id="spn-final-toolbar-content-offset">
-/* iPhone fixed service toolbar: give title and content a measured breathing gap. */
-#spn-extra-modal #spn-extra-content{padding-top:88px !important;scroll-padding-top:88px !important;}
-#spn-extra-modal #spn-extra-content h2{margin-top:0 !important;scroll-margin-top:88px !important;}
-@media(max-width:600px){#spn-extra-modal #spn-extra-content{padding-top:92px !important;}}
-@media(max-width:420px){#spn-extra-modal #spn-extra-content{padding-top:96px !important;}}
+/* Reserve just enough vertical room for the fixed toolbar (including its buttons),
+   without adding iPhone safe-area twice or creating a huge blank gap. */
+#spn-extra-modal #spn-extra-content{
+  padding-top: 82px !important;
+  scroll-padding-top: 82px !important;
+}
+#spn-extra-modal #spn-extra-content h2{
+  margin-top: 0 !important;
+  scroll-margin-top: 82px !important;
+}
+@media (max-width: 600px){
+  #spn-extra-modal #spn-extra-content{ padding-top: 86px !important; }
+}
+@media (max-width: 420px){
+  #spn-extra-modal #spn-extra-content{ padding-top: 88px !important; }
+}
 </style>
