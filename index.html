@@ -7126,3 +7126,29 @@ window.addEventListener('DOMContentLoaded',()=>{injectCards();let b=document.que
   }
 }
 </style>
+
+<style id="spn-extra-modal-title-gap-final">
+/* FIX: modal's more-specific padding rule was overriding previous spacing.
+   Reserve real space below the fixed toolbar on both Free Fire and social service views. */
+#spn-extra-modal #spn-extra-content{
+  padding-top: calc(150px + env(safe-area-inset-top)) !important;
+  padding-left: 20px !important; padding-right: 20px !important;
+  padding-bottom: 34px !important;
+  box-sizing: border-box !important;
+}
+#spn-extra-modal #spn-extra-content h2{
+  margin-top: 0 !important;
+  scroll-margin-top: calc(150px + env(safe-area-inset-top)) !important;
+}
+@media(max-width:600px){
+  #spn-extra-modal #spn-extra-content{
+    padding-top: calc(170px + env(safe-area-inset-top)) !important;
+    padding-left: 14px !important; padding-right: 14px !important;
+  }
+}
+@media(max-width:420px){
+  #spn-extra-modal #spn-extra-content{
+    padding-top: calc(180px + env(safe-area-inset-top)) !important;
+  }
+}
+</style>
