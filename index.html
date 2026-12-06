@@ -4349,16 +4349,36 @@
 
       async refreshOrders() {
         if (!this.state.profile) return;
-        if (!supabaseClient || String(this.state.profile.id).startsWith('local_')) {
-          this.state.orders = JSON.parse(localStorage.getItem('spn_local_orders') || '[]');
-          return;
-        }
-        const { data: ordersData } = await supabaseClient
-          .from('orders')
-          .select('*, order_messages(*)')
-          .order('created_at', { ascending: false });
+        // Prevent overlapping refreshes from multiplying Supabase requests.
+        if (this._ordersRefreshPromise) return this._ordersRefreshPromise;
 
-        if (ordersData) {
+        this._ordersRefreshPromise = (async () => {
+          if (!supabaseClient || String(this.state.profile.id).startsWith('local_')) {
+            this.state.orders = JSON.parse(localStorage.getItem('spn_local_orders') || '[]')
+              .sort((a, b) => (Number(b.createdAtSort) || Date.parse(b.createdAt || '') || 0) -
+                              (Number(a.createdAtSort) || Date.parse(a.createdAt || '') || 0));
+            return;
+          }
+
+          const isAdmin = this.state.profile.role === 'admin';
+          // Customers only fetch their own orders; Admin can see the full queue.
+          let gameQuery = supabaseClient.from('orders')
+            .select('id,user_id,user_name,roblox_user,items,total_paid,status,created_at,order_messages(id,order_id,sender_id,sender_type,text,created_at)')
+            .order('created_at', { ascending: false });
+          let socialQuery = supabaseClient.from('spn_social_orders')
+            .select('order_code,user_id,service_id,platform,service_name,target_url,quantity,unit_price,total_paid,status,created_at')
+            .order('created_at', { ascending: false });
+
+          if (!isAdmin) {
+            gameQuery = gameQuery.eq('user_id', this.state.profile.id);
+            socialQuery = socialQuery.eq('user_id', this.state.profile.id);
+          }
+
+          // Fetch both order types concurrently instead of serially.
+          const [gameResult, socialResult] = await Promise.all([gameQuery, socialQuery]);
+          if (gameResult.error) throw gameResult.error;
+
+          const ordersData = gameResult.data || [];
           this.state.orders = ordersData.map(o => ({
             id: o.id,
             userId: o.user_id,
@@ -4377,13 +4397,11 @@
                 time: new Date(m.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
               }))
           }));
-        }
-        // Merge social-service orders into the same customer order history.
-        try {
-          const { data: socialOrders, error: socialErr } = await supabaseClient
-            .from('spn_social_orders').select('order_code,user_id,service_id,platform,service_name,target_url,quantity,unit_price,total_paid,status,created_at').order('created_at', { ascending: false });
-          if (!socialErr && socialOrders) {
-            const mapped = socialOrders.map(o => ({
+
+          if (socialResult.error) {
+            console.warn('Không tải được đơn mạng xã hội:', socialResult.error);
+          } else {
+            const mapped = (socialResult.data || []).map(o => ({
               id: o.order_code, userId: o.user_id, userName: this.state.profile.name || '', robloxUser: '',
               items: [{ id: o.service_id, name: `${o.platform} — ${o.service_name}`, category: 'social', qty: Number(o.quantity), price: Number(o.unit_price), targetUrl: o.target_url }],
               totalPaid: Number(o.total_paid), status: o.status === 'completed' ? 'done' : o.status === 'cancelled' || o.status === 'refunded' ? 'cancelled' : o.status === 'processing' ? 'processing' : 'pending',
@@ -4391,27 +4409,18 @@
               createdAtSort: new Date(o.created_at).getTime(),
               messages: [{ sender: 'system', text: `Đơn mạng xã hội • Link đích: ${o.target_url} • Số lượng: ${Number(o.quantity).toLocaleString()} • Trạng thái: ${o.status}`, time: new Date(o.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) }]
             }));
-            // Gộp tất cả loại đơn và sắp xếp chung theo thời gian tạo mới nhất.
-            // Không ưu tiên riêng game hay mạng xã hội; đơn mới nhất luôn lên đầu.
-            this.state.orders = [...(this.state.orders || []), ...mapped].sort((a, b) => {
-              const getTime = order => {
-                if (Number.isFinite(Number(order.createdAtSort))) return Number(order.createdAtSort);
-                const raw = order.createdAt || order.created_at || order.timestamp || 0;
-                const parsed = Date.parse(raw);
-                return Number.isFinite(parsed) ? parsed : 0;
-              };
-              return getTime(b) - getTime(a);
-            });
+            this.state.orders = [...this.state.orders, ...mapped];
           }
-        } catch (socialOrderErr) {
-          console.warn('Không tải được đơn mạng xã hội:', socialOrderErr);
-          // Dù bảng social lỗi, đơn game vẫn được sắp xếp mới nhất trước.
-          this.state.orders = (this.state.orders || []).sort((a, b) => {
-            const getTime = order => Number(order.createdAtSort) || Date.parse(order.createdAt || order.created_at || '') || 0;
-            return getTime(b) - getTime(a);
-          });
+
+          this.state.orders.sort((a, b) => (Number(b.createdAtSort) || 0) - (Number(a.createdAtSort) || 0));
+          if (typeof AdminModule !== 'undefined') AdminModule.updateBadges();
+        })();
+
+        try {
+          return await this._ordersRefreshPromise;
+        } finally {
+          this._ordersRefreshPromise = null;
         }
-        if (typeof AdminModule !== 'undefined') AdminModule.updateBadges();
       },
 
       async refreshTopups() {
