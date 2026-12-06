@@ -7108,3 +7108,21 @@ window.addEventListener('DOMContentLoaded',()=>{injectCards();let b=document.que
 </script>
 </body>
 </html>
+<style id="spn-extra-sticky-title-clearance-fix">
+/* Extra clearance below the fixed service toolbar so page titles are never hidden */
+#spn-extra-content{
+  padding-top: calc(148px + env(safe-area-inset-top)) !important;
+  scroll-margin-top: calc(148px + env(safe-area-inset-top));
+}
+@media (max-width: 600px){
+  #spn-extra-content{
+    padding-top: calc(156px + env(safe-area-inset-top)) !important;
+    scroll-padding-top: calc(156px + env(safe-area-inset-top));
+  }
+}
+@media (max-width: 420px){
+  #spn-extra-content{
+    padding-top: calc(160px + env(safe-area-inset-top)) !important;
+  }
+}
+</style>
