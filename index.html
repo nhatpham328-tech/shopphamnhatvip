@@ -4381,7 +4381,7 @@
         // Merge social-service orders into the same customer order history.
         try {
           const { data: socialOrders, error: socialErr } = await supabaseClient
-            .from('spn_social_orders').select('*').order('created_at', { ascending: false });
+            .from('spn_social_orders').select('order_code,user_id,service_id,platform,service_name,target_url,quantity,unit_price,total_paid,status,created_at').order('created_at', { ascending: false });
           if (!socialErr && socialOrders) {
             const mapped = socialOrders.map(o => ({
               id: o.order_code, userId: o.user_id, userName: this.state.profile.name || '', robloxUser: '',
@@ -5878,25 +5878,57 @@
 
       async deleteOrder(orderId) {
         const order = StorageModule.getOrders().find(o => String(o.id) === String(orderId));
-        if (!order) { UIHelperModule.toast('Không tìm thấy đơn hàng.', 'error'); return; }
-        if (order.status === 'pending') { UIHelperModule.toast('Chỉ được xóa đơn đã Done hoặc đã hủy.', 'error'); return; }
-        if (!confirm(`Xóa vĩnh viễn đơn ${orderId} và tin nhắn liên quan? Thao tác này không thể hoàn tác.`)) return;
+        if (!order) {
+          UIHelperModule.toast('Không tìm thấy đơn hàng.', 'error');
+          return;
+        }
+
+        // Social orders use order_code (SOC-...), not the UUID id expected by the game-order RPC.
+        const isSocial = String(orderId).startsWith('SOC-') || (order.items || []).some(i => i.category === 'social');
+        const status = String(order.status || '').trim().toLowerCase();
+        const deletableStatuses = ['done', 'completed', 'cancelled', 'cancel', 'refunded'];
+
+        if (!deletableStatuses.includes(status)) {
+          UIHelperModule.toast('Chỉ được xóa đơn đã hoàn tất hoặc đã hủy.', 'error');
+          return;
+        }
+        if (!confirm(`Xóa vĩnh viễn đơn ${orderId}? Thao tác này không thể hoàn tác.`)) return;
         if (this.isBusy) return;
+
         this.isBusy = true;
         try {
           if (!supabaseClient || String(orderId).startsWith('local_')) {
-            const rows = JSON.parse(localStorage.getItem('spn_local_orders') || '[]').filter(o => String(o.id) !== String(orderId));
+            const rows = JSON.parse(localStorage.getItem('spn_local_orders') || '[]')
+              .filter(o => String(o.id) !== String(orderId));
             localStorage.setItem('spn_local_orders', JSON.stringify(rows));
-          } else {
-            const { error } = await supabaseClient.rpc('rpc_admin_delete_order', { p_order_id: orderId });
+          } else if (isSocial) {
+            const { data, error } = await supabaseClient.rpc('rpc_admin_process_social_order', {
+              p_order_code: String(orderId),
+              p_action: 'delete'
+            });
             if (error) throw error;
+            if (!data || data.success !== true) {
+              throw new Error(data?.message || 'RPC chưa xác nhận xóa đơn mạng xã hội.');
+            }
+          } else {
+            const { data, error } = await supabaseClient.rpc('rpc_admin_delete_order', {
+              p_order_id: orderId
+            });
+            if (error) throw error;
+            // Some legacy RPCs return JSON success; validate it when present.
+            if (data && typeof data === 'object' && data.success === false) {
+              throw new Error(data.message || 'Database từ chối xóa đơn.');
+            }
           }
+
           await StorageModule.refreshOrders();
-          UIHelperModule.toast('Đã xóa đơn hàng.', 'success');
           this.switchTab('orders');
+          UIHelperModule.toast('Đã xóa đơn hàng thành công.', 'success');
         } catch (e) {
           UIHelperModule.toast('Không xóa được đơn: ' + (e.message || e), 'error');
-        } finally { this.isBusy = false; }
+        } finally {
+          this.isBusy = false;
+        }
       },
 
       async removeSoldProductsFromShop(order) {
