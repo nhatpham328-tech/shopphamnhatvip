@@ -5748,14 +5748,24 @@
           UIHelperModule.toast('Bạn không có quyền truy cập Admin!', 'error');
           return;
         }
-        await Promise.all([
-          StorageModule.refreshOrders(),
-          StorageModule.refreshTopups(),
-          StorageModule.refreshAllUsers(),
-          StorageModule.syncPublicData()
-        ]);
-        this.switchTab(this.currentTab);
+        // Mở bảng Admin ngay, không chặn giao diện chờ tải 4 bộ dữ liệu lớn.
         UIHelperModule.openModal('admin-modal');
+        const area = document.getElementById('admin-content-area');
+        const tabAtOpen = this.currentTab || 'orders';
+        if (area) area.innerHTML = '<div class="p-5 text-center text-sm text-purple-200">⏳ Đang tải mục Admin…</div>';
+        try {
+          // Chỉ tải dữ liệu của tab đang xem; các tab khác tải khi người quản trị mở chúng.
+          if (tabAtOpen === 'orders') await StorageModule.refreshOrders();
+          else if (tabAtOpen === 'topups') await StorageModule.refreshTopups();
+          else if (tabAtOpen === 'users') await StorageModule.refreshAllUsers();
+          else if (tabAtOpen === 'settings' || tabAtOpen === 'products') await StorageModule.syncPublicData();
+          // Tránh render nhầm nếu Admin đổi tab trong lúc truy vấn đang chạy.
+          if (this.currentTab === tabAtOpen) this.switchTab(tabAtOpen);
+          this.updateBadges();
+        } catch (e) {
+          if (area && this.currentTab === tabAtOpen) area.innerHTML = '<div class="p-4 text-center text-rose-300">Không tải được dữ liệu. Vui lòng bấm lại tab.</div>';
+          console.warn('Admin tab load:', e);
+        }
       },
 
       switchTab(tab) {
