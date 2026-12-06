@@ -7170,20 +7170,29 @@ window.addEventListener('DOMContentLoaded',()=>{injectCards();let b=document.que
 </style>
 
 <style id="spn-final-toolbar-content-offset">
-/* Reserve just enough vertical room for the fixed toolbar (including its buttons),
-   without adding iPhone safe-area twice or creating a huge blank gap. */
+/* Align the first heading just below the fixed service toolbar on mobile.
+   Same offset applies to Free Fire and social services because both render
+   inside #spn-extra-content. */
 #spn-extra-modal #spn-extra-content{
-  padding-top: 82px !important;
-  scroll-padding-top: 82px !important;
+  padding-top: 126px !important;
+  scroll-padding-top: 126px !important;
+  box-sizing: border-box !important;
 }
 #spn-extra-modal #spn-extra-content h2{
   margin-top: 0 !important;
-  scroll-margin-top: 82px !important;
+  scroll-margin-top: 126px !important;
 }
 @media (max-width: 600px){
-  #spn-extra-modal #spn-extra-content{ padding-top: 86px !important; }
+  #spn-extra-modal #spn-extra-content{
+    padding-top: 138px !important;
+    scroll-padding-top: 138px !important;
+  }
+  #spn-extra-modal #spn-extra-content h2{scroll-margin-top:138px !important;}
 }
 @media (max-width: 420px){
-  #spn-extra-modal #spn-extra-content{ padding-top: 88px !important; }
+  #spn-extra-modal #spn-extra-content{
+    padding-top: 138px !important;
+    scroll-padding-top: 138px !important;
+  }
 }
 </style>
