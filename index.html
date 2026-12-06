@@ -4389,7 +4389,8 @@
               createdAt: new Date(o.created_at).toLocaleString('vi-VN'),
               messages: [{ sender: 'system', text: `Đơn mạng xã hội • Link đích: ${o.target_url} • Số lượng: ${Number(o.quantity).toLocaleString()} • Trạng thái: ${o.status}`, time: new Date(o.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) }]
             }));
-            this.state.orders = [...(this.state.orders || []), ...mapped].sort((a,b) => new Date(b.createdAt)-new Date(a.createdAt));
+            // Social-service orders should be surfaced first in Admin so the shop can process them without scrolling to the bottom.
+            this.state.orders = [...mapped, ...(this.state.orders || [])];
           }
         } catch (socialOrderErr) { console.warn('Không tải được đơn mạng xã hội:', socialOrderErr); }
         if (typeof AdminModule !== 'undefined') AdminModule.updateBadges();
@@ -5773,6 +5774,12 @@
         const o = StorageModule.getOrders().find(x => String(x.id) === String(orderId));
         if (o) this.copyOrderText(String(o.robloxUser || '').trim(), 'Đã sao chép Roblox username để kết bạn trong game.');
       },
+      copySocialOrderLink(orderId) {
+        const o = StorageModule.getOrders().find(x => String(x.id) === String(orderId));
+        const link = (o?.items || []).map(i => i.targetUrl || '').find(Boolean) || '';
+        if (!link) { UIHelperModule.toast('Đơn này không có link mục tiêu.', 'error'); return; }
+        this.copyOrderText(link, 'Đã sao chép link khách đặt dịch vụ mạng xã hội.');
+      },
       getOrderGuideType(order) {
         return (order.items || []).some(i => i.category === 'coin') ? 'coin' : 'dragon';
       },
@@ -5833,7 +5840,7 @@
             </div>
             <div class="text-xs text-slate-300">Sản phẩm: ${o.items.map(i => this.getOrderItemLabel(i)).join(', ')}</div>
             <div class="flex flex-wrap gap-2 rounded-xl bg-purple-950/40 border border-purple-700/30 p-3">
-              <button onclick="AdminModule.copyOrderRobloxUser('${o.id}')" class="px-3 py-2 rounded-lg bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold">📋 Sao chép User Game để kết bạn</button>
+              ${(o.items || []).some(i => i.category === 'social' || i.targetUrl) ? `<button onclick="AdminModule.copySocialOrderLink('${o.id}')" class="px-3 py-2 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-bold">🔗 Sao chép link khách đặt</button>` : `<button onclick="AdminModule.copyOrderRobloxUser('${o.id}')" class="px-3 py-2 rounded-lg bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold">📋 Sao chép User Game để kết bạn</button>`}
             </div>
 
             <div class="text-[11px] text-slate-400">Sao chép đúng Roblox username khách đã nhập khi đặt hàng để tìm và kết bạn trong game.</div>
@@ -5896,6 +5903,15 @@
         if (this.isBusy) return;
         this.isBusy = true;
         try {
+          if (String(orderId).startsWith('SOC-')) {
+            if (!confirm(`Xác nhận đánh dấu đơn mạng xã hội ${orderId} là hoàn tất?`)) return;
+            const { error } = await supabaseClient.rpc('rpc_admin_process_social_order', { p_order_code: orderId, p_action: 'complete' });
+            if (error) throw error;
+            UIHelperModule.toast('Đã cập nhật đơn mạng xã hội thành hoàn tất.', 'success');
+            await StorageModule.refreshOrders();
+            this.switchTab('orders');
+            return;
+          }
           const curUser = AuthModule.getCurrentUser();
           if (!supabaseClient || String(curUser?.id).startsWith('local_')) {
             const orders = JSON.parse(localStorage.getItem('spn_local_orders') || '[]');
@@ -5964,6 +5980,15 @@
         if (this.isBusy) return;
         this.isBusy = true;
         try {
+          if (String(orderId).startsWith('SOC-')) {
+            if (!confirm(`Hủy đơn mạng xã hội ${orderId} và hoàn tiền cho khách?`)) return;
+            const { data, error } = await supabaseClient.rpc('rpc_admin_process_social_order', { p_order_code: orderId, p_action: 'cancel' });
+            if (error) throw error;
+            UIHelperModule.toast('Đã hủy đơn mạng xã hội và hoàn tiền (nếu đơn còn chờ xử lý).', 'success');
+            await StorageModule.refreshOrders();
+            this.switchTab('orders');
+            return;
+          }
           const curUser = AuthModule.getCurrentUser();
           if (!supabaseClient || String(curUser?.id).startsWith('local_')) {
             const orders = JSON.parse(localStorage.getItem('spn_local_orders') || '[]');
@@ -7223,4 +7248,9 @@ window.addEventListener('DOMContentLoaded',()=>{injectCards();let b=document.que
 @media (max-width: 420px){
   #spn-extra-modal #spn-extra-content{ padding-top: 88px !important; }
 }
+</style>
+
+<style id="spn-social-admin-order-polish">
+.admin-content-area a, #admin-content-area a { overflow-wrap:anywhere; }
+#admin-content-area button { touch-action: manipulation; }
 </style>
