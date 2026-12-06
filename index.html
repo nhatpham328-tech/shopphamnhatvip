@@ -7152,3 +7152,19 @@ window.addEventListener('DOMContentLoaded',()=>{injectCards();let b=document.que
   }
 }
 </style>
+
+<style id="spn-final-correct-title-spacing">
+/* Correct spacing: toolbar is already fixed above the modal content, so do not
+   add its height or iPhone safe-area again. Keep only a small visual gap. */
+#spn-extra-modal #spn-extra-content{
+  padding-top: 24px !important;
+  scroll-padding-top: 24px !important;
+}
+#spn-extra-modal #spn-extra-content h2{
+  margin-top: 0 !important;
+  scroll-margin-top: 24px !important;
+}
+@media(max-width:600px){
+  #spn-extra-modal #spn-extra-content{padding-top: 22px !important;}
+}
+</style>
