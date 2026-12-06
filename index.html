@@ -4368,6 +4368,7 @@
             totalPaid: Number(o.total_paid),
             status: o.status,
             createdAt: new Date(o.created_at).toLocaleString('vi-VN'),
+            createdAtSort: new Date(o.created_at).getTime(),
             messages: (o.order_messages || [])
               .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
               .map(m => ({
@@ -4387,12 +4388,29 @@
               items: [{ id: o.service_id, name: `${o.platform} — ${o.service_name}`, category: 'social', qty: Number(o.quantity), price: Number(o.unit_price), targetUrl: o.target_url }],
               totalPaid: Number(o.total_paid), status: o.status === 'completed' ? 'done' : o.status === 'cancelled' || o.status === 'refunded' ? 'cancelled' : o.status === 'processing' ? 'processing' : 'pending',
               createdAt: new Date(o.created_at).toLocaleString('vi-VN'),
+              createdAtSort: new Date(o.created_at).getTime(),
               messages: [{ sender: 'system', text: `Đơn mạng xã hội • Link đích: ${o.target_url} • Số lượng: ${Number(o.quantity).toLocaleString()} • Trạng thái: ${o.status}`, time: new Date(o.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) }]
             }));
-            // Social-service orders should be surfaced first in Admin so the shop can process them without scrolling to the bottom.
-            this.state.orders = [...mapped, ...(this.state.orders || [])];
+            // Gộp tất cả loại đơn và sắp xếp chung theo thời gian tạo mới nhất.
+            // Không ưu tiên riêng game hay mạng xã hội; đơn mới nhất luôn lên đầu.
+            this.state.orders = [...(this.state.orders || []), ...mapped].sort((a, b) => {
+              const getTime = order => {
+                if (Number.isFinite(Number(order.createdAtSort))) return Number(order.createdAtSort);
+                const raw = order.createdAt || order.created_at || order.timestamp || 0;
+                const parsed = Date.parse(raw);
+                return Number.isFinite(parsed) ? parsed : 0;
+              };
+              return getTime(b) - getTime(a);
+            });
           }
-        } catch (socialOrderErr) { console.warn('Không tải được đơn mạng xã hội:', socialOrderErr); }
+        } catch (socialOrderErr) {
+          console.warn('Không tải được đơn mạng xã hội:', socialOrderErr);
+          // Dù bảng social lỗi, đơn game vẫn được sắp xếp mới nhất trước.
+          this.state.orders = (this.state.orders || []).sort((a, b) => {
+            const getTime = order => Number(order.createdAtSort) || Date.parse(order.createdAt || order.created_at || '') || 0;
+            return getTime(b) - getTime(a);
+          });
+        }
         if (typeof AdminModule !== 'undefined') AdminModule.updateBadges();
       },
 
