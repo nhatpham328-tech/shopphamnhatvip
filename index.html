@@ -6325,15 +6325,25 @@
             <div class="flex flex-wrap gap-2"><button type="button" onclick="AdminModule.importInventoryUrls()" class="rounded-xl bg-amber-500 text-slate-950 font-bold text-xs px-4 py-2">Nhập link vào kho</button><button type="button" onclick="AdminModule.clearInventoryInput()" class="rounded-xl bg-slate-700 text-white font-bold text-xs px-3 py-2">Xóa ô nhập</button><span id="inv-import-msg" class="text-xs text-slate-400 self-center"></span></div>
             <div id="inv-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div><div id="inv-pagination" class="flex justify-center gap-2"></div>
           </section>
+          <section class="mt-4 rounded-2xl border border-pink-500/40 bg-gradient-to-br from-[#190b2d] to-[#0d0622] p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-black text-pink-300">🔥 QUẢN LÝ SALE TỪNG SẢN PHẨM / TỪNG CON RỒNG</h3><p class="text-[11px] text-slate-400 mt-1">Chọn đúng sản phẩm, bật SALE và nhập % giảm. Giá sale tự tính; VIP không áp dụng cộng dồn.</p></div><button onclick="AdminModule.renderProductsAdmin(document.getElementById('admin-content'))" class="px-3 py-2 rounded-xl bg-purple-700 text-white text-xs font-bold">Làm mới</button></div>
+            <input id="admin-product-sale-search" oninput="AdminModule.filterAdminSaleProducts()" placeholder="🔎 Tìm tên rồng / mã / ID sản phẩm để chỉnh giảm riêng..." class="w-full bg-[#160d33] border border-pink-700/40 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-400" />
+            <div class="flex flex-wrap gap-2"><button onclick="AdminModule.filterAdminSaleProducts('dragon')" class="px-3 py-1.5 rounded-lg bg-amber-600/20 text-amber-300 text-xs font-bold">🐉 Chỉ hiện rồng</button><button onclick="AdminModule.filterAdminSaleProducts('all')" class="px-3 py-1.5 rounded-lg bg-purple-700/30 text-purple-200 text-xs font-bold">Tất cả sản phẩm</button></div>
+            <div class="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 space-y-2">
+              <h4 class="text-xs font-black text-amber-300">🐉 SALE ALL — ÁP DỤNG HÀNG LOẠT CHO TẤT CẢ RỒNG</h4>
+              <p class="text-[11px] text-slate-400">Bật và nhập mức giảm chung, sau đó áp dụng cho mọi sản phẩm thuộc danh mục Rồng (category = dragon). Thao tác này ghi đè mức SALE riêng hiện tại của các rồng; sản phẩm POT/dịch vụ khác không bị thay đổi. SALE không cộng dồn VIP.</p>
+              <div class="flex flex-wrap items-center gap-2"><label class="text-xs text-amber-200 font-bold"><input id="admin-sale-all-dragons-active" type="checkbox" class="accent-amber-500"> Bật SALE ALL rồng</label><input id="admin-sale-all-dragons-percent" type="number" min="0.1" max="90" step="0.1" placeholder="% giảm chung" class="w-28 bg-[#160d33] border border-amber-700/40 rounded-lg px-2 py-2 text-xs text-white"><button onclick="AdminModule.applySaleAllDragons()" class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">⚡ Áp dụng cho tất cả rồng</button><button onclick="AdminModule.disableSaleAllDragons()" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">Tắt SALE toàn bộ rồng</button></div>
+            </div>
+          </section>
           <div class="flex flex-wrap items-center justify-between gap-2 mt-4"><h3 class="text-sm font-black text-white">Sản phẩm trong Database (${products.length})</h3><button onclick="AdminModule.cleanupHiddenStockProducts()" class="rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-bold text-xs px-3 py-2">🧹 Dọn vĩnh viễn Rồng / Acc đã ẩn</button></div>
-          <div class="space-y-2">
+          <div id="admin-sale-product-list" class="space-y-2">
             ${products.map(p => `
-              <div class="p-3 rounded-2xl bg-[#0d0622] border border-purple-800/40 flex items-center justify-between gap-2 text-xs">
-                <div class="flex items-center gap-2 min-w-0">
-                  ${p.imageUrl ? `<img src="${this.inventoryEsc(p.imageUrl)}" alt="" class="w-12 h-12 rounded-lg object-contain bg-[#160d33]" onerror="this.outerHTML='<div class=\'w-12 h-12 rounded-lg bg-rose-900/40 text-[9px] flex items-center justify-center text-rose-300\'>Ảnh lỗi</div>'">` : `<div class="w-12 h-12 rounded-lg bg-rose-900/40 text-[9px] flex items-center justify-center text-rose-300">Thiếu ảnh</div>`}
-                  <div class="min-w-0"><strong class="text-white">${this.inventoryEsc(p.name)}</strong><span class="text-emerald-400 font-bold ml-2">${UIHelperModule.formatMoney(p.price)}</span><div class="text-slate-400">${p.active===false?'Đã ẩn / inactive':'Đang bán'} • ID: ${this.inventoryEsc(p.id)}</div><div class="mt-2 flex flex-wrap items-center gap-2"><label class="text-pink-300 font-bold"><input data-product-promo-active="${this.inventoryEsc(p.id)}" type="checkbox" ${p.promoActive?'checked':''} class="accent-pink-500"> Bật SALE</label><input data-product-promo-percent="${this.inventoryEsc(p.id)}" type="number" min="0.1" max="90" step="0.1" value="${p.promoPercent||''}" placeholder="Giảm %" class="w-20 bg-[#160d33] border border-pink-700/40 rounded-lg px-2 py-1 text-xs text-white"><button onclick="AdminModule.saveProductPromo('${this.inventoryEsc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-pink-600/20 text-pink-300 hover:bg-pink-600 hover:text-white font-bold">Lưu SALE</button><span class="text-[10px] text-slate-400">VIP không cộng dồn</span></div></div>
+              <div data-admin-sale-product="${this.inventoryEsc(p.id)}" data-admin-sale-category="${this.inventoryEsc(p.category||'')}" data-admin-sale-search="${this.inventoryEsc((p.name+' '+p.badge+' '+p.id).toLowerCase())}" class="p-3 rounded-2xl bg-[#0d0622] border ${p.promoActive?'border-pink-500/60 shadow-[0_0_16px_#ec489922]':'border-purple-800/40'} flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                  ${p.imageUrl ? `<img src="${this.inventoryEsc(p.imageUrl)}" alt="" class="w-14 h-14 rounded-lg object-contain bg-[#160d33] shrink-0" onerror="this.outerHTML='<div class=\'w-14 h-14 rounded-lg bg-rose-900/40 text-[9px] flex items-center justify-center text-rose-300\'>Ảnh lỗi</div>'">` : `<div class="w-14 h-14 rounded-lg bg-rose-900/40 text-[9px] flex items-center justify-center text-rose-300 shrink-0">Thiếu ảnh</div>`}
+                  <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-1"><strong class="text-white">${this.inventoryEsc(p.name)}</strong><span class="rounded bg-amber-500/15 text-amber-300 px-1.5 py-0.5 font-bold">${p.category==='dragon'?'🐉 RỒNG':this.inventoryEsc(p.category||'Sản phẩm')}</span>${p.promoActive?`<span class="rounded bg-pink-500 text-white px-1.5 py-0.5 font-black">SALE -${p.promoPercent}%</span>`:''}</div><div class="mt-1"><span class="text-slate-400">Giá gốc:</span> <strong class="text-slate-200">${UIHelperModule.formatMoney(p.price)}</strong>${p.promoActive&&p.promoPercent>0?` <span class="text-slate-500 line-through">${UIHelperModule.formatMoney(p.price)}</span> <strong class="text-emerald-300">Giá SALE: ${UIHelperModule.formatMoney(Math.round(p.price*(1-p.promoPercent/100)))}</strong>`:''}</div><div class="text-slate-400">${p.active===false?'Đã ẩn / inactive':'Đang bán'} • ID: ${this.inventoryEsc(p.id)}</div><div class="mt-2 flex flex-wrap items-center gap-2"><label class="text-pink-300 font-bold"><input data-product-promo-active="${this.inventoryEsc(p.id)}" type="checkbox" ${p.promoActive?'checked':''} class="accent-pink-500"> Bật SALE riêng</label><input data-product-promo-percent="${this.inventoryEsc(p.id)}" type="number" min="0.1" max="90" step="0.1" value="${p.promoPercent||''}" placeholder="% giảm" aria-label="Phần trăm SALE ${this.inventoryEsc(p.name)}" class="w-24 bg-[#160d33] border border-pink-700/40 rounded-lg px-2 py-1.5 text-xs text-white"><button onclick="AdminModule.saveProductPromo('${this.inventoryEsc(p.id)}')" class="px-3 py-1.5 rounded-lg bg-pink-600 text-white hover:bg-pink-500 font-black">💾 Lưu SALE</button><span class="text-[10px] text-slate-400">VIP không cộng dồn</span></div></div>
                 </div>
-                <button onclick="AdminModule.deleteProduct('${this.inventoryEsc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600/20 text-rose-400 hover:bg-rose-600 hover:text-white font-bold">Xóa/Ẩn</button>
+                <button onclick="AdminModule.deleteProduct('${this.inventoryEsc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600/20 text-rose-400 hover:bg-rose-600 hover:text-white font-bold shrink-0">Xóa/Ẩn</button>
               </div>
             `).join('')}
           </div>
@@ -6479,6 +6489,46 @@
         CatalogModule.renderProducts();
         UIHelperModule.toast('Đã đăng bán sản phẩm mới!', 'success');
         this.switchTab('products');
+      },
+
+      filterAdminSaleProducts(category = 'search') {
+        const query = (document.getElementById('admin-product-sale-search')?.value || '').trim().toLowerCase();
+        document.querySelectorAll('[data-admin-sale-product]').forEach(card => {
+          const matchesText = !query || String(card.dataset.adminSaleSearch || '').includes(query);
+          const matchesCategory = category !== 'dragon' || card.dataset.adminSaleCategory === 'dragon';
+          card.classList.toggle('hidden', !(matchesText && matchesCategory));
+        });
+      },
+
+      async applySaleAllDragons() {
+        const active = !!document.getElementById('admin-sale-all-dragons-active')?.checked;
+        const percent = Number(document.getElementById('admin-sale-all-dragons-percent')?.value) || 0;
+        if (active && (!Number.isFinite(percent) || percent <= 0 || percent > 90)) { UIHelperModule.toast('SALE ALL phải từ 0.1% đến 90%.', 'error'); return; }
+        if (!confirm(active ? `Áp dụng SALE ${percent}% cho TẤT CẢ rồng? Mức SALE riêng hiện tại của từng rồng sẽ bị ghi đè. POT và dịch vụ khác không đổi.` : 'Tắt SALE cho tất cả rồng?')) return;
+        try {
+          const dragons = StorageModule.getProducts().filter(p => String(p.category || '').toLowerCase() === 'dragon');
+          if (!dragons.length) throw new Error('Không tìm thấy sản phẩm thuộc danh mục dragon.');
+          if (!supabaseClient) {
+            const local = StorageModule.state.products || [];
+            local.forEach(p => { if (String(p.category || '').toLowerCase() === 'dragon') { p.promoActive = active; p.promoPercent = active ? percent : 0; } });
+            localStorage.setItem('spn_local_products', JSON.stringify(local));
+          } else {
+            const { error } = await supabaseClient.from('products').update({ promo_active: active, promo_percent: active ? percent : 0 }).eq('category', 'dragon');
+            if (error) throw error;
+            await StorageModule.syncPublicData();
+          }
+          CatalogModule.renderProducts();
+          UIHelperModule.toast(active ? `Đã áp dụng SALE ${percent}% cho ${dragons.length} rồng. VIP không cộng dồn.` : `Đã tắt SALE cho ${dragons.length} rồng.`, 'success');
+          this.switchTab('products');
+        } catch (e) { UIHelperModule.toast('SALE ALL rồng thất bại: ' + (e.message || e), 'error'); }
+      },
+
+      async disableSaleAllDragons() {
+        const box = document.getElementById('admin-sale-all-dragons-active');
+        const percent = document.getElementById('admin-sale-all-dragons-percent');
+        if (box) box.checked = false;
+        if (percent) percent.value = '';
+        await this.applySaleAllDragons();
       },
 
       async saveProductPromo(id) {
