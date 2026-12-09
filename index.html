@@ -3330,7 +3330,6 @@
       <div class="text-center mb-5 sm:mb-8">
         <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight">SHOP PHẠM NHẬT</h1>
         <p class="text-purple-200 mt-2 text-sm sm:text-lg">Chọn dịch vụ bạn muốn mua</p>
-        <a data-vietnam-only="true" href="https://zalo.me/g/yflwxp099" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-sm font-black shadow-lg shadow-sky-500/30">💬 Tham gia nhóm Zalo của shop</a>
       </div>
       <div id="service-cards" class="grid grid-cols-2 gap-3 sm:gap-6">
         <button type="button" onclick="CatalogModule.openService('dragon')" class="service-choice service-dragon text-left rounded-2xl sm:rounded-3xl overflow-hidden border border-purple-400/50 bg-gradient-to-br from-[#24144f] to-[#110829] shadow-xl transition">
@@ -3354,7 +3353,7 @@
     <section id="services" class="space-y-6 hidden">
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-purple-500/40 bg-[#170c36] p-3 sm:p-4">
         <button onclick="CatalogModule.goHome()" class="service-choice-cta">← Trang chủ</button>
-        <div class="flex gap-2"><button onclick="UIHelperModule.openTopupModal('qr')" class="bright-action topup-action">💳 Nạp tiền</button><a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="bright-action support-action">🎧 Hỗ trợ</a><a data-vietnam-only="true" href="https://zalo.me/g/yflwxp099" target="_blank" rel="noopener" class="bright-action support-action">💬 Nhóm Zalo</a></div>
+        <div class="flex gap-2"><button onclick="UIHelperModule.openTopupModal('qr')" class="bright-action topup-action">💳 Nạp tiền</button><a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="bright-action support-action">🎧 Hỗ trợ</a></div>
       </div>
       <h1 id="catalog-service-title" class="text-xl sm:text-3xl font-black text-white"></h1>
       <div id="category-buttons" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
@@ -3770,8 +3769,6 @@
         <button onclick="AdminModule.switchTab('orders')" data-admintab="orders" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950">📦 Đơn Hàng &amp; Chat <span id="admin-orders-badge" class="ml-1 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-rose-500 text-white text-[10px]">0</span></button>
         <button onclick="AdminModule.switchTab('topups')" data-admintab="topups" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">💳 Duyệt Nạp Tiền <span id="admin-topups-badge" class="ml-1 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-rose-500 text-white text-[10px]">0</span></button>
         <button onclick="AdminModule.switchTab('products')" data-admintab="products" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">🐉 Sản Phẩm</button>
-        <button onclick="AdminModule.switchTab('stats')" data-admintab="stats" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">📊 Thống Kê Kho</button>
-        <button onclick="AdminModule.switchTab('home-cards')" data-admintab="home-cards" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">🏠 Thẻ Trang Chủ</button>
         <button onclick="AdminModule.switchTab('users')" data-admintab="users" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">👥 Thành Viên &amp; Ban Acc</button>
         <button onclick="AdminModule.switchTab('settings')" data-admintab="settings" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-slate-300">⚙️ Tỷ Giá, Thuế Card &amp; QR</button>
         <button onclick="AdminModule.switchTab('international-currency')" data-admintab="international-currency" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1d1140] text-cyan-200">🌐 International Currency Settings</button>
@@ -4184,55 +4181,6 @@
     const BF_COVER_URL = 'https://i.postimg.cc/jd3808nd/IMG-1982.jpg';
     const BF_CATS = ['bf_fruit', 'bf_gamepass', 'bf_account'];
     const BF_LABELS = { bf_fruit: '🍎 Trái Blox Fruits', bf_gamepass: '🎟️ Game Pass Blox Fruits', bf_account: '👤 Acc Blox Fruits' };
-    const HOME_CARD_DEFS = [
-      { id: 'dragon', match: "openService('dragon')", name: '🐉 Dragon Adventures', description: 'Rồng · Coin · POT', image: 'https://i.postimg.cc/Xv18k1w7/IMG-3260.jpg', button: 'CHỌN DRAGON →' },
-      { id: 'robux', match: "openService('robux')", name: '🟡 Robux', description: 'Robux 1s · Gift 120h · Acc sẵn Robux', image: 'https://i.postimg.cc/mrpwypQD/IMG-1899.jpg', button: 'CHỌN ROBUX →' },
-      { id: 'bloxfruits', match: "openService('bloxfruits')", name: '🍎 Blox Fruits', description: 'Trái · Game Pass · Acc', image: BF_COVER_URL, button: 'CHỌN BLOX FRUITS →' },
-      { id: 'freefire', match: 'showFF', name: '🔥 Free Fire', description: 'Bán acc · Thuê acc', image: 'https://i.postimg.cc/QMwry35V/IMG-3327.jpg', button: 'XEM DỊCH VỤ →' },
-      { id: 'social', match: 'showSocial', name: '📱 Dịch vụ mạng xã hội', description: 'TikTok · Facebook · Instagram · YouTube · ...', image: 'https://i.postimg.cc/FsWCZx0V/IMG-3329.jpg', button: 'XEM DỊCH VỤ →' }
-    ];
-    const HomeCards = {
-      overrides: {},
-      get(id) {
-        const d = HOME_CARD_DEFS.find(x => x.id === id) || {};
-        const o = this.overrides[id] || {};
-        const out = { ...d };
-        ['name', 'description', 'button'].forEach(k => { if (typeof o[k] === 'string' && o[k].trim()) out[k] = o[k].trim(); });
-        if (typeof o.image === 'string' && /^https:\/\//i.test(o.image.trim())) out.image = o.image.trim();
-        return out;
-      },
-      apply() {
-        const host = document.getElementById('service-cards');
-        if (!host) return;
-        host.querySelectorAll(':scope > button').forEach(btn => {
-          const oc = btn.getAttribute('onclick') || '';
-          const def = HOME_CARD_DEFS.find(d => oc.includes(d.match));
-          if (!def) return;
-          const c = this.get(def.id);
-          const img = btn.querySelector('img'); if (img && c.image && img.getAttribute('src') !== c.image) img.src = c.image;
-          const h2 = btn.querySelector('h2'); if (h2 && h2.textContent !== c.name) h2.textContent = c.name;
-          const p = btn.querySelector('p'); if (p && p.textContent !== c.description) p.textContent = c.description;
-          const cta = btn.querySelector('.service-choice-cta'); if (cta && cta.textContent !== c.button) cta.textContent = c.button;
-        });
-      },
-      async load() {
-        try {
-          if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
-          const { data } = await supabaseClient.from('shop_settings').select('home_cards').eq('id', 1).maybeSingle();
-          this.overrides = (data && data.home_cards && typeof data.home_cards === 'object') ? data.home_cards : {};
-          this.apply();
-        } catch (_) {}
-      },
-      init() {
-        const host = document.getElementById('service-cards');
-        if (host && !host.dataset.hcWatch) {
-          host.dataset.hcWatch = '1';
-          new MutationObserver(() => this.apply()).observe(host, { childList: true });
-        }
-        this.load();
-      }
-    };
-    document.addEventListener('DOMContentLoaded', () => setTimeout(() => HomeCards.init(), 0));
     const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
     const StorageModule = {
@@ -5765,7 +5713,7 @@
       async loadDeliveries() {
         if (!supabaseClient) return;
         try {
-          const { data } = await supabaseClient.from('order_deliveries').select('order_id,title,username,password,note,twofa');
+          const { data } = await supabaseClient.from('order_deliveries').select('order_id,title,username,password,note');
           const map = {};
           (data || []).forEach(d => { (map[d.order_id] = map[d.order_id] || []).push(d); });
           this.deliveries = map;
@@ -5887,7 +5835,6 @@
               <div class="text-sm font-bold text-emerald-300">👤 Thông tin acc đã mua: ${esc(d.title || '')}</div>
               <div class="flex items-center justify-between gap-2 text-sm"><span class="text-slate-300">Tài khoản: <strong class="text-white break-all">${esc(d.username)}</strong></span><button type="button" data-copy="${esc(d.username)}" onclick="OrderModule.copyFrom(this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">Sao chép</button></div>
               <div class="flex items-center justify-between gap-2 text-sm"><span class="text-slate-300">Mật khẩu: <strong class="text-white break-all">${esc(d.password)}</strong></span><button type="button" data-copy="${esc(d.password)}" onclick="OrderModule.copyFrom(this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">Sao chép</button></div>
-              ${d.twofa ? `<div class="flex items-center justify-between gap-2 text-sm"><span class="text-slate-300">Mã 2FA: <strong class="text-white break-all">${esc(d.twofa)}</strong></span><button type="button" data-copy="${esc(d.twofa)}" onclick="OrderModule.copyFrom(this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">Sao chép</button></div>` : ''}
               ${d.note ? `<p class="text-xs text-slate-300 whitespace-pre-line">Ghi chú: ${esc(d.note)}</p>` : ''}
               <p class="text-[11px] text-amber-300">Hãy đăng nhập và đổi mật khẩu, bật bảo mật ngay sau khi nhận acc. Không chia sẻ thông tin này cho người khác.</p>
             </div>`).join('');
@@ -5963,8 +5910,7 @@
         if (tab === 'orders') this.renderOrdersAdmin(area);
         else if (tab === 'topups') this.renderTopupsAdmin(area);
         else if (tab === 'products') this.renderProductsAdmin(area);
-        else if (tab === 'stats') this.renderStatsAdmin(area);
-        else if (tab === 'home-cards') this.renderHomeCardsAdmin(area);
+        else if (tab === 'services-manager') this.renderServiceManager(area);
         else if (tab === 'users') { StorageModule.refreshAllUsers().then(() => this.renderUsersAdmin(area)); this.renderUsersAdmin(area); }
         else if (tab === 'settings') this.renderSettingsAdmin(area);
         else if (tab === 'international-currency') InternationalModule.renderAdminSettings(area);
@@ -6427,146 +6373,6 @@
       },
 
 
-
-      /* ---------- Thông tin đăng nhập acc (Robux + Blox Fruits) ---------- */
-      secretIds: new Set(),
-      async loadSecretIds() {
-        this.secretIds = new Set();
-        if (!supabaseClient) return;
-        try {
-          const { data } = await supabaseClient.from('bf_account_secrets').select('product_id');
-          (data || []).forEach(r => this.secretIds.add(r.product_id));
-        } catch (_) {}
-      },
-      accSecretsAdminHtml(products) {
-        const esc = v => this.inventoryEsc(v);
-        const list = (products || []).filter(p => ['acc_robux', 'bf_account'].includes(String(p.category || '')));
-        const inp = 'bg-[#160d33] border border-purple-700/50 rounded-xl p-2 text-xs text-white';
-        const rows = list.length ? list.map(p => {
-          const id = esc(p.id), has = this.secretIds.has(p.id);
-          return `<div class="p-3 rounded-2xl bg-[#0d0622] border ${has ? 'border-emerald-700/40' : 'border-rose-600/50'} space-y-2 text-xs">
-            <div class="flex flex-wrap items-center gap-2"><strong class="text-white">${esc(p.name)}</strong><span class="rounded bg-sky-500/15 text-sky-300 px-1.5 py-0.5 font-bold">${p.category === 'bf_account' ? 'Acc Blox Fruits' : 'Acc sẵn Robux'}</span><span class="rounded px-1.5 py-0.5 font-bold ${has ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${has ? 'Đã có thông tin đăng nhập' : 'Chưa có thông tin'}</span></div>
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-              <input id="sec-user-${id}" autocomplete="off" placeholder="Tài khoản" class="${inp}">
-              <input id="sec-pass-${id}" autocomplete="off" placeholder="Mật khẩu" class="${inp}">
-              <input id="sec-2fa-${id}" autocomplete="off" placeholder="Mã 2FA" class="${inp}">
-              <input id="sec-note-${id}" autocomplete="off" placeholder="Ghi chú" class="${inp}">
-            </div>
-            <button type="button" onclick="AdminModule.saveAccSecret('${id}')" class="px-3 py-2 rounded-lg bg-sky-600 text-white font-bold">${has ? '🔄 Cập nhật (ghi đè)' : '💾 Lưu thông tin'}</button>
-          </div>`;
-        }).join('') : '<div class="text-xs text-slate-400">Chưa có acc nào.</div>';
-        return `<section class="p-4 rounded-2xl bg-[#0d0622] border border-sky-500/40 space-y-3">
-          <h3 class="text-sm font-black text-sky-300">🔐 THÔNG TIN ĐĂNG NHẬP ACC (Robux / Blox Fruits)</h3>
-          <p class="text-[11px] text-slate-400">Nhập tài khoản, mật khẩu, mã 2FA cho từng acc. Khi khách mua, thông tin này hiện ngay trong đơn của khách. Vì lý do bảo mật, thông tin đã lưu không hiện lại ở đây; muốn đổi thì nhập mới và bấm Cập nhật.</p>
-          <div class="space-y-2">${rows}</div>
-        </section>`;
-      },
-      async saveAccSecret(id) {
-        if (!supabaseClient) return;
-        const v = k => (document.getElementById(`sec-${k}-${id}`)?.value || '').trim();
-        const user = v('user'), pass = v('pass');
-        if (!user || !pass) { UIHelperModule.toast('Nhập tài khoản và mật khẩu.', 'error'); return; }
-        const { error } = await supabaseClient.from('bf_account_secrets').upsert({ product_id: id, username: user, password: pass, twofa: v('2fa') || null, note: v('note') || null }, { onConflict: 'product_id' });
-        if (error) { UIHelperModule.toast(error.message, 'error'); return; }
-        UIHelperModule.toast('Đã lưu thông tin đăng nhập acc.', 'success');
-        this.switchTab('products');
-      },
-
-      /* ---------- Thống kê kho ---------- */
-      async renderStatsAdmin(area) {
-        area.innerHTML = '<div class="p-5 text-center text-sm text-purple-200">⏳ Đang tính thống kê…</div>';
-        let products = [], ff = [];
-        if (supabaseClient) {
-          const r = await supabaseClient.from('products').select('id,category,price,stock,active,promo_active,promo_percent');
-          if (r.error) { area.innerHTML = `<div class="p-5 text-rose-300 text-sm">${this.inventoryEsc(r.error.message)}</div>`; return; }
-          products = r.data || [];
-          try { const f = await supabaseClient.from('spn_free_fire_accounts').select('type,price,enabled'); ff = f.data || []; } catch (_) {}
-        }
-        const fmt = n => UIHelperModule.formatMoney(Number(n) || 0);
-        const groups = [
-          { name: '🐉 Dragon Adventures', cats: [['dragon', 'Rồng'], ['pot', 'Pot']] },
-          { name: '🟡 Robux', cats: [['acc_robux', 'Acc sẵn Robux']] },
-          { name: '🍎 Blox Fruits', cats: [['bf_fruit', 'Trái'], ['bf_gamepass', 'Game Pass'], ['bf_account', 'Acc']] }
-        ];
-        const known = new Set(groups.flatMap(g => g.cats.map(c => c[0])));
-        const other = products.filter(p => !known.has(p.category));
-        if (other.length) groups.push({ name: '🛍️ Khác', cats: [...new Set(other.map(p => p.category))].map(c => [c, c || '(không tên)']) });
-        let grandCount = 0, grandValue = 0;
-        const blocks = groups.map(g => {
-          let gCount = 0, gValue = 0;
-          const rows = g.cats.map(([cat, label]) => {
-            const items = products.filter(p => p.category === cat && p.active !== false);
-            const hidden = products.filter(p => p.category === cat && p.active === false).length;
-            const count = cat === 'bf_fruit' ? items.reduce((a, p) => a + (Number(p.stock) || 0), 0) : items.length;
-            const value = items.reduce((a, p) => a + (Number(p.price) || 0) * (cat === 'bf_fruit' ? (Number(p.stock) || 0) : 1), 0);
-            gCount += count; gValue += value;
-            return `<tr class="border-t border-purple-800/40"><td class="py-2 pr-2 text-white">${this.inventoryEsc(label)}</td><td class="py-2 text-right text-slate-200">${count.toLocaleString('vi-VN')}${cat === 'bf_fruit' ? ` <span class="text-slate-500">(${items.length} loại)</span>` : ''}</td><td class="py-2 text-right text-emerald-300 font-bold">${fmt(value)}</td><td class="py-2 text-right text-slate-500">${hidden ? hidden + ' ẩn' : ''}</td></tr>`;
-          }).join('');
-          grandCount += gCount; grandValue += gValue;
-          return `<section class="p-4 rounded-2xl bg-[#0d0622] border border-purple-700/40"><div class="flex items-center justify-between gap-2 mb-2"><h3 class="font-black text-amber-300 text-sm">${g.name}</h3><div class="text-xs text-slate-300">Tổng: <strong class="text-white">${gCount.toLocaleString('vi-VN')}</strong> món · <strong class="text-emerald-300">${fmt(gValue)}</strong></div></div><table class="w-full text-xs"><thead><tr class="text-slate-400"><th class="text-left font-bold pb-1">Loại</th><th class="text-right font-bold pb-1">Còn lại</th><th class="text-right font-bold pb-1">Giá trị</th><th></th></tr></thead><tbody>${rows}</tbody></table></section>`;
-        }).join('');
-        const ffSale = ff.filter(x => x.type === 'sale' && x.enabled !== false), ffRent = ff.filter(x => x.type === 'rent' && x.enabled !== false);
-        const ffValue = ffSale.reduce((a, x) => a + (Number(x.price) || 0), 0);
-        grandCount += ffSale.length; grandValue += ffValue;
-        const ffBlock = `<section class="p-4 rounded-2xl bg-[#0d0622] border border-purple-700/40"><div class="flex items-center justify-between gap-2"><h3 class="font-black text-amber-300 text-sm">🔥 Free Fire</h3><div class="text-xs text-slate-300">Acc bán: <strong class="text-white">${ffSale.length}</strong> · <strong class="text-emerald-300">${fmt(ffValue)}</strong> · Acc thuê: <strong class="text-white">${ffRent.length}</strong></div></div></section>`;
-        area.innerHTML = `
-          <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-900/50 to-cyan-900/40 border border-emerald-500/40">
-            <div class="text-xs text-emerald-200 font-bold">TỔNG HÀNG TỒN CỦA SHOP (giá niêm yết, đang bán)</div>
-            <div class="mt-1 flex flex-wrap items-end gap-x-6 gap-y-1"><div class="text-2xl sm:text-3xl font-black text-white">${fmt(grandValue)}</div><div class="text-sm text-slate-200">${grandCount.toLocaleString('vi-VN')} món đang có</div></div>
-            <p class="text-[11px] text-slate-400 mt-1">Chưa tính gói Coin/Robux quy đổi (không có kho). Giá niêm yết, chưa trừ SALE hay VIP.</p>
-          </div>
-          ${blocks}${ffBlock}`;
-      },
-
-      /* ---------- Thẻ trang chủ ---------- */
-      renderHomeCardsAdmin(area) {
-        const esc = v => this.inventoryEsc(v);
-        const inp = 'w-full bg-[#160d33] border border-purple-700/50 rounded-xl p-2.5 text-xs text-white';
-        const rows = HOME_CARD_DEFS.map(d => {
-          const c = HomeCards.get(d.id);
-          return `<div class="p-3 rounded-2xl bg-[#0d0622] border border-purple-700/40 grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-3">
-            <img src="${esc(c.image)}" alt="" class="w-full h-28 sm:h-full rounded-xl object-cover bg-black/30" onerror="this.style.opacity='.3'">
-            <div class="space-y-2">
-              <div class="text-[11px] text-slate-500">Thẻ: ${esc(d.id)}</div>
-              <input id="hc-name-${d.id}" value="${esc(c.name)}" placeholder="Tên hiển thị" class="${inp}">
-              <input id="hc-desc-${d.id}" value="${esc(c.description)}" placeholder="Mô tả ngắn" class="${inp}">
-              <input id="hc-image-${d.id}" value="${esc(c.image)}" placeholder="Link ảnh https://..." class="${inp}">
-              <input id="hc-button-${d.id}" value="${esc(c.button)}" placeholder="Chữ trên nút" class="${inp}">
-              <button type="button" onclick="AdminModule.resetHomeCard('${d.id}')" class="px-3 py-1.5 rounded-lg bg-slate-600 text-white text-xs font-bold">↩ Khôi phục mặc định</button>
-            </div></div>`;
-        }).join('');
-        area.innerHTML = `<div class="p-4 rounded-2xl bg-[#0d0622] border border-purple-700/40 text-sm text-slate-300"><strong class="text-amber-300">Quản lý 5 thẻ dịch vụ ở trang chủ</strong><br>Đổi tên, mô tả, link ảnh (https) và chữ trên nút. Lưu xong hiện cho mọi khách trên mọi thiết bị.</div>
-          <div class="space-y-3">${rows}</div>
-          <button type="button" onclick="AdminModule.saveHomeCards()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm">💾 Lưu tất cả thẻ</button>`;
-      },
-      async saveHomeCards() {
-        if (!supabaseClient) return;
-        const out = {};
-        for (const d of HOME_CARD_DEFS) {
-          const g = k => (document.getElementById(`hc-${k}-${d.id}`)?.value || '').trim();
-          const image = g('image');
-          if (image && !/^https:\/\//i.test(image)) { UIHelperModule.toast(`Link ảnh thẻ "${d.id}" phải bắt đầu bằng https://`, 'error'); return; }
-          const entry = { name: g('name'), description: g('desc'), image, button: g('button') };
-          // chỉ lưu phần khác mặc định
-          const diff = {};
-          if (entry.name && entry.name !== d.name) diff.name = entry.name;
-          if (entry.description && entry.description !== d.description) diff.description = entry.description;
-          if (entry.image && entry.image !== d.image) diff.image = entry.image;
-          if (entry.button && entry.button !== d.button) diff.button = entry.button;
-          if (Object.keys(diff).length) out[d.id] = diff;
-        }
-        const { error } = await supabaseClient.from('shop_settings').update({ home_cards: out }).eq('id', 1);
-        if (error) { UIHelperModule.toast(error.message, 'error'); return; }
-        HomeCards.overrides = out; HomeCards.apply();
-        UIHelperModule.toast('Đã lưu các thẻ trang chủ.', 'success');
-      },
-      resetHomeCard(id) {
-        const d = HOME_CARD_DEFS.find(x => x.id === id); if (!d) return;
-        const set = (k, v) => { const el = document.getElementById(`hc-${k}-${id}`); if (el) el.value = v; };
-        set('name', d.name); set('desc', d.description); set('image', d.image); set('button', d.button);
-        UIHelperModule.toast('Đã khôi phục, nhớ bấm "Lưu tất cả thẻ".', 'info');
-      },
-
       /* ---------- Blox Fruits (admin) ---------- */
       bfAdminHtml(products) {
         const esc = v => this.inventoryEsc(v);
@@ -6592,7 +6398,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
             <div class="rounded-2xl border border-orange-500/30 bg-[#12072b] p-3 space-y-2"><h4 class="text-xs font-black text-orange-200">🍎 Đăng bán Trái</h4>${common('fruit')}<div class="grid grid-cols-2 gap-2"><input id="bf-fruit-price" inputmode="numeric" placeholder="Giá (VNĐ)" class="${inp}"><input id="bf-fruit-stock" type="number" min="0" placeholder="Số lượng có" class="${inp}"></div><button type="button" onclick="AdminModule.bfAdd('bf_fruit')" class="w-full rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-2.5">＋ Đăng Trái</button></div>
             <div class="rounded-2xl border border-orange-500/30 bg-[#12072b] p-3 space-y-2"><h4 class="text-xs font-black text-orange-200">🎟️ Đăng bán Game Pass</h4>${common('gamepass')}<input id="bf-gamepass-price" inputmode="numeric" placeholder="Giá (VNĐ)" class="${inp} w-full"><button type="button" onclick="AdminModule.bfAdd('bf_gamepass')" class="w-full rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-2.5">＋ Đăng Game Pass</button></div>
-            <div class="rounded-2xl border border-orange-500/30 bg-[#12072b] p-3 space-y-2"><h4 class="text-xs font-black text-orange-200">👤 Đăng bán Acc</h4>${common('account')}<input id="bf-account-price" inputmode="numeric" placeholder="Giá (VNĐ)" class="${inp} w-full"><div class="grid grid-cols-2 gap-2"><input id="bf-account-user" autocomplete="off" placeholder="Tài khoản đăng nhập" class="${inp}"><input id="bf-account-pass" autocomplete="off" placeholder="Mật khẩu" class="${inp}"></div><input id="bf-account-2fa" autocomplete="off" placeholder="Mã 2FA / mã dự phòng (không bắt buộc)" class="${inp} w-full"><input id="bf-account-note" placeholder="Ghi chú giao acc (không bắt buộc)" class="${inp} w-full"><button type="button" onclick="AdminModule.bfAdd('bf_account')" class="w-full rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-2.5">＋ Đăng Acc</button></div>
+            <div class="rounded-2xl border border-orange-500/30 bg-[#12072b] p-3 space-y-2"><h4 class="text-xs font-black text-orange-200">👤 Đăng bán Acc</h4>${common('account')}<input id="bf-account-price" inputmode="numeric" placeholder="Giá (VNĐ)" class="${inp} w-full"><div class="grid grid-cols-2 gap-2"><input id="bf-account-user" autocomplete="off" placeholder="Tài khoản đăng nhập" class="${inp}"><input id="bf-account-pass" autocomplete="off" placeholder="Mật khẩu" class="${inp}"></div><input id="bf-account-note" placeholder="Ghi chú giao acc (không bắt buộc)" class="${inp} w-full"><button type="button" onclick="AdminModule.bfAdd('bf_account')" class="w-full rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-2.5">＋ Đăng Acc</button></div>
           </div>
           <h4 class="text-xs font-black text-white">Đang quản lý (${list.length})</h4>
           <div class="space-y-2">${rows}</div>
@@ -6613,9 +6419,9 @@
           stock = parseInt(val('bf-fruit-stock'), 10);
           if (!Number.isInteger(stock) || stock < 0) { UIHelperModule.toast('Số lượng phải là số nguyên từ 0 trở lên.', 'error'); return; }
         }
-        let user = '', pass = '', note = '', twofa = '';
+        let user = '', pass = '', note = '';
         if (category === 'bf_account') {
-          user = val('bf-account-user'); pass = val('bf-account-pass'); note = val('bf-account-note'); twofa = val('bf-account-2fa');
+          user = val('bf-account-user'); pass = val('bf-account-pass'); note = val('bf-account-note');
           if (!user || !pass) { UIHelperModule.toast('Nhập tài khoản và mật khẩu acc.', 'error'); return; }
         }
         const id = 'bf_' + (globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 16) || Date.now().toString(36));
@@ -6623,7 +6429,7 @@
         const { error } = await supabaseClient.from('products').insert({ id, name, category, price, description: desc, image_url: image || null, badge, color: 'text-amber-300', active: true, stock });
         if (error) { UIHelperModule.toast(error.message, 'error'); return; }
         if (category === 'bf_account') {
-          const { error: e2 } = await supabaseClient.from('bf_account_secrets').insert({ product_id: id, username: user, password: pass, note: note || null, twofa: twofa || null });
+          const { error: e2 } = await supabaseClient.from('bf_account_secrets').insert({ product_id: id, username: user, password: pass, note: note || null });
           if (e2) { await supabaseClient.from('products').delete().eq('id', id); UIHelperModule.toast('Không lưu được thông tin acc: ' + e2.message, 'error'); return; }
         }
         await StorageModule.syncPublicData();
@@ -6676,14 +6482,12 @@
           if (!error && data) products = data.map(p => ({ id:p.id, name:p.name||'(Chưa có tên)', category:p.category, price:Number(p.price)||0, desc:p.description||'', badge:p.badge, dragonCode:p.category === 'dragon' && /^#\d+$/.test(String(p.badge||'')) ? p.badge : '', color:p.color, imageUrl:p.image_url||p.imageUrl||p.image||p.imageURL||p.photo_url||'', active:p.active !== false, promoActive:p.promo_active === true, promoPercent:Number(p.promo_percent)||0, stock:p.stock == null ? null : Number(p.stock) }));
           else if (error) UIHelperModule.toast('Không tải được toàn bộ sản phẩm Admin: '+error.message, 'error');
         }
-        await this.loadSecretIds();
         area.innerHTML = `
           <div class="p-4 rounded-2xl bg-[#0d0622] border border-purple-700/40 text-sm text-slate-300">
             <strong class="text-amber-300">Đăng sản phẩm từ Kho ảnh</strong><br>
             Nhập ảnh vào Kho, chỉnh tên/mô tả/giá rồi chọn Đăng bán. Xóa sản phẩm là xóa vĩnh viễn khỏi Database. Rồng và Acc sẵn Robux tự xóa khi đơn hoàn tất; POT chỉ xóa thủ công.
           </div>
           ${this.bfAdminHtml(products)}
-          ${this.accSecretsAdminHtml(products)}
           <section class="p-4 rounded-2xl bg-[#0d0622] border border-amber-500/30 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-amber-300">📦 KHO ẢNH HÀNG LOẠT (Rồng / POT)</h3><span id="inv-summary" class="text-xs text-slate-400"></span></div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -7753,10 +7557,9 @@ window.addEventListener('DOMContentLoaded',()=>{injectCards();let b=document.que
 })();
 
 </script>
-<nav class="md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-4 bg-[#120a2e]/95 backdrop-blur border-t border-purple-700/40 text-[11px] font-bold text-slate-300" style="padding-bottom:env(safe-area-inset-bottom)">
+<nav class="md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-3 bg-[#120a2e]/95 backdrop-blur border-t border-purple-700/40 text-[11px] font-bold text-slate-300" style="padding-bottom:env(safe-area-inset-bottom)">
   <button type="button" onclick="CatalogModule.goHome()" class="py-2.5 flex flex-col items-center gap-0.5 hover:text-white"><span class="text-lg">🏠</span>Trang chủ</button>
   <button type="button" onclick="UIHelperModule.openTopupModal('qr')" class="py-2.5 flex flex-col items-center gap-0.5 hover:text-white"><span class="text-lg">💳</span>Nạp tiền</button>
-  <a data-vietnam-only="true" href="https://zalo.me/g/yflwxp099" target="_blank" rel="noopener" class="py-2.5 flex flex-col items-center gap-0.5 hover:text-white"><span class="text-lg">💬</span>Nhóm Zalo</a>
   <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="py-2.5 flex flex-col items-center gap-0.5 hover:text-white"><span class="text-lg">🎧</span>Hỗ trợ</a>
 </nav>
 <div class="md:hidden" style="height:64px"></div>
