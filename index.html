@@ -5926,6 +5926,7 @@
                   <button onclick="AdminModule.cancelOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">✕ Hủy &amp; Hoàn Tiền</button>
                 ` : (String(o.id).startsWith('SOC-') && ['done','completed'].includes(String(o.status).toLowerCase()) ? `
                   <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-bold">✅ Đã Done</span>
+                  <button onclick="AdminModule.completeOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">✅ Duyệt Hoàn Tất</button>
                   <button onclick="AdminModule.cancelOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">✕ Hủy đơn mạng xã hội</button>
                 ` : `<span class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold uppercase">${o.status}</span>`)}
                 ${o.status !== 'pending' ? `<button onclick="AdminModule.deleteOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold">🗑 Xóa đơn</button>` : ''}
@@ -6031,7 +6032,16 @@
           if (String(orderId).startsWith('SOC-')) {
             const socialOrder = StorageModule.getOrders().find(o => String(o.id) === String(orderId));
             if (['done','completed'].includes(String(socialOrder?.status || '').toLowerCase())) {
-              UIHelperModule.toast('Đơn mạng xã hội này đã ở trạng thái Done rồi.', 'info');
+              // Done là thao tác idempotent: nút vẫn hiển thị để admin kiểm tra/xác nhận,
+              // nhưng không gọi RPC lần nữa nhằm tránh cộng tiền/VIP hoặc xử lý trùng.
+              if (!supabaseClient) throw new Error('Chưa kết nối Supabase.');
+              await StorageModule.refreshOrders();
+              const latest = StorageModule.getOrders().find(o => String(o.id) === String(orderId));
+              if (!['done','completed'].includes(String(latest?.status || '').toLowerCase())) {
+                throw new Error('Trạng thái đơn vừa thay đổi. Tải lại danh sách đơn rồi thử lại.');
+              }
+              this.switchTab('orders');
+              UIHelperModule.toast('Đã xác nhận đơn mạng xã hội đang ở trạng thái Done.', 'success');
               return;
             }
             if (!confirm(`Xác nhận đánh dấu đơn mạng xã hội ${orderId} là hoàn tất?`)) return;
