@@ -6035,12 +6035,18 @@
               return;
             }
             if (!confirm(`Xác nhận đánh dấu đơn mạng xã hội ${orderId} là hoàn tất?`)) return;
+            if (!supabaseClient) throw new Error('Chưa kết nối Supabase.');
             const { data, error } = await supabaseClient.rpc('rpc_admin_process_social_order', { p_order_code: orderId, p_action: 'complete' });
             if (error) throw error;
-            if (data && typeof data === 'object' && data.success === false) throw new Error(data.message || 'Database từ chối cập nhật trạng thái Done.');
-            UIHelperModule.toast('Đã cập nhật đơn mạng xã hội thành hoàn tất.', 'success');
+            if (data === null || data === undefined || data === false || (typeof data === 'object' && data.success !== true)) {
+              const detail = typeof data === 'object' && data ? (data.message || JSON.stringify(data)) : String(data);
+              throw new Error('RPC không xác nhận cập nhật Done. Phản hồi: ' + detail);
+            }
             await StorageModule.refreshOrders();
+            const refreshed = StorageModule.getOrders().find(o => String(o.id) === String(orderId));
+            if (!['done','completed'].includes(String(refreshed?.status || '').toLowerCase())) throw new Error('RPC trả về nhưng trạng thái đơn chưa đổi. Kiểm tra hàm SQL rpc_admin_process_social_order và quyền Database.');
             this.switchTab('orders');
+            UIHelperModule.toast('Đã cập nhật đơn mạng xã hội thành Done.', 'success');
             return;
           }
           const curUser = AuthModule.getCurrentUser();
@@ -6116,12 +6122,18 @@
             const isCompleted = ['done','completed'].includes(String(socialOrder?.status || '').toLowerCase());
             const warning = isCompleted ? '\n\nĐơn đã Done. Việc hủy có thể không được Database cho phép hoặc không tự hoàn tiền; hãy kiểm tra kết quả sau thao tác.' : '';
             if (!confirm(`Hủy đơn mạng xã hội ${orderId} và yêu cầu hoàn tiền cho khách?${warning}`)) return;
+            if (!supabaseClient) throw new Error('Chưa kết nối Supabase.');
             const { data, error } = await supabaseClient.rpc('rpc_admin_process_social_order', { p_order_code: orderId, p_action: 'cancel' });
             if (error) throw error;
-            if (data && typeof data === 'object' && data.success === false) throw new Error(data.message || 'Database từ chối hủy đơn mạng xã hội.');
-            UIHelperModule.toast(data?.message || 'Đã gửi yêu cầu hủy đơn mạng xã hội. Kiểm tra trạng thái đơn và số dư khách sau khi làm mới.', 'success');
+            if (data === null || data === undefined || data === false || (typeof data === 'object' && data.success !== true)) {
+              const detail = typeof data === 'object' && data ? (data.message || JSON.stringify(data)) : String(data);
+              throw new Error('RPC không xác nhận hủy đơn. Phản hồi: ' + detail);
+            }
             await StorageModule.refreshOrders();
+            const refreshed = StorageModule.getOrders().find(o => String(o.id) === String(orderId));
+            if (!['cancelled','cancel','refunded'].includes(String(refreshed?.status || '').toLowerCase())) throw new Error('RPC trả về nhưng trạng thái đơn chưa chuyển sang Hủy. Kiểm tra hàm SQL rpc_admin_process_social_order và quyền Database.');
             this.switchTab('orders');
+            UIHelperModule.toast(data?.message || 'Đã hủy đơn mạng xã hội.', 'success');
             return;
           }
           const curUser = AuthModule.getCurrentUser();
@@ -6824,15 +6836,6 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
                 <input id="set-robux-gift-rate" type="number" min="0.000001" step="any" required value="${s.robuxGiftPer10k}" class="w-full bg-[#160d33] border border-purple-700/40 rounded-xl px-3 py-2 text-xs text-white" />
               </div>
             </div>
-            <div class="p-4 rounded-2xl bg-gradient-to-r from-pink-950/50 to-purple-950/50 border border-pink-500/30 space-y-3">
-              <h4 class="text-xs font-black text-pink-300 uppercase">🔥 Khuyến mãi tỷ giá (0% = tắt)</h4>
-              <p class="text-[11px] text-slate-400">Khuyến mãi tăng lượng Coin/Robux nhận được theo mức giảm giá tương đương. Khi đang SALE, VIP không được cộng dồn vào đơn quy đổi Coin. Tỷ giá cũ sẽ gạch ngang và tỷ giá mới nổi bật.</p>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div><label class="text-xs text-slate-300">Coin (%)</label><input id="set-coin-promo" type="number" min="0" max="90" step="0.1" value="${s.coinPromoPct||0}" class="w-full bg-[#160d33] border border-pink-700/40 rounded-xl px-3 py-2 text-xs text-white" /></div>
-                <div><label class="text-xs text-slate-300">Robux 1S (%)</label><input id="set-robux-promo" type="number" min="0" max="90" step="0.1" value="${s.robuxPromoPct||0}" class="w-full bg-[#160d33] border border-pink-700/40 rounded-xl px-3 py-2 text-xs text-white" /></div>
-                <div><label class="text-xs text-slate-300">Gift / Robux 120H (%)</label><input id="set-robux-gift-promo" type="number" min="0" max="90" step="0.1" value="${s.robuxGiftPromoPct||0}" class="w-full bg-[#160d33] border border-pink-700/40 rounded-xl px-3 py-2 text-xs text-white" /></div>
-              </div>
-            </div>
 
             <div class="p-4 rounded-2xl bg-[#0d0622] border border-purple-700/40 space-y-3">
               <h4 class="text-xs font-black text-amber-400 uppercase">⚙️ Tùy Chỉnh Thuế / Chiết Khấu (%) Thẻ Cào</h4>
@@ -6879,10 +6882,11 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         const coinPer10k = Number(document.getElementById('set-coin-rate').value);
         const robuxPer10k = Number(document.getElementById('set-robux-rate').value);
         const robuxGiftPer10k = Number(document.getElementById('set-robux-gift-rate').value);
-        const coinPromoPct = Number(document.getElementById('set-coin-promo').value)||0;
-        const robuxPromoPct = Number(document.getElementById('set-robux-promo').value)||0;
-        const robuxGiftPromoPct = Number(document.getElementById('set-robux-gift-promo').value)||0;
-        if (![coinPer10k,robuxPer10k,robuxGiftPer10k].every(v=>Number.isFinite(v)&&v>0) || ![coinPromoPct,robuxPromoPct,robuxGiftPromoPct].every(v=>Number.isFinite(v)&&v>=0&&v<=90)) { UIHelperModule.toast('Tỷ giá phải lớn hơn 0; khuyến mãi từ 0% đến 90%.','error'); return; }
+        const current = StorageModule.getSettings();
+        const coinPromoPct = Number(current.coinPromoPct)||0;
+        const robuxPromoPct = Number(current.robuxPromoPct)||0;
+        const robuxGiftPromoPct = Number(current.robuxGiftPromoPct)||0;
+        if (![coinPer10k,robuxPer10k,robuxGiftPer10k].every(v=>Number.isFinite(v)&&v>0)) { UIHelperModule.toast('Tỷ giá phải lớn hơn 0.','error'); return; }
         const qrUrl = document.getElementById('set-qr-url').value.trim();
         const orderGuides = {};
         for (const key of ['dragon', 'coin', 'robux', 'pot']) {
@@ -6903,7 +6907,6 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
           return;
         }
 
-        const current = StorageModule.getSettings();
         const updatedFees = {};
         for (const telco of Object.keys(current.cardFees)) {
           updatedFees[telco] = parseFloat(document.getElementById('fee-' + telco).value) || 0;
