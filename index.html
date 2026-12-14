@@ -478,6 +478,19 @@ html[data-theme="light"] .spn-extra-sticky-nav{background:rgba(255, 255, 255,.96
 html[data-theme="light"] .spn-extra-sticky-nav span,html[data-theme="light"] .spn-extra-sticky-nav div{color:#334155!important}
 html[data-theme="light"] header{box-shadow:0 1px 0 #cbd5e1}
 </style>
+<style id="spn-mobile-clean">
+@media (max-width: 640px) {
+  #services > div:first-child { padding: 0 !important; border: 0 !important; background: transparent !important; }
+  #services > div:first-child > :not(button:first-child) { display: none !important; }
+  #services > div:first-child > button:first-child { padding: 7px 12px !important; font-size: 12px !important; }
+  #services { gap: 12px !important; }
+  #category-buttons { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; gap: 8px !important; padding-bottom: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  #category-buttons::-webkit-scrollbar { display: none; }
+  #category-buttons .cat-btn { flex: 0 0 auto; white-space: nowrap; padding: 9px 14px !important; }
+  #catalog-tools { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  #catalog-tools > div:first-child { grid-column: 1 / -1; }
+}
+</style>
 <style id="spn-perf">
 .spn-card{content-visibility:auto;contain-intrinsic-size:auto 430px}
 .spn-ord{content-visibility:auto;contain-intrinsic-size:auto 190px}
@@ -718,7 +731,6 @@ html[data-theme="light"] header{box-shadow:0 1px 0 #cbd5e1}
         <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight">SHOP PHẠM NHẬT</h1>
         <p class="text-purple-200 mt-2 text-sm sm:text-lg">Chọn dịch vụ bạn muốn mua</p>
         <a data-vietnam-only="true" href="https://zalo.me/g/yflwxp099" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-sm font-black shadow-lg shadow-sky-500/30">💬 Tham gia nhóm Zalo của shop</a>
-        <div id="trust-strip"><span>🛡️ Giao dịch minh bạch</span><span>⚡ Nhận hàng qua tên Roblox</span><span>💬 Hỗ trợ trực tiếp qua Zalo</span></div>
       </div>
       <div id="service-cards" class="grid grid-cols-2 gap-3 sm:gap-6">
         <button type="button" onclick="CatalogModule.openService('dragon')" class="service-choice service-dragon text-left rounded-2xl sm:rounded-3xl overflow-hidden border border-purple-400/50 bg-gradient-to-br from-[#162a4d] to-[#091428] shadow-xl transition">
@@ -790,7 +802,7 @@ html[data-theme="light"] header{box-shadow:0 1px 0 #cbd5e1}
         </div>
         <div class="sm:col-span-3">
           <select id="sort-filter" onchange="CatalogModule.renderProducts()" class="w-full bg-[#0d1a2f] border border-purple-700/40 rounded-2xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-purple-400">
-            <option value="default">Sắp xếp: Mới nhất</option>
+            <option value="default">Sắp xếp: Mặc định</option>
             <option value="price-asc">Giá: Thấp đến Cao</option>
             <option value="price-desc">Giá: Cao đến Thấp</option>
           </select>
@@ -2420,6 +2432,10 @@ html[data-theme="light"] header{box-shadow:0 1px 0 #cbd5e1}
             <img src="${escHtml(img)}" alt="Bảng giá thu mua Blox Fruits" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full max-h-[70vh] object-contain mx-auto" onerror="this.style.opacity='.3'">
           </button>
           ${note ? `<p class="text-xs text-amber-200 whitespace-pre-line">${escHtml(note)}</p>` : ''}
+        </section>
+        <section id="bf-buyacc" class="col-span-full rounded-3xl bg-[#0b162a] border border-emerald-500/40 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div><h2 class="text-lg sm:text-2xl font-black text-white">👤 THU MUA ACC BLOX FRUITS</h2><p class="text-sm text-slate-300 mt-1">Cần thu acc, nhắn Zalo <strong class="text-emerald-300">0395033213</strong> để được báo giá nhanh.</p></div>
+          <a href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-black text-sm">💬 Nhắn Zalo bán acc</a>
         </section>`;
       },
       zoomBuyback() {
@@ -2693,6 +2709,7 @@ html[data-theme="light"] header{box-shadow:0 1px 0 #cbd5e1}
 
         if (sortBy === 'price-asc') products = products.sort((a, b) => safePrice(a) - safePrice(b));
         else if (sortBy === 'price-desc') products = products.sort((a, b) => safePrice(b) - safePrice(a));
+        else if (this.currentCategory === 'all' && !keyword) products = products.sort((a, b) => safePrice(b) - safePrice(a)); // Tất cả: món đắt/nổi bật lên trước
 
         { const hd = document.querySelector('#product-count-badge')?.previousElementSibling; const h2 = hd && hd.querySelector('h2'); const ic = hd && hd.querySelector('span');
           if (h2 && !InternationalModule.isInternational()) {
@@ -2712,7 +2729,7 @@ html[data-theme="light"] header{box-shadow:0 1px 0 #cbd5e1}
         products = products.filter(p => !(p.category === 'bf_fruit' && displayCat(p) === 'bf_fruit' && !(Number(p.stock) > 0)));
         const groupedBF = this.currentService === 'bloxfruits' && this.currentCategory === 'all' && !keyword;
         if (groupedBF) {
-          const order = ['bf_fruit', 'bf_gamepass', 'bf_prem', 'bf_account'];
+          const order = ['bf_fruit', 'bf_prem', 'bf_account', 'bf_gamepass'];
           products = order.flatMap(c => products.filter(p => displayCat(p) === c).slice(0, 4));
         }
         let lastGroup = null;
