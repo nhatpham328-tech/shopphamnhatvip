@@ -2716,15 +2716,18 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         const promo = p.promoActive === true && Number(p.promoPercent) > 0 && Number(p.promoPercent) < 100;
         const base = promo ? Math.round(p.price * (1 - p.promoPercent / 100)) : p.price;
         const price = agentLine(user, p.category, p.price, 1, base);
-        const robux = Number(d.robux) || Number(p.robuxPrice) || 0;
+        const nm = String(p.name || '');
+        const robux = Number(d.robux) || Number(p.robuxPrice) || Number((nm.match(/(\d[\d.,]*)\s*(robux|r\$)/i) || [])[1]?.replace(/[.,]/g, '')) || 0;
         const tf = String(d.twofa || '').toLowerCase();
+        const plusOn = d.plus_on === 'yes' ? true : d.plus_on === 'no' ? false : (d.plus ? true : (/\bplus\b/i.test(nm) ? true : null));
+        const plusTxt = plusOn === true ? '✅ Có Plus' + (d.plus ? ' · ' + escHtml(d.plus) : '') : plusOn === false ? '❌ Không có Plus' : '—';
         const row = (k, v, cls = 'text-white') => `<div class="ad-row"><span>${k}</span><strong class="${cls}">${v}</strong></div>`;
         const rows = [
           p.category === 'acc_robux' || robux ? row('Robux', robux ? `${UIHelperModule.formatDots(robux)} R$` : '—') : '',
           d.level ? row('Level', escHtml(d.level)) : '',
           d.country ? row('Quốc gia', escHtml(d.country)) : '',
           row('Bảo hành', d.warranty ? escHtml(d.warranty) : 'Không bảo hành', d.warranty ? 'text-cyan-300' : 'text-slate-400'),
-          d.plus ? row('Plus / Kèm theo', escHtml(d.plus)) : '',
+          row('Plus', plusTxt, plusOn === true ? 'text-emerald-300' : plusOn === false ? 'text-rose-300' : 'text-slate-400'),
           row('2FA', tf === 'on' ? '🟢 Đã bật' : tf === 'off' ? '🔴 Chưa bật' : '—', tf === 'on' ? 'text-emerald-300' : tf === 'off' ? 'text-rose-300' : 'text-slate-400'),
           row('Giao hàng', '⚡ Tự động, hiện ngay trong Đơn hàng', 'text-emerald-300'),
           `<div class="ad-row ad-total"><span>Tổng thanh toán</span><strong>${promo ? `<s>${UIHelperModule.formatMoney(p.price)}</s> ` : ''}${UIHelperModule.formatMoney(price)}</strong></div>`
@@ -4466,7 +4469,8 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
             <input id="${pre}-d-robux-${id}" type="number" min="0" value="${esc(d.robux || '')}" placeholder="${p.category === 'acc_robux' ? 'Số Robux' : 'Robux (nếu có)'}" class="${inp}">
             <input id="${pre}-d-warranty-${id}" maxlength="40" value="${esc(d.warranty || '')}" placeholder="Bảo hành (vd 3 tháng)" class="${inp}">
-            <input id="${pre}-d-plus-${id}" maxlength="60" value="${esc(d.plus || '')}" placeholder="Plus / kèm theo" class="${inp}">
+            <select id="${pre}-d-plus_on-${id}" class="${inp}"><option value="">Plus: không ghi</option><option value="yes" ${d.plus_on === 'yes' ? 'selected' : ''}>✅ Có Plus</option><option value="no" ${d.plus_on === 'no' ? 'selected' : ''}>❌ Không Plus</option></select>
+            <input id="${pre}-d-plus-${id}" maxlength="60" value="${esc(d.plus || '')}" placeholder="Chi tiết Plus (vd: server VIP free)" class="${inp}">
             <select id="${pre}-d-twofa-${id}" class="${inp}"><option value="">2FA: không ghi</option><option value="off" ${tf === 'off' ? 'selected' : ''}>2FA: Chưa bật</option><option value="on" ${tf === 'on' ? 'selected' : ''}>2FA: Đã bật</option></select>
             <input id="${pre}-d-country-${id}" maxlength="30" value="${esc(d.country || '')}" placeholder="Quốc gia" class="${inp}">
             <input id="${pre}-d-level-${id}" maxlength="30" value="${esc(d.level || '')}" placeholder="Level / ghi chú ngắn" class="${inp}">
@@ -4476,7 +4480,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         const g = k => (document.getElementById(`${pre}-d-${k}-${id}`)?.value || '').trim();
         const out = {};
         const r = parseInt(g('robux'), 10); if (r > 0) out.robux = r;
-        ['warranty', 'plus', 'twofa', 'country', 'level'].forEach(k => { const v = g(k); if (v) out[k] = v.slice(0, 60); });
+        ['warranty', 'plus_on', 'plus', 'twofa', 'country', 'level'].forEach(k => { const v = g(k); if (v) out[k] = v.slice(0, 60); });
         return out;
       },
       async saveAccDetails(id) {
@@ -6471,7 +6475,7 @@ const PromoModule = {
   salePrice(p) { const promo = p.promoActive === true && Number(p.promoPercent) > 0 && Number(p.promoPercent) < 100; return { now: promo ? Math.round(p.price * (1 - p.promoPercent / 100)) : Number(p.price) || 0, old: promo ? Number(p.price) : 0, pct: promo ? Number(p.promoPercent) : 0 }; },
   async collect(cat) {
     const prods = StorageModule.getProducts().filter(p => p.active !== false);
-    const mapP = p => { const sp = this.salePrice(p); return { name: p.name, img: p.imageUrl || '', price: sp.now, old: sp.old, pct: sp.pct, badge: p.category === 'dragon' ? (p.dragonCode || p.badge || '') : (p.category === 'bf_fruit' || p.category === 'bf_bag') ? `Còn ${Number(p.stock) || 0}` : (p.category === 'acc_robux' || p.category === 'bf_account') ? (p.badge || '') : '', sub: p.robuxPrice ? `${UIHelperModule.formatDots(p.robuxPrice)} Robux` : '', t: p.createdAt || 0 }; };
+    const mapP = p => { const sp = this.salePrice(p); return { name: p.name, img: p.imageUrl || '', price: sp.now, old: sp.old, pct: sp.pct, badge: p.category === 'dragon' ? (p.dragonCode || p.badge || '') : (p.category === 'bf_fruit' || p.category === 'bf_bag') ? `Còn ${Number(p.stock) || 0}` : (p.category === 'acc_robux' || p.category === 'bf_account') ? (p.badge || '') : '', sub: p.robuxPrice ? `${UIHelperModule.formatDots(p.robuxPrice)} Robux` : '', mask: p.category === 'dragon', t: p.createdAt || 0 }; };
     if (cat === 'freefire') {
       let ff = []; try { ff = await window.SPNExtras.ffList(); } catch (_) {}
       return ff.map(x => ({ name: x.name, img: (x.images || [])[0] || '', price: x.type === 'sale' ? Number(x.price) : Number(x.hour || x.day), old: 0, pct: 0, badge: x.type === 'sale' ? 'BÁN' : 'THUÊ', sub: x.type === 'sale' ? '' : `Thuê: ${UIHelperModule.formatMoney(x.hour)}/giờ · ${UIHelperModule.formatMoney(x.day)}/ngày`, unit: x.type === 'sale' ? '' : '/giờ' }));
@@ -6550,7 +6554,20 @@ const PromoModule = {
       const ih = Math.max(60, ch - textH - 12), iw = cw - 16;
       ctx.save(); this.rr(ctx, x + 8, y + 8, iw, ih, 18); ctx.clip(); ctx.fillStyle = '#060b18'; ctx.fillRect(x + 8, y + 8, iw, ih);
       const im = imgs[i];
-      if (im) { const s = Math.min(iw / im.naturalWidth, ih / im.naturalHeight); const dw = im.naturalWidth * s, dh = im.naturalHeight * s; ctx.drawImage(im, x + 8 + (iw - dw) / 2, y + 8 + (ih - dh) / 2, dw, dh); }
+      if (im) {
+        const s = Math.min(iw / im.naturalWidth, ih / im.naturalHeight); const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+        const dx = x + 8 + (iw - dw) / 2, dy = y + 8 + (ih - dh) / 2;
+        ctx.drawImage(im, dx, dy, dw, dh);
+        if (it.mask) {
+          // Che ô "Original Owner" (tên chủ rồng) ở góc dưới bên phải thẻ rồng để tránh bị tố cáo.
+          const mx = dx + dw * 0.615, my = dy + dh * 0.775, mw = dw * 0.36, mh = dh * 0.19;
+          const mg = ctx.createLinearGradient(mx, my, mx + mw, my + mh); mg.addColorStop(0, '#1b1440'); mg.addColorStop(1, '#2b1f5c');
+          ctx.fillStyle = mg; this.rr(ctx, mx, my, mw, mh, Math.max(4, mh * .22)); ctx.fill();
+          ctx.strokeStyle = 'rgba(196,181,253,.7)'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.fillStyle = 'rgba(233,213,255,.9)'; ctx.font = `900 ${Math.max(9, Math.round(mh * .32))}px Inter, Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('SHOP PHẠM NHẬT', mx + mw / 2, my + mh / 2, mw - 6); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        }
+      }
       else { ctx.fillStyle = '#334155'; ctx.font = '700 54px Inter, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🎮', x + 8 + iw / 2, y + 8 + ih / 2 + 18); ctx.textAlign = 'left'; }
       ctx.restore();
       if (it.badge) { ctx.font = '900 20px Inter, Arial, sans-serif'; const bw = ctx.measureText(it.badge).width + 22; ctx.fillStyle = 'rgba(0,0,0,.78)'; this.rr(ctx, x + 16, y + 16, bw, 34, 10); ctx.fill(); ctx.fillStyle = '#fcd34d'; ctx.fillText(it.badge, x + 27, y + 40); }
