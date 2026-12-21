@@ -743,6 +743,17 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
 .dl-warn{border-radius:14px;padding:12px 14px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.55);color:#fde68a;font-size:13px;line-height:1.55;text-align:left}
 .dl-warn b{color:#fff}
 </style>
+<style id="spn-bf-sub">
+.bfs{display:grid;gap:8px;padding:12px;border-radius:20px;background:linear-gradient(150deg,rgba(234,88,12,.14),rgba(11,22,42,.92));border:1px solid rgba(251,146,60,.45)}
+.bfs-q{font-size:14px;font-weight:900;color:#fed7aa}
+.bfs-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bfs-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;padding:8px 6px;border-radius:15px;background:#0b1630;border:1px solid rgba(251,146,60,.3);color:#e2e8f0;touch-action:manipulation;text-align:center}
+.bfs-btn span{font-size:13.5px;font-weight:900;line-height:1.2}
+.bfs-btn small{font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:#fdba74}
+.bfs-btn.on{background:linear-gradient(120deg,#f97316,#dc2626);border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(234,88,12,.35)}
+.bfs-btn.on small{background:rgba(0,0,0,.25);color:#fff}
+[data-theme="light"] .bfs{background:#fff7ed}[data-theme="light"] .bfs-q{color:#9a3412}[data-theme="light"] .bfs-btn{background:#fff;color:#7c2d12}
+</style>
 </head>
 <body class="bg-[#060b13] text-slate-100 antialiased selection:bg-purple-500 selection:text-white">
 
@@ -991,11 +1002,9 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         <button onclick="CatalogModule.setCategory('pot')" data-cat="pot" class="cat-btn min-w-0 px-3 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#0f1b31] text-slate-300 border border-purple-700/40 hover:text-white transition flex items-center justify-center gap-2">
           <span>🧪 Mua Pot</span>
         </button>
-        <button onclick="CatalogModule.setCategory('bf_fruit')" data-cat="bf_fruit" class="cat-btn min-w-0 px-3 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#0f1b31] text-slate-300 border border-purple-700/40 hover:text-white transition flex items-center justify-center gap-2"><span>🍎 Bán Trái</span></button>
-        <button onclick="CatalogModule.setCategory('bf_gamepass')" data-cat="bf_gamepass" class="cat-btn min-w-0 px-3 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#0f1b31] text-slate-300 border border-purple-700/40 hover:text-white transition flex items-center justify-center gap-2"><span>🎟️ Game Pass</span></button>
-        <button onclick="CatalogModule.setCategory('bf_bag')" data-cat="bf_bag" class="cat-btn min-w-0 px-3 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#0f1b31] text-slate-300 border border-purple-700/40 hover:text-white transition flex items-center justify-center gap-2"><span>🎁 Túi Mù</span></button>
-        <button onclick="CatalogModule.setCategory('bf_prem')" data-cat="bf_prem" class="cat-btn min-w-0 px-3 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#0f1b31] text-slate-300 border border-purple-700/40 hover:text-white transition flex items-center justify-center gap-2"><span>💎 Prem</span></button>
-        <button onclick="CatalogModule.setCategory('bf_account')" data-cat="bf_account" class="cat-btn min-w-0 px-3 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#0f1b31] text-slate-300 border border-purple-700/40 hover:text-white transition flex items-center justify-center gap-2"><span>👤 Acc Blox Fruits</span></button>
+        <button onclick="CatalogModule.setCategory('bfg_fruit')" data-cat="bfg_fruit" class="cat-btn min-w-0 px-3 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#0f1b31] text-slate-300 border border-purple-700/40 hover:text-white transition flex items-center justify-center gap-2"><span>🍎 Trái & Skin</span></button>
+        <button onclick="CatalogModule.setCategory('bfg_pass')" data-cat="bfg_pass" class="cat-btn min-w-0 px-3 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#0f1b31] text-slate-300 border border-purple-700/40 hover:text-white transition flex items-center justify-center gap-2"><span>🎟️ Game Pass & Prem</span></button>
+        <button onclick="CatalogModule.setCategory('bfg_acc')" data-cat="bfg_acc" class="cat-btn min-w-0 px-3 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#0f1b31] text-slate-300 border border-purple-700/40 hover:text-white transition flex items-center justify-center gap-2"><span>👤 Acc & Túi mù</span></button>
         <button onclick="CatalogModule.setCategory('bf_buyback')" data-cat="bf_buyback" class="cat-btn min-w-0 px-3 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#0f1b31] text-slate-300 border border-purple-700/40 hover:text-white transition flex items-center justify-center gap-2"><span>💰 Thu Mua</span></button>
       </div>
 
@@ -1830,7 +1839,16 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
     // Ảnh bìa mục Blox Fruits: đổi thành link ảnh của bạn (https://...) nếu muốn dùng ảnh riêng.
     const BF_COVER_FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c2d12"/><stop offset=".55" stop-color="#be123c"/><stop offset="1" stop-color="#224a90"/></linearGradient><radialGradient id="r" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fbbf24" stop-opacity=".55"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient></defs><rect width="640" height="360" fill="url(#g)"/><circle cx="320" cy="170" r="190" fill="url(#r)"/><text x="320" y="215" font-size="150" text-anchor="middle">🍎</text><text x="320" y="300" font-size="46" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" letter-spacing="4">BLOX FRUITS</text></svg>');
     const BF_COVER_URL = 'https://i.postimg.cc/jd3808nd/IMG-1982.jpg';
-    const BF_CATS = ['bf_fruit', 'bf_gamepass', 'bf_account', 'bf_bag'];
+    const BF_CATS = ['bf_fruit', 'bf_skin', 'bf_gamepass', 'bf_account', 'bf_bag'];
+    // Hàng bán theo số lượng (trừ kho khi mua).
+    const isStockCat = c => ['bf_fruit', 'bf_skin', 'bf_bag'].includes(String(c || ''));
+    // 3 nhóm lớn của Blox Fruits: bấm vào nhóm → chọn loại con (hoặc xem tất cả, lướt xuống vẫn thấy đủ).
+    const BF_GROUPS = {
+      bfg_fruit: { label: '🍎 Trái & Skin', subs: [['bf_fruit', '🍎 Trái thật'], ['bf_skin', '✨ Skin trái']] },
+      bfg_pass: { label: '🎟️ Game Pass & Prem', subs: [['bf_gamepass', '🎟️ Game Pass'], ['bf_prem', '💎 Prem']] },
+      bfg_acc: { label: '👤 Acc & Túi mù', subs: [['bf_account', '👤 Acc chơi ngay'], ['bf_bag', '🎁 Túi mù random']] }
+    };
+    const BF_SUB_TO_GROUP = Object.fromEntries(Object.entries(BF_GROUPS).flatMap(([g, v]) => v.subs.map(([c]) => [c, g])));
     // VIP (giảm theo hạng) chỉ áp dụng cho Dragon Adventures: rồng, pot, coin.
     const VIP_CATS = ['dragon', 'pot', 'coin'];
     const vipApplies = cat => VIP_CATS.includes(String(cat || '').trim().toLowerCase());
@@ -1865,7 +1883,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
       return r;
     };
     const ACC_WIPE_DAYS = 3; // TK/MK đã giao tự xoá sau 3 ngày (Supabase pg_cron chạy mỗi giờ)
-    const BF_LABELS = { bf_fruit: '🍎 Trái Blox Fruits', bf_gamepass: '🎟️ Game Pass Blox Fruits', bf_prem: '💎 Prem Blox Fruits', bf_bag: '🎁 Túi Mù Acc Blox Fruits', bf_account: '👤 Acc Blox Fruits' };
+    const BF_LABELS = { bf_skin: '✨ Skin Trái Blox Fruits', bf_fruit: '🍎 Trái Blox Fruits', bf_gamepass: '🎟️ Game Pass Blox Fruits', bf_prem: '💎 Prem Blox Fruits', bf_bag: '🎁 Túi Mù Acc Blox Fruits', bf_account: '👤 Acc Blox Fruits' };
     const HOME_CARD_DEFS = [
       { id: 'dragon', match: "openService('dragon')", name: '🐉 Dragon Adventures', description: 'Rồng · Coin · POT', image: 'https://i.postimg.cc/Xv18k1w7/IMG-3260.jpg', button: 'CHỌN DRAGON →' },
       { id: 'robux', match: "openService('robux')", name: '🟡 Robux', description: 'Robux 1s · Gift 120h · Acc sẵn Robux', image: 'https://i.postimg.cc/mrpwypQD/IMG-1899.jpg', button: 'CHỌN ROBUX →' },
@@ -1931,7 +1949,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
     document.addEventListener('DOMContentLoaded', () => setTimeout(() => HomeCards.init(), 0));
     // Đại lý nhiều cấp: % giảm theo cấp (1-3) và nhóm hàng do Admin cấu hình. Lấy giá thấp hơn giữa giá đại lý và giá SALE/VIP (không cộng dồn).
     const AgentConfig = { tiers: [5, 10, 15], groups: ['dragon'] };
-    const AGENT_GROUP_CATS = { dragon: ['dragon', 'pot', 'coin'], bloxfruits: ['bf_fruit', 'bf_gamepass'] };
+    const AGENT_GROUP_CATS = { dragon: ['dragon', 'pot', 'coin'], bloxfruits: ['bf_fruit', 'bf_skin', 'bf_gamepass'] };
     const BUYBACK_DEFAULT = 'https://i.postimg.cc/bNyKmHWS/084911B0-F034-49AE-B9B0-EECAFD42089A.png';
     const SiteConfig = { buyback_image: BUYBACK_DEFAULT, buyback_note: '', bf_robux_rate: (() => { try { return Number(localStorage.getItem('spn_bf_rate')) || 135; } catch (_) { return 135; } })() };
     // Giá Game Pass / Prem theo rate: Robux x rate, làm tròn LÊN tới nghìn kế tiếp (61.200đ -> 62.000đ).
@@ -2667,7 +2685,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           const cat = String(btn.dataset.cat || '').toLowerCase();
           const dragonCats = ['all', 'dragon', 'coin', 'pot'];
           const robuxCats = ['all', 'robux', 'robux_gift', 'acc_robux'];
-          const customCats = custom ? ['all', custom.category] : (this.currentService === 'dragon' ? dragonCats : this.currentService === 'bloxfruits' ? ['all','bf_fruit','bf_gamepass','bf_prem','bf_bag','bf_account','bf_buyback'] : robuxCats); btn.style.display = customCats.includes(cat) ? '' : 'none';
+          const customCats = custom ? ['all', custom.category] : (this.currentService === 'dragon' ? dragonCats : this.currentService === 'bloxfruits' ? ['all','bfg_fruit','bfg_pass','bfg_acc','bf_buyback'] : robuxCats); btn.style.display = customCats.includes(cat) ? '' : 'none';
         });
         const search = document.getElementById('search-input');
         if (search) search.value = '';
@@ -2771,6 +2789,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         document.getElementById('acc-detail-modal')?.remove();
         await CartModule.buyProductNow(id);
       },
+      setBfSub(k) { this.bfSub = k; this.renderProducts(); document.getElementById('products-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
       bfGuideHtml() {
         const cat = this.currentCategory;
         const keys = cat === 'bf_prem' ? ['bf_gamepass'] : (['bf_fruit', 'bf_gamepass', 'bf_account', 'bf_bag'].includes(cat) ? [cat] : ['bf_fruit', 'bf_gamepass', 'bf_account', 'bf_bag']);
@@ -2816,7 +2835,11 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         document.body.appendChild(el);
       },
 
-      setCategory(cat) {
+      bfSub: 'all',
+      setCategory(cat, sub) {
+        // Chọn thẳng loại con (vd nút "Khám Phá" của Skin trái) → mở nhóm lớn và chọn sẵn loại đó.
+        if (BF_SUB_TO_GROUP[cat]) { sub = cat; cat = BF_SUB_TO_GROUP[cat]; }
+        if (BF_GROUPS[cat]) this.bfSub = sub && BF_GROUPS[cat].subs.some(x => x[0] === sub) ? sub : (cat === this.currentCategory && !sub ? this.bfSub : 'all');
         this.currentCategory = cat;
 
         document.querySelectorAll('.cat-btn').forEach(btn => {
@@ -3064,7 +3087,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
 
         // Tạo bản sao mỗi lần render: lọc/sắp xếp chỉ tác động danh sách tạm,
         // không bao giờ mutate mảng sản phẩm gốc đang được Storage/Supabase dùng.
-        { const sig = [this.currentService, this.currentCategory, keyword, priceRange, sortBy].join('|'); if (sig !== this._sig) { this._sig = sig; this.visibleLimit = 24; } }
+        { const sig = [this.currentService, this.currentCategory, this.bfSub, keyword, priceRange, sortBy].join('|'); if (sig !== this._sig) { this._sig = sig; this.visibleLimit = 24; } }
         let products = Array.from(StorageModule.getProducts() || []);
 
         if (this.currentService === 'dragon') {
@@ -3077,7 +3100,11 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           products = products.filter(p => String(p.category || '').toLowerCase() === this.currentService);
         }
         // Khi khách chọn danh mục, chỉ hiển thị đúng loại sản phẩm đó.
-        if (this.currentCategory !== 'all') {
+        const bfGroup = this.currentService === 'bloxfruits' ? BF_GROUPS[this.currentCategory] : null;
+        const groupPool = bfGroup ? products.filter(p => bfGroup.subs.some(x => x[0] === displayCat(p))) : null;
+        if (bfGroup) {
+          products = groupPool.filter(p => this.bfSub === 'all' || displayCat(p) === this.bfSub);
+        } else if (this.currentCategory !== 'all') {
           products = products.filter(p => displayCat(p) === this.currentCategory);
         }
 
@@ -3126,17 +3153,27 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         const user = AuthModule.getCurrentUser();
         const rank = user ? UIHelperModule.getUserRank(user.totalSpent, user.rankOverride) : StorageModule.RANK_TIERS[0];
 
-        products = products.filter(p => !(p.category === 'bf_fruit' && displayCat(p) === 'bf_fruit' && !(Number(p.stock) > 0)));
-        const groupedBF = this.currentService === 'bloxfruits' && this.currentCategory === 'all' && !keyword;
+        const outOfStock = p => (p.category === 'bf_fruit' || p.category === 'bf_skin') && ['bf_fruit', 'bf_skin'].includes(displayCat(p)) && !(Number(p.stock) > 0);
+        products = products.filter(p => !outOfStock(p));
+        const groupedAll = this.currentService === 'bloxfruits' && this.currentCategory === 'all' && !keyword;
+        const groupedInGroup = !!bfGroup && this.bfSub === 'all' && !keyword;
+        const groupedBF = groupedAll || groupedInGroup;
         if (groupedBF) {
-          const order = ['bf_fruit', 'bf_prem', 'bf_bag', 'bf_account', 'bf_gamepass'];
-          products = order.flatMap(c => products.filter(p => displayCat(p) === c).slice(0, 4));
+          const order = groupedAll ? ['bf_fruit', 'bf_skin', 'bf_prem', 'bf_gamepass', 'bf_account', 'bf_bag'] : bfGroup.subs.map(x => x[0]);
+          products = order.flatMap(c => { const g = products.filter(p => displayCat(p) === c); return groupedAll ? g.slice(0, 4) : g; });
         }
+        // Thanh chọn loại con khi đang ở trong 1 nhóm lớn.
+        const subBar = bfGroup ? (() => {
+          const pool = groupPool.filter(p => !outOfStock(p));
+          const cnt = c => pool.filter(p => displayCat(p) === c).length;
+          const btn = (k, label, n) => `<button type="button" class="bfs-btn ${this.bfSub === k ? 'on' : ''}" onclick="CatalogModule.setBfSub('${k}')"><span>${label}</span><small>${n}</small></button>`;
+          return `<div class="col-span-full bfs"><div class="bfs-q">Bạn muốn mua gì?</div><div class="bfs-row">${btn('all', '✨ Xem tất cả', pool.length)}${bfGroup.subs.map(([k, l]) => btn(k, l, cnt(k))).join('')}</div></div>`;
+        })() : '';
         let lastGroup = null;
         const groupHeader = p => {
           if (!groupedBF || displayCat(p) === lastGroup) return '';
           lastGroup = displayCat(p);
-          return `<div class="col-span-full flex items-center justify-between gap-3 pt-3"><div><h2 class="text-lg sm:text-2xl font-black text-white">${BF_LABELS[displayCat(p)] || ''}</h2><p class="text-xs text-slate-400">${({bf_fruit:'Trái ác quỷ giao nhanh, số lượng hiển thị trực tiếp',bf_gamepass:'Game pass xử lý theo tên Roblox của bạn',bf_prem:'Gói Prem cao cấp, xử lý theo tên Roblox của bạn',bf_bag:'Túi mù acc Blox Fruits theo mệnh giá, nhận acc ngẫu nhiên',bf_account:'Acc đã kiểm tra, nhận thông tin đăng nhập ngay sau khi thanh toán'})[displayCat(p)] || ''}</p></div><div class="shrink-0 flex items-center gap-2">${p.category !== 'bf_account' ? `<button type="button" onclick="CatalogModule.openRobuxTable()" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold">📊 Bảng giá</button>` : ''}<button type="button" onclick="CatalogModule.setCategory('${p.category}')" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-sm font-bold">Khám Phá</button></div></div>`;
+          return `<div class="col-span-full flex items-center justify-between gap-3 pt-3"><div><h2 class="text-lg sm:text-2xl font-black text-white">${BF_LABELS[displayCat(p)] || ''}</h2><p class="text-xs text-slate-400">${({bf_fruit:'Trái ác quỷ giao nhanh, số lượng hiển thị trực tiếp',bf_gamepass:'Game pass xử lý theo tên Roblox của bạn',bf_prem:'Gói Prem cao cấp, xử lý theo tên Roblox của bạn',bf_bag:'Túi mù acc Blox Fruits theo mệnh giá, nhận acc ngẫu nhiên',bf_account:'Acc đã kiểm tra, nhận thông tin đăng nhập ngay sau khi thanh toán',bf_skin:'Skin trái ác quỷ, số lượng hiển thị trực tiếp'})[displayCat(p)] || ''}</p></div><div class="shrink-0 flex items-center gap-2">${['bf_gamepass', 'bf_prem', 'bf_fruit'].includes(displayCat(p)) ? `<button type="button" onclick="CatalogModule.openRobuxTable()" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold">📊 Bảng giá</button>` : ''}<button type="button" onclick="CatalogModule.setCategory('${displayCat(p)}')" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-sm font-bold">${groupedAll ? 'Khám Phá' : 'Chỉ xem loại này'}</button></div></div>`;
         };
         const grid = document.getElementById('products-grid');
         if (this.currentService === 'bloxfruits' && this.currentCategory === 'bf_buyback') {
@@ -3145,7 +3182,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           return;
         }
         // Hướng dẫn chỉ hiện SAU khi đặt hàng thành công (trong chi tiết đơn), không hiện trên trang mua.
-        const bfGuide = '';
+        const bfGuide = subBar;
         if (products.length === 0) {
           const hasActiveFilter = Boolean(keyword) || priceRange !== 'all' || sortBy !== 'default' || this.currentCategory !== 'all';
           grid.innerHTML = bfGuide + `<div class="col-span-full text-center py-10 px-4 text-slate-400 text-sm bg-[#0b162a] rounded-3xl border border-purple-800/30"><p class="mb-4">${hasActiveFilter ? 'Không có sản phẩm khớp tìm kiếm / bộ lọc hiện tại. Sản phẩm gốc vẫn được giữ nguyên.' : 'Chưa có sản phẩm phù hợp.'}</p>${hasActiveFilter ? '<button type="button" onclick="CatalogModule.clearCatalogFilters()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold">Xóa tìm kiếm & bộ lọc · Hiện tất cả</button>' : ''}</div>`;
@@ -3155,7 +3192,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         const shown = groupedBF ? products : products.slice(0, this.visibleLimit || 24);
         grid.innerHTML = bfGuide + shown.map(p => {
           const catLabel = BF_LABELS[displayCat(p)] || (p.category === 'dragon' ? '🐉 Rồng Hiếm' : (p.category === 'acc_robux' ? '👑 Acc Roblox sẵn Robux' : '🧪 Pot & Vật Phẩm'));
-          const soldOut = (p.category === 'bf_fruit' || p.category === 'bf_bag') && !(Number(p.stock) > 0);
+          const soldOut = isStockCat(p.category) && !(Number(p.stock) > 0);
           const normalizedCategory = String(p.category || '').trim().toLowerCase();
           const isVipExcluded = !vipApplies(normalizedCategory);
           const promoActive = p.promoActive === true && Number(p.promoPercent)>0 && Number(p.promoPercent)<100;
@@ -3191,7 +3228,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
                   ${p.imageUrl ? `<img src="${p.imageUrl}" alt="${p.name}" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-contain p-1.5 sm:p-2" onerror="this.onerror=null;this.parentElement.querySelector('.product-image-fallback')?.classList.remove('hidden')">` : ''}
                   ${p.imageUrl ? `<span class="owner-name-mask" aria-label="Đã che tên chủ sở hữu">SHOP PHẠM NHẬT</span>` : ''}
                   <div class="product-image-fallback ${p.imageUrl ? 'hidden' : ''} flex flex-col items-center justify-center gap-2 text-purple-300/80" aria-label="${p.imageUrl ? 'Ảnh lỗi' : 'Chưa có ảnh'}"><span class="text-4xl">🖼️</span><span class="text-xs font-semibold">${p.imageUrl ? 'Ảnh không tải được' : 'Chưa có ảnh'}</span></div>
-                  ${(p.category === 'bf_fruit' || p.category === 'bf_bag') ? `<span class="absolute top-3 right-3 px-2 py-1 rounded-lg text-[11px] font-black ${soldOut ? 'bg-rose-600 text-white' : 'bg-emerald-500/90 text-white'}">${soldOut ? 'HẾT HÀNG' : 'Còn ' + Number(p.stock)}</span>` : ''}
+                  ${isStockCat(p.category) ? `<span class="absolute top-3 right-3 px-2 py-1 rounded-lg text-[11px] font-black ${soldOut ? 'bg-rose-600 text-white' : 'bg-emerald-500/90 text-white'}">${soldOut ? 'HẾT HÀNG' : 'Còn ' + Number(p.stock)}</span>` : ''}
                   ${p.category === 'dragon' || p.category === 'acc_robux' || p.category === 'bf_account' ? `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/80 border border-amber-400/60 text-amber-300 text-[11px] font-black tracking-wide shadow-lg">${p.dragonCode || p.badge || ''}</span>` : (BF_CATS.includes(p.category) ? '' : `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-pink-600/90 text-white text-[11px] font-bold">${catLabel}</span>`)}
                 </div>
                 <div class="p-2.5 sm:p-4 space-y-1.5">
@@ -3276,7 +3313,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         const existing = this.items.find(i => i.id === item.id);
         const prodNow = StorageModule.getProducts().find(p => p.id === item.id);
         const isUnique = ['dragon', 'acc_robux', 'bf_account'].includes(String(item.category || ''));
-        const cap = isUnique ? 1 : ((item.category === 'bf_fruit' || item.category === 'bf_bag') && prodNow ? Number(prodNow.stock) || 0 : 100);
+        const cap = isUnique ? 1 : (isStockCat(item.category) && prodNow ? Number(prodNow.stock) || 0 : 100);
         if (cap < 1) { UIHelperModule.toast('Sản phẩm này đã hết hàng.', 'error'); return; }
         if (existing) {
           if (existing.qty >= cap) { UIHelperModule.toast(isUnique ? 'Sản phẩm này chỉ mua được 1 cái.' : `Chỉ còn ${cap} cái trong kho.`, 'error'); return; }
@@ -3825,6 +3862,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         const items = order.items || [];
         const types = [...new Set(items.map(i => {
           const c = String(i.category || '').trim().toLowerCase();
+          if (c === 'bf_skin') return 'bf_fruit';
           if (c === 'bf_gamepass' || c === 'bf_fruit') return /^\s*prem/i.test(String(i.name || '')) ? 'bf_gamepass' : c;
           if (['bf_account', 'bf_bag', 'social'].includes(c)) return c;
           return c === 'dragon' ? 'dragon' : c === 'coin' ? 'coin' : c === 'pot' ? 'pot' : (c === 'robux' || c === 'robux_gift') ? 'robux' : null;
@@ -4348,7 +4386,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           UIHelperModule.toast('Đã hủy đơn & hoàn tiền lại cho khách.', 'info');
           if (cancelled && cancelled.userId === AuthModule.getCurrentUser()?.id) StorageModule.syncUserData().then(() => AuthModule.syncHeaderUI());
           // Hủy đơn có Trái sẽ hoàn lại tồn kho: chỉ khi đó mới tải lại danh sách sản phẩm (chạy nền).
-          if (cancelled && (cancelled.items || []).some(i => String(i.category || '') === 'bf_fruit')) StorageModule.syncPublicData().then(() => CatalogModule.scheduleRender()).catch(() => {});
+          if (cancelled && (cancelled.items || []).some(i => isStockCat(String(i.category || '')))) StorageModule.syncPublicData().then(() => CatalogModule.scheduleRender()).catch(() => {});
         } catch (e) {
           console.error('cancelOrder lỗi:', e);
           UIHelperModule.toast('Không hủy được đơn: ' + (e?.message || e?.details || e), 'error');
@@ -4653,7 +4691,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         const groups = [
           { name: '🐉 Dragon Adventures', cats: [['dragon', 'Rồng'], ['pot', 'Pot']] },
           { name: '🟡 Robux', cats: [['acc_robux', 'Acc sẵn Robux']] },
-          { name: '🍎 Blox Fruits', cats: [['bf_fruit', 'Trái'], ['bf_gamepass', 'Game Pass'], ['bf_account', 'Acc'], ['bf_bag', 'Túi mù']] }
+          { name: '🍎 Blox Fruits', cats: [['bf_fruit', 'Trái'], ['bf_skin', 'Skin trái'], ['bf_gamepass', 'Game Pass'], ['bf_account', 'Acc'], ['bf_bag', 'Túi mù']] }
         ];
         const known = new Set(groups.flatMap(g => g.cats.map(c => c[0])));
         const other = products.filter(p => !known.has(p.category));
@@ -4664,10 +4702,10 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           const rows = g.cats.map(([cat, label]) => {
             const items = products.filter(p => p.category === cat && p.active !== false);
             const hidden = products.filter(p => p.category === cat && p.active === false).length;
-            const count = (cat === 'bf_fruit' || cat === 'bf_bag') ? items.reduce((a, p) => a + (Number(p.stock) || 0), 0) : items.length;
-            const value = items.reduce((a, p) => a + (Number(p.price) || 0) * ((cat === 'bf_fruit' || cat === 'bf_bag') ? (Number(p.stock) || 0) : 1), 0);
+            const count = isStockCat(cat) ? items.reduce((a, p) => a + (Number(p.stock) || 0), 0) : items.length;
+            const value = items.reduce((a, p) => a + (Number(p.price) || 0) * (isStockCat(cat) ? (Number(p.stock) || 0) : 1), 0);
             gCount += count; gValue += value;
-            return `<tr class="border-t border-purple-800/40"><td class="py-2 pr-2 text-white">${this.inventoryEsc(label)}</td><td class="py-2 text-right text-slate-200">${count.toLocaleString('vi-VN')}${cat === 'bf_fruit' ? ` <span class="text-slate-500">(${items.length} loại)</span>` : ''}</td><td class="py-2 text-right text-emerald-300 font-bold">${fmt(value)}</td><td class="py-2 text-right text-slate-500">${hidden ? hidden + ' ẩn' : ''}</td></tr>`;
+            return `<tr class="border-t border-purple-800/40"><td class="py-2 pr-2 text-white">${this.inventoryEsc(label)}</td><td class="py-2 text-right text-slate-200">${count.toLocaleString('vi-VN')}${(cat === 'bf_fruit' || cat === 'bf_skin') ? ` <span class="text-slate-500">(${items.length} loại)</span>` : ''}</td><td class="py-2 text-right text-emerald-300 font-bold">${fmt(value)}</td><td class="py-2 text-right text-slate-500">${hidden ? hidden + ' ẩn' : ''}</td></tr>`;
           }).join('');
           grandCount += gCount; grandValue += gValue;
           return `<section class="p-4 rounded-2xl bg-[#071121] border border-purple-700/40"><div class="flex items-center justify-between gap-2 mb-2"><h3 class="font-black text-amber-300 text-sm">${g.name}</h3><div class="text-xs text-slate-300">Tổng: <strong class="text-white">${gCount.toLocaleString('vi-VN')}</strong> món · <strong class="text-emerald-300">${fmt(gValue)}</strong></div></div><table class="w-full text-xs"><thead><tr class="text-slate-400"><th class="text-left font-bold pb-1">Loại</th><th class="text-right font-bold pb-1">Còn lại</th><th class="text-right font-bold pb-1">Giá trị</th><th></th></tr></thead><tbody>${rows}</tbody></table></section>`;
@@ -4768,13 +4806,13 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
       bfAdminHtml(products) {
         const esc = v => this.inventoryEsc(v);
         const all = (products || []).filter(p => BF_CATS.includes(String(p.category || '')));
-        const list = all.filter(p => p.category === 'bf_fruit' || p.category === 'bf_gamepass');
+        const list = all.filter(p => p.category === 'bf_fruit' || p.category === 'bf_skin' || p.category === 'bf_gamepass');
         const inp = 'bg-[#0f1b31] border border-purple-700/50 rounded-xl p-2.5 text-xs text-white';
         const ta = inp + ' w-full font-mono min-h-[110px]';
         const rate = SiteConfig.bf_robux_rate || 135;
         const rows = list.length ? list.map(p => {
           const id = esc(p.id);
-          const isFruit = p.category === 'bf_fruit';
+          const isFruit = p.category === 'bf_fruit' || p.category === 'bf_skin';
           const byRate = p.category === 'bf_gamepass';
           return `<div class="p-3 rounded-2xl bg-[#071121] border ${p.active === false ? 'border-slate-600/50 opacity-70' : 'border-orange-700/40'} space-y-2 text-xs" data-bfrow="${id}" data-bfcat="${esc(p.category)}">
             <div class="flex flex-wrap items-center gap-2"><input id="bf-name-${id}" value="${esc(p.name)}" maxlength="120" class="${inp} flex-1 min-w-[160px] font-bold"><span class="rounded bg-orange-500/15 text-orange-300 px-1.5 py-0.5 font-bold">${esc(BF_LABELS[displayCat(p)] || p.category)}</span>${p.active === false ? '<span class="rounded bg-slate-600 text-white px-1.5 py-0.5 font-bold">Đang ẩn</span>' : ''}</div>
@@ -4808,7 +4846,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           <div class="rounded-2xl border border-emerald-500/50 bg-[#08152a] p-3 space-y-3">
             <h4 class="text-xs font-black text-emerald-300">🖼️ TRÁI / GAME PASS: DÁN LINK ẢNH HÀNG LOẠT → TẠO KHUNG</h4>
             <div class="flex flex-wrap items-center gap-2">
-              <select id="bf-draft-cat" class="${inp}"><option value="bf_fruit">🍎 Trái</option><option value="bf_gamepass">🎟️ Game Pass / Prem</option></select>
+              <select id="bf-draft-cat" class="${inp}"><option value="bf_fruit">🍎 Trái</option><option value="bf_skin">✨ Skin trái</option><option value="bf_gamepass">🎟️ Game Pass / Prem</option></select>
               <span class="text-[11px] text-slate-400">Dán mỗi dòng 1 link ảnh https:// (tối đa 100)</span>
             </div>
             <textarea id="bf-draft-links" placeholder="https://i.postimg.cc/abc/1.png&#10;https://i.postimg.cc/abc/2.png" class="${ta}"></textarea>
@@ -4826,7 +4864,8 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
                 <button type="button" onclick="AdminModule.bfBulkAdd('bf_gamepass')" class="w-full rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-2.5">＋ Thêm hàng loạt Game Pass</button>
               </div>
               <div class="space-y-2">
-                <h4 class="text-xs font-black text-orange-200">🍎 Trái hàng loạt</h4>
+                <h4 class="text-xs font-black text-orange-200">🍎 Trái / ✨ Skin hàng loạt</h4>
+                <select id="bf-bulk-fruit-type" class="${inp} w-full"><option value="bf_fruit">🍎 Đăng là Trái thật</option><option value="bf_skin">✨ Đăng là Skin trái</option></select>
                 <p class="text-[11px] text-slate-400">Mỗi dòng: <code class="text-amber-300">Tên | Robux | Giá VNĐ | Số lượng</code></p>
                 <textarea id="bf-bulk-fruit" placeholder="Leopard | 1000 | 120000 | 5&#10;Kitsune | 2000 | 250000 | 2" class="${ta}"></textarea>
                 <button type="button" onclick="AdminModule.bfBulkAdd('bf_fruit')" class="w-full rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-2.5">＋ Thêm hàng loạt Trái</button>
@@ -4837,7 +4876,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           <details class="rounded-2xl border border-orange-500/20 bg-[#08152a] p-3">
             <summary class="cursor-pointer text-xs font-black text-orange-200">➕ Thêm từng cái (Trái / Game Pass)</summary>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-3">
-              <div class="rounded-2xl border border-orange-500/30 bg-[#08152a] p-3 space-y-2"><h4 class="text-xs font-black text-orange-200">🍎 Đăng bán Trái</h4>${common('fruit')}<div class="grid grid-cols-2 gap-2"><input id="bf-fruit-price" inputmode="numeric" placeholder="Giá (VNĐ)" class="${inp}"><input id="bf-fruit-stock" type="number" min="0" placeholder="Số lượng có" class="${inp}"></div><button type="button" onclick="AdminModule.bfAdd('bf_fruit')" class="w-full rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-2.5">＋ Đăng Trái</button></div>
+              <div class="rounded-2xl border border-orange-500/30 bg-[#08152a] p-3 space-y-2"><h4 class="text-xs font-black text-orange-200">🍎 Đăng bán Trái / ✨ Skin</h4><select id="bf-fruit-type" class="${inp} w-full"><option value="bf_fruit">🍎 Trái thật</option><option value="bf_skin">✨ Skin trái</option></select>${common('fruit')}<div class="grid grid-cols-2 gap-2"><input id="bf-fruit-price" inputmode="numeric" placeholder="Giá (VNĐ)" class="${inp}"><input id="bf-fruit-stock" type="number" min="0" placeholder="Số lượng có" class="${inp}"></div><button type="button" onclick="AdminModule.bfAdd('bf_fruit')" class="w-full rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-2.5">＋ Đăng Trái</button></div>
               <div class="rounded-2xl border border-orange-500/30 bg-[#08152a] p-3 space-y-2"><h4 class="text-xs font-black text-orange-200">🎟️ Đăng bán Game Pass / Prem</h4>${common('gamepass')}<input id="bf-gamepass-robux" type="number" min="1" placeholder="Số Robux (giá tự tính theo rate)" class="${inp} w-full"><button type="button" onclick="AdminModule.bfAdd('bf_gamepass')" class="w-full rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-2.5">＋ Đăng Game Pass</button></div>
             </div>
           </details>
@@ -5044,7 +5083,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         if (!good.length) { UIHelperModule.toast('Chưa có link ảnh https:// hợp lệ.', 'error'); return; }
         if (good.length > 100) { UIHelperModule.toast('Tối đa 100 link mỗi lần.', 'error'); return; }
         this.draftCat = cat;
-        this.draftItems = good.map(img => ({ img, name: '', price: '', robux: '', stock: (cat === 'bf_fruit' || cat === 'bf_bag') ? '1' : '', user: '', pass: '', twofa: '', note: '' }));
+        this.draftItems = good.map(img => ({ img, name: '', price: '', robux: '', stock: isStockCat(cat) ? '1' : '', user: '', pass: '', twofa: '', note: '' }));
         if (bad) UIHelperModule.toast(`Bỏ qua ${bad} dòng không phải link https://`, 'info');
         this.draftRender();
       },
@@ -5068,14 +5107,14 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         const esc = v => this.inventoryEsc(v);
         const inp = 'w-full bg-[#0f1b31] border border-purple-700/50 rounded-lg p-2 text-xs text-white';
         const f = (k, i, ph, type = 'text', extra = '') => `<input id="dr-${k}-${i}" type="${type}" value="${esc(items[i][k])}" placeholder="${ph}" ${extra} class="${inp}">`;
-        const label = { bf_account: 'Acc', bf_fruit: 'Trái', bf_gamepass: 'Game Pass', bf_bag: 'Túi mù' }[cat];
+        const label = { bf_account: 'Acc', bf_skin: 'Skin trái', bf_fruit: 'Trái', bf_gamepass: 'Game Pass', bf_bag: 'Túi mù' }[cat];
         host.innerHTML = `
           <div class="flex flex-wrap items-center gap-2 text-xs rounded-xl bg-black/20 p-2">
             <strong class="text-emerald-300">${items.length} khung ${label}</strong>
             <span class="text-slate-400">Điền nhanh tất cả:</span>
             ${cat === 'bf_gamepass' ? '<span class="text-cyan-300">Giá tự tính theo rate</span>' : `<input id="dr-all-price" type="number" min="1000" step="1000" placeholder="Giá" class="${inp} w-24">`}
             ${(cat !== 'bf_account' && cat !== 'bf_bag') ? `<input id="dr-all-robux" type="number" min="1" placeholder="Robux" class="${inp} w-20">` : ''}
-            ${(cat === 'bf_fruit' || cat === 'bf_bag') ? `<input id="dr-all-stock" type="number" min="0" placeholder="SL" class="${inp} w-16">` : ''}
+            ${isStockCat(cat) ? `<input id="dr-all-stock" type="number" min="0" placeholder="SL" class="${inp} w-16">` : ''}
             <button type="button" onclick="AdminModule.draftApplyAll()" class="px-3 py-2 rounded-lg bg-blue-600 text-white font-bold">Áp dụng tất cả</button>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
@@ -5106,7 +5145,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           const robux = it.robux === '' ? null : parseInt(it.robux, 10);
           if (robux !== null && !(robux > 0)) { errors.push(`Khung ${n}: Robux không hợp lệ`); return; }
           let stock = null;
-          if ((cat === 'bf_fruit' || cat === 'bf_bag')) { stock = it.stock === '' ? 0 : parseInt(it.stock, 10); if (!Number.isInteger(stock) || stock < 0) { errors.push(`Khung ${n}: số lượng không hợp lệ`); return; } }
+          if (isStockCat(cat)) { stock = it.stock === '' ? 0 : parseInt(it.stock, 10); if (!Number.isInteger(stock) || stock < 0) { errors.push(`Khung ${n}: số lượng không hợp lệ`); return; } }
           const id = mk();
           const row = { id, name, category: cat, price, image_url: it.img, description: '', badge: cat === 'bf_account' ? 'ACC-' + id.slice(-5).toUpperCase() : name.slice(0, 18), color: 'text-amber-300', active: true, stock };
           if ((cat !== 'bf_account' && cat !== 'bf_bag')) row.robux_price = robux;
@@ -5145,7 +5184,8 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         const rows = [], secrets = [];
         const errors = [];
         const mk = () => 'bf_' + (globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 16) || (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)));
-        if (category === 'bf_gamepass' || category === 'bf_fruit') {
+        if (category === 'bf_fruit' && get('bf-bulk-fruit-type') === 'bf_skin') category = 'bf_skin';
+        if (category === 'bf_gamepass' || category === 'bf_fruit' || category === 'bf_skin') {
           const lines = this.parseBulkLines(get(category === 'bf_gamepass' ? 'bf-bulk-gamepass' : 'bf-bulk-fruit'));
           const rate = Number(SiteConfig.bf_robux_rate) || 0;
           lines.forEach((f, i) => {
@@ -5154,11 +5194,11 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
             let price = f[2] ? num(f[2]) : NaN;
             // Game Pass / Prem: luôn tính theo rate khi có Robux (giá ghi tay bị bỏ qua).
             if (robux > 0 && rate > 0 && (category === 'bf_gamepass' || !(price >= 1000))) price = Math.max(1000, ratePrice(robux, rate));
-            const stock = category === 'bf_fruit' ? (f[3] === undefined || f[3] === '' ? 0 : parseInt(f[3], 10)) : null;
+            const stock = isStockCat(category) ? (f[3] === undefined || f[3] === '' ? 0 : parseInt(f[3], 10)) : null;
             if (!name) errors.push(`Dòng ${i + 1}: thiếu tên`);
             else if (!(price >= 1000)) errors.push(`Dòng ${i + 1} (${name}): thiếu giá (nhập Giá hoặc tỉ giá)`);
             else if (robux !== null && !(robux > 0)) errors.push(`Dòng ${i + 1} (${name}): Robux không hợp lệ`);
-            else if (category === 'bf_fruit' && !(Number.isInteger(stock) && stock >= 0)) errors.push(`Dòng ${i + 1} (${name}): số lượng không hợp lệ`);
+            else if (isStockCat(category) && !(Number.isInteger(stock) && stock >= 0)) errors.push(`Dòng ${i + 1} (${name}): số lượng không hợp lệ`);
             else rows.push({ id: mk(), name, category, price, robux_price: robux, stock, description: '', badge: name.slice(0, 18), color: 'text-amber-300', active: true });
           });
         } else if (category === 'bf_account') {
@@ -5229,7 +5269,8 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         else UIHelperModule.toast(`Đã lưu ${ids.length} sản phẩm.`, 'success');
       },
       async bfAdd(category) {
-        const kind = { bf_fruit: 'fruit', bf_gamepass: 'gamepass', bf_account: 'account' }[category];
+        if (category === 'bf_fruit' && document.getElementById('bf-fruit-type')?.value === 'bf_skin') category = 'bf_skin';
+        const kind = { bf_skin: 'fruit', bf_fruit: 'fruit', bf_gamepass: 'gamepass', bf_account: 'account' }[category];
         if (!kind || !supabaseClient) return;
         const val = id => (document.getElementById(id)?.value || '').trim();
         const name = val(`bf-${kind}-name`);
@@ -5241,7 +5282,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         if (!name || !(price >= 1000)) { UIHelperModule.toast('Nhập tên và giá (từ 1.000đ).', 'error'); return; }
         if (image && !/^https:\/\//i.test(image)) { UIHelperModule.toast('Link ảnh phải bắt đầu bằng https://', 'error'); return; }
         let stock = null;
-        if (category === 'bf_fruit') {
+        if (category === 'bf_fruit' || category === 'bf_skin') {
           stock = parseInt(val('bf-fruit-stock'), 10);
           if (!Number.isInteger(stock) || stock < 0) { UIHelperModule.toast('Số lượng phải là số nguyên từ 0 trở lên.', 'error'); return; }
         }
@@ -6494,6 +6535,7 @@ const PromoModule = {
     ['pot', '🧪 Pot', 'POT & VẬT PHẨM'],
     ['acc_robux', '👑 Acc sẵn Robux', 'ACC SẴN ROBUX'],
     ['bf_fruit', '🍎 Trái Blox Fruits', 'TRÁI BLOX FRUITS CÒN HÀNG'],
+    ['bf_skin', '✨ Skin trái', 'SKIN TRÁI BLOX FRUITS'],
     ['bf_gamepass', '🎟️ Game Pass / Prem', 'BẢNG GIÁ GAME PASS / PREM'],
     ['bf_account', '👤 Acc Blox Fruits', 'ACC BLOX FRUITS'],
     ['bf_bag', '🎁 Túi mù', 'TÚI MÙ BLOX FRUITS'],
@@ -6561,7 +6603,7 @@ const PromoModule = {
   salePrice(p) { const promo = p.promoActive === true && Number(p.promoPercent) > 0 && Number(p.promoPercent) < 100; return { now: promo ? Math.round(p.price * (1 - p.promoPercent / 100)) : Number(p.price) || 0, old: promo ? Number(p.price) : 0, pct: promo ? Number(p.promoPercent) : 0 }; },
   async collect(cat) {
     const prods = StorageModule.getProducts().filter(p => p.active !== false);
-    const mapP = p => { const sp = this.salePrice(p); return { name: p.name, img: p.imageUrl || '', price: sp.now, old: sp.old, pct: sp.pct, badge: p.category === 'dragon' ? (p.dragonCode || p.badge || '') : (p.category === 'bf_fruit' || p.category === 'bf_bag') ? `Còn ${Number(p.stock) || 0}` : (p.category === 'acc_robux' || p.category === 'bf_account') ? (p.badge || '') : '', sub: p.robuxPrice ? `${UIHelperModule.formatDots(p.robuxPrice)} Robux` : '', mask: p.category === 'dragon', t: p.createdAt || 0 }; };
+    const mapP = p => { const sp = this.salePrice(p); return { name: p.name, img: p.imageUrl || '', price: sp.now, old: sp.old, pct: sp.pct, badge: p.category === 'dragon' ? (p.dragonCode || p.badge || '') : isStockCat(p.category) ? `Còn ${Number(p.stock) || 0}` : (p.category === 'acc_robux' || p.category === 'bf_account') ? (p.badge || '') : '', sub: p.robuxPrice ? `${UIHelperModule.formatDots(p.robuxPrice)} Robux` : '', mask: p.category === 'dragon', t: p.createdAt || 0 }; };
     if (cat === 'freefire') {
       let ff = []; try { ff = await window.SPNExtras.ffList(); } catch (_) {}
       return ff.map(x => ({ name: x.name, img: (x.images || [])[0] || '', price: x.type === 'sale' ? Number(x.price) : Number(x.hour || x.day), old: 0, pct: 0, badge: x.type === 'sale' ? 'BÁN' : 'THUÊ', sub: x.type === 'sale' ? '' : `Thuê: ${UIHelperModule.formatMoney(x.hour)}/giờ · ${UIHelperModule.formatMoney(x.day)}/ngày`, unit: x.type === 'sale' ? '' : '/giờ' }));
@@ -6577,11 +6619,11 @@ const PromoModule = {
       ];
     }
     if (cat === 'mix') {
-      const pick = (c, n) => prods.filter(p => p.category === c && (c !== 'bf_fruit' || Number(p.stock) > 0) && p.imageUrl).sort((a, b) => b.price - a.price).slice(0, n).map(mapP);
-      return [...pick('dragon', 4), ...pick('bf_fruit', 3), ...pick('bf_account', 2), ...pick('acc_robux', 2), ...pick('bf_bag', 1)];
+      const pick = (c, n) => prods.filter(p => p.category === c && (!isStockCat(c) || Number(p.stock) > 0) && p.imageUrl).sort((a, b) => b.price - a.price).slice(0, n).map(mapP);
+      return [...pick('dragon', 4), ...pick('bf_fruit', 3), ...pick('bf_skin', 2), ...pick('bf_account', 2), ...pick('acc_robux', 2), ...pick('bf_bag', 1)];
     }
     let list = prods.filter(p => p.category === cat || (cat === 'bf_gamepass' && displayCat(p) === 'bf_prem' && p.category === 'bf_gamepass'));
-    if (cat === 'bf_fruit' || cat === 'bf_bag') list = list.filter(p => Number(p.stock) > 0);
+    if (isStockCat(cat)) list = list.filter(p => Number(p.stock) > 0);
     return list.map(mapP);
   },
 
