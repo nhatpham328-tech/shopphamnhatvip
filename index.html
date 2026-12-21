@@ -633,6 +633,16 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
 .ex-title{font-size:clamp(18px,4.6vw,24px);font-weight:900;color:#fff;line-height:1.2;margin:0}
 .ex-rate{margin-top:4px;font-size:13px;color:#a5b4fc;line-height:1.5}
 .ex-vip{justify-self:start;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;background:rgba(99,102,241,.18);border:1px solid rgba(129,140,248,.4);color:#c7d2fe}
+.ex-tiers{border-radius:18px;padding:12px;background:linear-gradient(135deg,rgba(245,158,11,.14),rgba(16,185,129,.1));border:1px solid rgba(245,158,11,.45);display:grid;gap:8px}
+.ex-tiers.hidden{display:none}
+.ex-tiers-h{font-size:13.5px;font-weight:900;color:#fde68a}
+.ex-tiers-list{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.ex-tiers-list button{flex:0 0 auto;display:grid;gap:2px;text-align:left;padding:9px 12px;border-radius:13px;background:#0b1630;border:1px solid rgba(245,158,11,.3);color:#e2e8f0;touch-action:manipulation}
+.ex-tiers-list small{font-size:11px;color:#94a3b8;font-weight:700}.ex-tiers-list b{font-size:13px;font-weight:900;color:#fcd34d}
+.ex-tiers-list button.on{background:linear-gradient(120deg,#f59e0b,#ea580c);border-color:transparent}
+.ex-tiers-list button.on small,.ex-tiers-list button.on b{color:#fff}
+.ex-tiers-next{font-size:12.5px;color:#a7f3d0}.ex-tiers-next b{color:#fff}
+[data-theme="light"] .ex-tiers-list button{background:#fff}
 .ex-q{font-size:13px;font-weight:800;color:#cbd5e1;margin-bottom:-6px}
 .ex-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:18px;background:#070f20;border:1px solid rgba(99,102,241,.3)}
 .ex-tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 6px;border-radius:14px;color:#94a3b8;background:transparent;border:1px solid transparent;transition:all .15s;touch-action:manipulation;min-height:58px}
@@ -1024,6 +1034,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           </div>
         </div>
         <span id="exchange-vip-note" class="ex-vip">Ưu đãi VIP tự động áp dụng</span>
+        <div id="exchange-tiers" class="ex-tiers hidden"></div>
 
         <div class="ex-q">Bạn muốn nhập gì?</div>
         <div class="ex-seg" role="tablist" aria-label="Chế độ quy đổi">
@@ -1846,6 +1857,13 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
       return { title: String(g.title || '').trim() || d.title || 'Hướng dẫn', text: String(g.text || '').trim() || d.text || 'Vui lòng nhắn Shop và gửi mã đơn để được hướng dẫn.', imageUrl: /^https:\/\//i.test(String(g.imageUrl || '').trim()) ? String(g.imageUrl).trim() : '' };
     };
     const isAccCat = c => c === 'acc_robux' || c === 'bf_account';
+    /* Rate Coin theo mốc: [{min: 500000, per10k: 1750000}] — đơn quy đổi >= min thì 10.000đ = per10k Coin. Supabase cũng tính y hệt (spn_coin_per_10k). */
+    const normCoinTiers = arr => (Array.isArray(arr) ? arr : []).map(t => ({ min: Math.round(Number(t && t.min) || 0), per10k: Number(t && t.per10k) || 0 })).filter(t => t.min > 0 && t.per10k > 0).sort((a, b) => a.min - b.min).slice(0, 20);
+    const coinBaseFor = (settings, amountVnd) => {
+      let r = Number(settings.coinPer10k) || 0;
+      for (const t of normCoinTiers(settings.coinTiers)) if (amountVnd >= t.min) r = t.per10k;
+      return r;
+    };
     const ACC_WIPE_DAYS = 3; // TK/MK đã giao tự xoá sau 3 ngày (Supabase pg_cron chạy mỗi giờ)
     const BF_LABELS = { bf_fruit: '🍎 Trái Blox Fruits', bf_gamepass: '🎟️ Game Pass Blox Fruits', bf_prem: '💎 Prem Blox Fruits', bf_bag: '🎁 Túi Mù Acc Blox Fruits', bf_account: '👤 Acc Blox Fruits' };
     const HOME_CARD_DEFS = [
@@ -1938,6 +1956,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         profile: null,
         settings: {
           coinPer10k: 100000,
+          coinTiers: [],
           robuxPer10k: 80,
           robuxGiftPer10k: 80,
           coinPromoPct: 0,
@@ -1992,6 +2011,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           if (settingsData) {
             this.state.settings = {
               coinPer10k: Number(settingsData.coin_per_10k) || 100000,
+              coinTiers: normCoinTiers(settingsData.coin_tiers),
               robuxPer10k: Number(settingsData.robux_per_10k) || 80,
               robuxGiftPer10k: Number(settingsData.robux_gift_per_10k) || 80,
               coinPromoPct: Number(settingsData.coin_promo_pct) || 0,
@@ -2860,27 +2880,55 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
       },
 
       exchangeMode: 'money',
-      currentExchangeRate() {
+      currentExchangeRate(amountVnd = 0) {
         const settings = StorageModule.getSettings();
         const isCoin = this.currentCategory === 'coin', isGift = this.currentCategory === 'robux_gift';
-        const baseRate = isCoin ? settings.coinPer10k : (isGift ? settings.robuxGiftPer10k : settings.robuxPer10k);
+        const baseRate = isCoin ? coinBaseFor(settings, amountVnd) : (isGift ? settings.robuxGiftPer10k : settings.robuxPer10k);
         const promoPct = isCoin ? settings.coinPromoPct : (isGift ? settings.robuxGiftPromoPct : settings.robuxPromoPct);
         return promoPct > 0 && promoPct < 100 ? baseRate / (1 - promoPct / 100) : baseRate;
+      },
+      // Số Coin/Robux nhận được với số tiền này (đúng công thức của Supabase: làm tròn xuống).
+      exReceived(amountVnd) { const r = this.currentExchangeRate(amountVnd); return Math.floor((amountVnd / 10000) * r); },
+      // Số tiền ÍT NHẤT để nhận đủ `units` (xét cả các mốc rate).
+      exAmountForUnits(units) {
+        if (!(units > 0)) return 0;
+        const settings = StorageModule.getSettings();
+        const mins = this.currentCategory === 'coin' ? [0, ...normCoinTiers(settings.coinTiers).map(t => t.min)] : [0];
+        let best = Infinity;
+        for (const m of mins) {
+          const r = this.currentExchangeRate(Math.max(m, 1));
+          if (!(r > 0)) continue;
+          let a = Math.max(m, Math.ceil((units / r) * 10000));
+          for (let k = 0; k < 3 && this.exReceived(a) < units; k++) a += 1;
+          if (this.exReceived(a) >= units && a < best) best = a;
+        }
+        return Number.isFinite(best) ? best : 0;
+      },
+      renderCoinTiers(amountVnd) {
+        const box = document.getElementById('exchange-tiers');
+        if (!box) return;
+        const settings = StorageModule.getSettings();
+        const tiers = normCoinTiers(settings.coinTiers);
+        if (this.currentCategory !== 'coin' || !tiers.length || InternationalModule.isInternational()) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+        const all = [{ min: 0, per10k: Number(settings.coinPer10k) || 0 }, ...tiers];
+        let active = 0; all.forEach((t, i) => { if (amountVnd >= t.min) active = i; });
+        const next = all[active + 1];
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="ex-tiers-h">🎁 Mua càng nhiều, rate càng cao</div><div class="ex-tiers-list">${all.map((t, i) => `<button type="button" class="${i === active ? 'on' : ''}" onclick="CatalogModule.setQuickVnd(${Math.max(t.min, 10000)})"><small>${t.min ? 'Từ ' + UIHelperModule.formatMoney(t.min) : 'Dưới ' + UIHelperModule.formatMoney(all[1].min)}</small><b>10k = ${UIHelperModule.formatRate(t.per10k)}</b></button>`).join('')}</div>${next ? `<div class="ex-tiers-next">Mua thêm <b>${UIHelperModule.formatMoney(Math.max(0, next.min - amountVnd))}</b> để lên mốc 10k = ${UIHelperModule.formatRate(next.per10k)} Coin</div>` : '<div class="ex-tiers-next">✅ Bạn đang ở mốc rate cao nhất</div>'}`;
       },
       setExchangeMode(mode) {
         const next = mode === 'units' ? 'units' : 'money';
         const input = document.getElementById('vnd-input');
         // Đổi chiều nhưng giữ nguyên giá trị tương đương (vd 50.000đ -> đúng số Coin của 50.000đ).
         if (input && next !== this.exchangeMode) {
-          const rate = this.currentExchangeRate();
           const entered = InternationalModule.parseCurrencyInput(input.value);
           if (next === 'units') {
             const vnd = InternationalModule.convertCurrencyToVnd(entered);
-            const units = Math.floor((vnd / 10000) * rate);
+            const units = this.exReceived(vnd);
             input.value = units > 0 ? UIHelperModule.formatDots(units) : '';
           } else {
             const units = UIHelperModule.parseDots(input.value);
-            const vnd = rate > 0 ? Math.round((units / rate) * 10000) : 0;
+            const vnd = this.exAmountForUnits(units);
             input.value = vnd > 0 ? InternationalModule.formatCurrencyInput(InternationalModule.convertVndToCurrencyNumber(vnd)) : '';
           }
         }
@@ -2909,20 +2957,19 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         const settings = StorageModule.getSettings();
         const isCoin = this.currentCategory === 'coin';
         const isGift = this.currentCategory === 'robux_gift';
-        const baseRate = isCoin ? settings.coinPer10k : (isGift ? settings.robuxGiftPer10k : settings.robuxPer10k);
+        const baseRate = isCoin ? coinBaseFor(settings, 0) : (isGift ? settings.robuxGiftPer10k : settings.robuxPer10k);
         const promoPct = isCoin ? settings.coinPromoPct : (isGift ? settings.robuxGiftPromoPct : settings.robuxPromoPct);
         const promoActive = promoPct > 0 && promoPct < 100;
-        const rate = promoActive ? baseRate / (1 - promoPct / 100) : baseRate;
         let amountVnd, received;
         if (this.exchangeMode === 'units') {
           const units = Math.max(0, UIHelperModule.parseDots(input.value));
-          amountVnd = rate > 0 ? Math.ceil((units / rate) * 10000) : 0;
+          amountVnd = this.exAmountForUnits(units);
           received = Math.floor(units);
           input.value = units > 0 ? UIHelperModule.formatDots(units) : '';
         } else {
           input.value = entered > 0 ? InternationalModule.formatCurrencyInput(entered) : '';
           amountVnd = InternationalModule.convertCurrencyToVnd(entered);
-          received = Math.floor((amountVnd / 10000) * rate);
+          received = this.exReceived(amountVnd);
         }
         document.getElementById('exchange-output-value').textContent = this.exchangeMode === 'units'
           ? InternationalModule.formatDisplayPrice(Math.round(amountVnd))
@@ -2951,6 +2998,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         } else {
           priceBox.innerHTML = `<span class="text-xl font-black text-white">${finalDisplay}</span>`;
         }
+        this.renderCoinTiers(amountVnd);
       },
 
       async addExchangeToCart(buyNow = false) {
@@ -2958,17 +3006,15 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         const settings = StorageModule.getSettings();
         const isCoin = this.currentCategory === 'coin';
         const isGift = this.currentCategory === 'robux_gift';
-        const baseRate = isCoin ? settings.coinPer10k : (isGift ? settings.robuxGiftPer10k : settings.robuxPer10k);
         const promoPct = isCoin ? settings.coinPromoPct : (isGift ? settings.robuxGiftPromoPct : settings.robuxPromoPct);
         const promoActive = promoPct > 0 && promoPct < 100;
-        const rate = promoActive ? baseRate / (1 - promoPct / 100) : baseRate;
         const unitsWanted = UIHelperModule.parseDots(document.getElementById('vnd-input').value);
-        const amount = this.exchangeMode === 'units' ? Math.ceil((unitsWanted / rate) * 10000) : Math.round(InternationalModule.convertCurrencyToVnd(enteredAmount));
+        const amount = this.exchangeMode === 'units' ? this.exAmountForUnits(unitsWanted) : Math.round(InternationalModule.convertCurrencyToVnd(enteredAmount));
         if (amount < 10000) {
           UIHelperModule.toast(InternationalModule.t('Minimum converter amount is 10,000 VND equivalent.','Số tiền quy đổi tối thiểu là 10.000đ!'), 'error');
           return;
         }
-        const received = Math.floor((amount / 10000) * rate);
+        const received = this.exReceived(amount);
         const item = {
           id: 'ex_' + amount + '_' + (isCoin ? 'coin' : (isGift ? 'robux_gift' : 'robux')),
           name: isCoin ? `Gói ${UIHelperModule.formatDots(received)} Coin Dragon Adventures` : `Gói ${UIHelperModule.formatDots(received)} R$ ${isGift ? 'Gift Game Pass mọi game và Robux 120H' : 'Robux 1S – Quốc tế'}`,
@@ -4458,6 +4504,32 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
 
 
 
+      /* ---------- Mốc rate Coin ---------- */
+      coinTierRowHtml(t = { min: '', per10k: '' }) {
+        const inp = 'bg-[#0f1b31] border border-amber-700/50 rounded-xl px-3 py-2 text-xs text-white w-full';
+        return `<div class="coin-tier-row grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
+          <label class="text-[11px] text-slate-400">Đơn từ (VNĐ)<input type="number" min="10000" step="10000" data-ct="min" value="${t.min || ''}" placeholder="500000" oninput="AdminModule.coinTierPreview()" class="${inp}"></label>
+          <label class="text-[11px] text-slate-400">10.000đ = ? Coin<input type="number" min="1" step="any" data-ct="per10k" value="${t.per10k || ''}" placeholder="1750000" oninput="AdminModule.coinTierPreview()" class="${inp}"></label>
+          <button type="button" onclick="this.closest('.coin-tier-row').remove();AdminModule.coinTierPreview()" class="px-3 py-2 rounded-lg bg-rose-600 text-white text-xs font-black">✕</button>
+        </div>`;
+      },
+      addCoinTierRow() { const box = document.getElementById('coin-tier-rows'); if (box) { box.insertAdjacentHTML('beforeend', this.coinTierRowHtml()); this.coinTierPreview(); } },
+      readCoinTiers() {
+        const rows = [...document.querySelectorAll('#coin-tier-rows .coin-tier-row')].map(r => ({ min: Number(r.querySelector('[data-ct=min]').value), per10k: Number(r.querySelector('[data-ct=per10k]').value) }));
+        const bad = rows.find(t => !(t.min >= 10000) || !(t.per10k > 0));
+        if (bad) return { error: 'Mỗi mốc cần "Đơn từ" ≥ 10.000đ và số Coin > 0 (xoá dòng trống đi nhé).' };
+        const mins = rows.map(t => t.min); if (new Set(mins).size !== mins.length) return { error: 'Có 2 mốc trùng số tiền.' };
+        return { tiers: normCoinTiers(rows) };
+      },
+      coinTierPreview() {
+        const el = document.getElementById('coin-tier-preview'); if (!el) return;
+        const r = this.readCoinTiers(); if (r.error) { el.textContent = ''; return; }
+        const base = Number(document.getElementById('set-coin-rate')?.value) || 0;
+        const all = [{ min: 0, per10k: base }, ...r.tiers];
+        const warn = r.tiers.some((t, i) => t.per10k < (i ? r.tiers[i - 1].per10k : base)) ? ' ⚠️ Có mốc lớn hơn mà rate lại thấp hơn mốc trước.' : '';
+        el.textContent = 'Xem trước: ' + all.map(t => `${t.min ? 'từ ' + UIHelperModule.formatMoney(t.min) : 'đơn nhỏ'}: 10k = ${UIHelperModule.formatRate(t.per10k)}`).join(' · ') + warn;
+      },
+
       /* ---------- Thông tin hiển thị cho khách trước khi mua acc ---------- */
       accDetailsInputs(p, pre) {
         const esc = v => this.inventoryEsc(v);
@@ -5772,6 +5844,16 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
               <div class="space-y-1">
                 <label class="text-xs font-bold text-slate-300">Số Coin nhận được cho mỗi 10.000đ</label>
                 <input id="set-coin-rate" type="number" min="0.000001" step="any" required value="${s.coinPer10k}" class="w-full bg-[#0f1b31] border border-purple-700/40 rounded-xl px-3 py-2 text-xs text-white" />
+                <p class="text-[10px] text-slate-500">Đây là rate gốc (đơn nhỏ). Mốc rate cao hơn cho đơn lớn chỉnh ở khung bên dưới.</p>
+              </div>
+              <div class="sm:col-span-2 rounded-2xl border border-amber-500/50 bg-[#0b1426] p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h4 class="text-xs font-black text-amber-300">🪙 RATE COIN THEO MỐC (mua càng nhiều, 10k càng nhiều Coin)</h4>
+                  <button type="button" onclick="AdminModule.addCoinTierRow()" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-black">＋ Thêm mốc</button>
+                </div>
+                <p class="text-[11px] text-slate-400">Mỗi mốc: đơn quy đổi <b>từ</b> số tiền này trở lên thì 10.000đ = bao nhiêu Coin. Đơn nhỏ hơn mốc thấp nhất dùng rate gốc ở trên. Xoá hết mốc = dùng 1 rate như cũ. Bấm "Lưu cài đặt" ở cuối trang để áp dụng.</p>
+                <div id="coin-tier-rows" class="space-y-2">${normCoinTiers(s.coinTiers).map(t => AdminModule.coinTierRowHtml(t)).join('')}</div>
+                <p id="coin-tier-preview" class="text-[11px] text-emerald-300"></p>
               </div>
               <div class="space-y-1">
                 <label class="text-xs font-bold text-slate-300">Robux 1S – số R$ / 10.000đ</label>
@@ -5835,6 +5917,9 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
       async saveAdminSettings(e) {
         e.preventDefault();
         const coinPer10k = Number(document.getElementById('set-coin-rate').value);
+        const tierRes = this.readCoinTiers();
+        if (tierRes.error) { UIHelperModule.toast(tierRes.error, 'error'); return; }
+        const coinTiers = tierRes.tiers;
         const robuxPer10k = Number(document.getElementById('set-robux-rate').value);
         const robuxGiftPer10k = Number(document.getElementById('set-robux-gift-rate').value);
         const coinPromoPct = Number(document.getElementById('set-coin-promo').value)||0;
@@ -5868,7 +5953,7 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         }
 
         if (!supabaseClient) {
-          StorageModule.state.settings = { ...current, coinPer10k, robuxPer10k, robuxGiftPer10k, coinPromoPct, robuxPromoPct, robuxGiftPromoPct, qrUrl, cardFees: updatedFees, orderGuides };
+          StorageModule.state.settings = { ...current, coinPer10k, coinTiers, robuxPer10k, robuxGiftPer10k, coinPromoPct, robuxPromoPct, robuxGiftPromoPct, qrUrl, cardFees: updatedFees, orderGuides };
           localStorage.setItem('spn_local_settings', JSON.stringify(StorageModule.state.settings));
           CatalogModule.renderProducts();
           UIHelperModule.toast('✅ Đã lưu cấu hình hệ thống!', 'success');
@@ -5879,6 +5964,7 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
           .from('shop_settings')
           .update({
             coin_per_10k: coinPer10k,
+            coin_tiers: coinTiers,
             robux_per_10k: robuxPer10k,
             robux_gift_per_10k: robuxGiftPer10k,
             coin_promo_pct: coinPromoPct,
@@ -6484,6 +6570,7 @@ const PromoModule = {
       const s = StorageModule.getSettings();
       return [
         { name: '🪙 Coin Dragon Adventures', price: 0, text: `10.000đ = ${UIHelperModule.formatRate(s.coinPer10k)} Coin` },
+        ...normCoinTiers(s.coinTiers).map(t => ({ name: `🪙 Coin · đơn từ ${UIHelperModule.formatDots(t.min)}đ`, price: 0, text: `10.000đ = ${UIHelperModule.formatRate(t.per10k)} Coin` })),
         { name: '🟩 Robux 1S (Quốc tế)', price: 0, text: `10.000đ = ${UIHelperModule.formatRate(s.robuxPer10k)} R$` },
         { name: '🎁 Gift Game Pass 120H', price: 0, text: `10.000đ = ${UIHelperModule.formatRate(s.robuxGiftPer10k)} R$` },
         { name: '💎 Game Pass / Prem Blox Fruits', price: 0, text: `1 Robux = ${UIHelperModule.formatRate(SiteConfig.bf_robux_rate)}đ` }
