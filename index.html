@@ -28,6 +28,7 @@
   <!-- Supabase được tải KHÔNG chặn trang (xem SupabaseLoader trong script chính). Trang hiện ngay, dữ liệu vào sau. -->
   <link rel="preconnect" href="https://lbaheotonndxoqckjkyp.supabase.co" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://images.weserv.nl" crossorigin />
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -770,10 +771,24 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
 [data-theme="light"] .bfs{background:#fff7ed}[data-theme="light"] .bfs-q{color:#9a3412}[data-theme="light"] .bfs-btn{background:#fff;color:#7c2d12}
 </style>
 <style id="spn-bf-banner">
-.bf-banner{display:block;position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(125,211,252,.45);background:#0b1630;box-shadow:0 12px 30px rgba(0,0,0,.35);margin-bottom:14px}
+.bf-banner{display:block;width:100%;padding:0;text-align:left;cursor:zoom-in;position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(125,211,252,.45);background:#0b1630;box-shadow:0 12px 30px rgba(0,0,0,.35);margin-bottom:14px}
 .bf-banner img{display:block;width:100%;height:auto}
 .bf-banner span{position:absolute;left:10px;bottom:10px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:800}
 </style>
+<script>
+/* Ảnh nhẹ qua images.weserv.nl (WebP thu nhỏ), lỗi thì quay về ảnh gốc */
+    window.imgOpt = (url, w = 600) => {
+      const u = String(url || '').trim();
+      if (!/^https?:\/\//i.test(u) || /images\.weserv\.nl/i.test(u)) return u;
+      return 'https://images.weserv.nl/?url=' + encodeURIComponent(u) + '&w=' + w + '&output=webp&q=80&we';
+    };
+    // Dùng trong onerror: lần 1 đổi sang ảnh gốc, lần 2 mới báo lỗi.
+    window.imgFallback = (el, onFail) => {
+      const orig = el.getAttribute('data-orig');
+      if (orig && el.src !== orig && !el.dataset.fb) { el.dataset.fb = '1'; el.src = orig; return; }
+      el.onerror = null; if (typeof onFail === 'function') onFail(el);
+    };
+</script>
 </head>
 <body class="bg-[#060b13] text-slate-100 antialiased selection:bg-purple-500 selection:text-white">
 
@@ -979,15 +994,15 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
       </div>
       <div id="service-cards" class="grid grid-cols-2 gap-3 sm:gap-6">
         <button type="button" onclick="CatalogModule.openService('dragon')" class="service-choice service-dragon text-left rounded-2xl sm:rounded-3xl overflow-hidden border border-purple-400/50 bg-gradient-to-br from-[#162a4d] to-[#091428] shadow-xl transition">
-          <img src="https://i.postimg.cc/Xv18k1w7/IMG-3260.jpg" alt="Dragon Adventures" loading="lazy" class="service-choice-image">
+          <img src="https://images.weserv.nl/?url=https%3A%2F%2Fi.postimg.cc%2FXv18k1w7%2FIMG-3260.jpg&amp;w=640&amp;output=webp&amp;q=78&amp;we" data-orig="https://i.postimg.cc/Xv18k1w7/IMG-3260.jpg" onerror="imgFallback(this)" decoding="async" alt="Dragon Adventures" loading="lazy" class="service-choice-image">
           <div class="p-3 sm:p-6"><h2 class="text-base sm:text-2xl font-black text-white">🐉 Dragon Adventures</h2><p class="text-xs sm:text-sm text-purple-200 mt-1">Rồng · Coin · POT</p><span class="service-choice-cta mt-3 sm:mt-5 inline-flex">CHỌN DRAGON →</span></div>
         </button>
         <button type="button" onclick="CatalogModule.openService('robux')" class="service-choice service-robux text-left rounded-2xl sm:rounded-3xl overflow-hidden border border-amber-400/40 bg-gradient-to-br from-[#212d41] to-[#091428] shadow-xl transition">
-          <img src="https://i.postimg.cc/mrpwypQD/IMG-1899.jpg" alt="Robux" loading="lazy" class="service-choice-image">
+          <img src="https://images.weserv.nl/?url=https%3A%2F%2Fi.postimg.cc%2FmrpwypQD%2FIMG-1899.jpg&amp;w=640&amp;output=webp&amp;q=78&amp;we" data-orig="https://i.postimg.cc/mrpwypQD/IMG-1899.jpg" onerror="imgFallback(this)" decoding="async" alt="Robux" loading="lazy" class="service-choice-image">
           <div class="p-3 sm:p-6"><h2 class="text-base sm:text-2xl font-black text-white">🟡 Robux</h2><p class="text-xs sm:text-sm text-purple-200 mt-1">Robux 1s · Gift 120h · Acc sẵn Robux</p><span class="service-choice-cta robux-cta mt-3 sm:mt-5 inline-flex">CHỌN ROBUX →</span></div>
         </button>
         <button type="button" onclick="CatalogModule.openService('bloxfruits')" class="service-choice text-left rounded-2xl sm:rounded-3xl overflow-hidden border border-orange-400/50 bg-gradient-to-br from-[#3a1530] to-[#091428] shadow-xl transition">
-          <img src="https://i.postimg.cc/jd3808nd/IMG-1982.jpg" alt="Blox Fruits" loading="lazy" class="service-choice-image">
+          <img src="https://images.weserv.nl/?url=https%3A%2F%2Fi.postimg.cc%2Fjd3808nd%2FIMG-1982.jpg&amp;w=640&amp;output=webp&amp;q=78&amp;we" data-orig="https://i.postimg.cc/jd3808nd/IMG-1982.jpg" onerror="imgFallback(this)" decoding="async" alt="Blox Fruits" loading="lazy" class="service-choice-image">
           <div class="p-3 sm:p-6"><h2 class="text-base sm:text-2xl font-black text-white">🍎 Blox Fruits</h2><p class="text-xs sm:text-sm text-purple-200 mt-1">Trái · Game Pass · Acc</p><span class="service-choice-cta mt-3 sm:mt-5 inline-flex" style="background:#ea580c">CHỌN BLOX FRUITS →</span></div>
         </button>
       </div>
@@ -1479,6 +1494,8 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
       } catch (e) { console.warn('Không khởi tạo được Supabase:', e); }
       return supabaseClient;
     })();
+    /* Ảnh nhẹ: tải bản thu nhỏ (WebP) qua images.weserv.nl thay vì ảnh gốc PNG vài MB.
+     * Lỗi thì tự quay về ảnh gốc (xem imgFallback). Ảnh gốc vẫn dùng link của bạn, không nhúng vào web. */
     /* fetch có giới hạn thời gian, tránh treo trang khi mạng chậm */
     const fetchWithTimeout = (url, opts = {}, ms = 5000) => {
       const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -1937,7 +1954,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           const def = HOME_CARD_DEFS.find(d => oc.includes(d.match));
           if (!def) return;
           const c = this.get(def.id);
-          const img = btn.querySelector('img'); if (img && c.image && img.getAttribute('src') !== c.image) img.src = c.image;
+          const img = btn.querySelector('img'); if (img && c.image && img.getAttribute('data-orig') !== c.image) { img.dataset.fb = ''; img.setAttribute('data-orig', c.image); img.onerror = function () { imgFallback(this); }; img.src = imgOpt(c.image, 640); }
           const h2 = btn.querySelector('h2'); if (h2 && h2.textContent !== c.name) h2.textContent = c.name;
           const p = btn.querySelector('p'); if (p && p.textContent !== c.description) p.textContent = c.description;
           const cta = btn.querySelector('.service-choice-cta'); if (cta && cta.textContent !== c.button) cta.textContent = c.button;
@@ -2767,7 +2784,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
             <a href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-black text-xs sm:text-sm">💬 Bán trái cho shop (Zalo)</a>
           </div>
           <button type="button" onclick="CatalogModule.zoomBuyback()" class="block w-full rounded-2xl overflow-hidden bg-black/30 border border-blue-900/50">
-            <img src="${escHtml(img)}" alt="Bảng giá thu mua Blox Fruits" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full max-h-[70vh] object-contain mx-auto" onerror="this.style.opacity='.3'">
+            <img src="${escHtml(imgOpt(img, 1000))}" data-orig="${escHtml(img)}" onerror="imgFallback(this)" alt="Bảng giá thu mua Blox Fruits" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full max-h-[70vh] object-contain mx-auto" onerror="this.style.opacity='.3'">
           </button>
           ${note ? `<p class="text-xs text-amber-200 whitespace-pre-line">${escHtml(note)}</p>` : ''}
         </section>
@@ -2807,7 +2824,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         el.onclick = e => { if (e.target === el) el.remove(); };
         el.innerHTML = `<div class="ad-box">
           <div class="ad-top"><h3>Xác nhận mua acc</h3><button type="button" onclick="document.getElementById('acc-detail-modal').remove()" aria-label="Đóng">✕</button></div>
-          <div class="ad-head">${p.imageUrl ? `<a href="${escHtml(p.imageUrl)}" target="_blank" rel="noopener"><img src="${escHtml(p.imageUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.style.opacity='.2'"></a>` : `<div class="ad-noimg">R$</div>`}<div class="min-w-0"><div class="ad-name">${escHtml(p.name)}</div><div class="ad-sub">${escHtml(p.badge || '')} · ${p.category === 'acc_robux' ? 'Acc Roblox sẵn Robux' : 'Acc Blox Fruits'}</div></div></div>
+          <div class="ad-head">${p.imageUrl ? `<a href="#" data-zoom="${escHtml(p.imageUrl)}" onclick="event.preventDefault();ImgZoom.open(this.dataset.zoom)"><img src="${escHtml(imgOpt(p.imageUrl, 300))}" alt="" referrerpolicy="no-referrer" onerror="this.style.opacity='.2'"></a>` : `<div class="ad-noimg">R$</div>`}<div class="min-w-0"><div class="ad-name">${escHtml(p.name)}</div><div class="ad-sub">${escHtml(p.badge || '')} · ${p.category === 'acc_robux' ? 'Acc Roblox sẵn Robux' : 'Acc Blox Fruits'}</div></div></div>
           ${p.desc ? `<p class="ad-desc">${escHtml(p.desc)}</p>` : ''}
           <div class="ad-table">${rows}</div>
           <p class="ad-warn">📸 Sau khi mua, <b>tài khoản & mật khẩu hiện ngay trong mục Đơn hàng</b>. Hãy <b>chụp màn hình lưu lại</b>: vì bảo mật, web tự xoá thông tin acc sau <b>${ACC_WIPE_DAYS} ngày</b> kể từ lúc mua.</p>
@@ -2833,7 +2850,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         el.onclick = e => { if (e.target === el) el.remove(); };
         el.innerHTML = `<div class="ad-box">
           <div class="ad-top"><h3>🎁 Túi mù Blox Fruits</h3><button type="button" onclick="document.getElementById('acc-detail-modal').remove()" aria-label="Đóng">✕</button></div>
-          ${p.imageUrl ? `<a class="bag-hero" href="${escHtml(p.imageUrl)}" target="_blank" rel="noopener"><img src="${escHtml(p.imageUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></a>` : ''}
+          ${p.imageUrl ? `<a class="bag-hero" href="#" data-zoom="${escHtml(p.imageUrl)}" onclick="event.preventDefault();ImgZoom.open(this.dataset.zoom)"><img src="${escHtml(imgOpt(p.imageUrl, 900))}" alt="" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></a>` : ''}
           <div class="bag-title"><div class="ad-name">${escHtml(p.name)}</div><div class="bag-chips"><span class="bag-chip ${stock > 0 ? 'ok' : 'no'}">${stock > 0 ? `Còn ${stock} túi` : 'Hết túi'}</span>${d.level ? `<span class="bag-chip">⭐ ${escHtml(d.level)}</span>` : ''}<span class="bag-chip">⚡ Giao TK/MK tự động</span></div></div>
           ${guar.length ? `<div class="bag-sec bag-guar"><h4>✅ Đảm bảo có</h4><ul>${guar.map(x => `<li>${escHtml(x)}</li>`).join('')}</ul></div>` : ''}
           ${poss.length ? `<div class="bag-sec bag-poss"><h4>🎲 Có thể ra (ngẫu nhiên)</h4><div class="bag-tags">${poss.map(x => `<span>${escHtml(x)}</span>`).join('')}</div></div>` : ''}
@@ -2848,19 +2865,18 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         document.getElementById('acc-detail-modal')?.remove();
         await CartModule.buyProductNow(id);
       },
-      bannerImg(url, title) { return url ? `<a class="bf-banner" href="${escHtml(url)}" target="_blank" rel="noopener" title="Bấm để xem ảnh lớn"><img src="${escHtml(url)}" alt="${escHtml(title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.bf-banner').remove()"><span>🔍 ${escHtml(title)} · bấm để xem lớn</span></a>` : ''; },
+      bannerImg(url, title) { return url ? `<button type="button" class="bf-banner" data-zoom="${escHtml(url)}" data-title="${escHtml(title)}" onclick="ImgZoom.open(this.dataset.zoom, this.dataset.title)"><img src="${escHtml(imgOpt(url, 1000))}" data-orig="${escHtml(url)}" alt="${escHtml(title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="imgFallback(this, el => el.closest('.bf-banner').remove())"><span>🔍 ${escHtml(title)} · bấm để phóng to</span></button>` : ''; },
       // Ảnh giới thiệu ở ĐẦU mục: bảng giá ở Game Pass & Prem, ảnh sự kiện ở Sự kiện
       renderBfBanners() {
         const slot = document.getElementById('bf-banner-top'); if (!slot) return;
         const bf = this.currentService === 'bloxfruits' && !InternationalModule.isInternational();
         const c = this.currentCategory;
-        slot.innerHTML = !bf ? '' : c === 'bfg_pass' ? this.bannerImg(SiteConfig.bf_price_image, 'Bảng giá Trái vĩnh viễn & Gamepass') : c === 'bfg_event' ? this.bannerImg(SiteConfig.bf_event_image, 'Sự kiện · Pack & Gacha') : '';
+        // Bảng giá Trái vĩnh viễn & Gamepass KHÔNG để đầu nữa: chỉ hiện ở cuối (bfBottomBanners / cuối mục Game Pass).
+        slot.innerHTML = bf && c === 'bfg_event' ? this.bannerImg(SiteConfig.bf_event_image, 'Sự kiện · Pack & Gacha') : '';
       },
       // Ảnh ở CUỐI trang "Tất cả"
-      bfBottomBanners() {
-        const a = this.bannerImg(SiteConfig.bf_price_image, 'Bảng giá Trái vĩnh viễn & Gamepass'), b = this.bannerImg(SiteConfig.bf_event_image, 'Sự kiện · Pack & Gacha');
-        return a || b ? `<div class="col-span-full grid grid-cols-1 lg:grid-cols-2 gap-4 pt-4">${a}${b}</div>` : '';
-      },
+      bfEventBottom() { const b = this.bannerImg(SiteConfig.bf_event_image, 'Sự kiện · Pack & Gacha'); return b ? `<div class="col-span-full pt-4">${b}</div>` : ''; },
+      bfPriceBottom() { const a = this.bannerImg(SiteConfig.bf_price_image, 'Bảng giá Trái vĩnh viễn & Gamepass'); return a ? `<div class="col-span-full pt-4"><h3 class="text-base sm:text-xl font-black text-white mb-2">📋 Bảng giá Trái vĩnh viễn & Gamepass</h3>${a}</div>` : ''; },
       setBfSub(k) { this.bfSub = k; this.renderProducts(); document.getElementById('products-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
       bfGuideHtml() {
         const cat = this.currentCategory;
@@ -2871,13 +2887,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
       },
       zoomBuyback() {
         const img = /^https:\/\//i.test(SiteConfig.buyback_image || '') ? SiteConfig.buyback_image : BUYBACK_DEFAULT;
-        document.getElementById('buyback-zoom')?.remove();
-        const el = document.createElement('div');
-        el.id = 'buyback-zoom';
-        el.className = 'fixed inset-0 z-[9999] bg-black/85 flex items-center justify-center p-3';
-        el.onclick = () => el.remove();
-        el.innerHTML = `<img src="${escHtml(img)}" alt="" referrerpolicy="no-referrer" class="max-w-full max-h-full object-contain rounded-xl"><button class="absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-white/10 text-white font-bold">✕</button>`;
-        document.body.appendChild(el);
+        ImgZoom.open(img, 'Bảng giá thu mua Blox Fruits');
       },
       scheduleRender() {
         clearTimeout(this._rt);
@@ -3298,7 +3308,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
             <div class="spn-card w-full min-w-0 rounded-2xl sm:rounded-3xl bg-[#0b162a] border border-purple-700/35 hover:border-purple-500/70 transition overflow-hidden flex flex-col justify-between shadow-xl group">
               <div>
                 <div class="relative w-full aspect-square bg-gradient-to-br from-[#142a4f] via-[#0f1f3b] to-[#091428] p-1.5 sm:p-2 flex items-center justify-center">
-                  ${p.imageUrl ? `<img src="${p.imageUrl}" alt="${p.name}" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-contain p-1.5 sm:p-2" onerror="this.onerror=null;this.parentElement.querySelector('.product-image-fallback')?.classList.remove('hidden')">` : ''}
+                  ${p.imageUrl ? `<img src="${escHtml(imgOpt(p.imageUrl, 420))}" data-orig="${escHtml(p.imageUrl)}" alt="${escHtml(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-contain p-1.5 sm:p-2" onerror="imgFallback(this, el => el.parentElement.querySelector('.product-image-fallback')?.classList.remove('hidden'))">` : ''}
                   ${p.imageUrl ? `<span class="owner-name-mask" aria-label="Đã che tên chủ sở hữu">SHOP PHẠM NHẬT</span>` : ''}
                   <div class="product-image-fallback ${p.imageUrl ? 'hidden' : ''} flex flex-col items-center justify-center gap-2 text-purple-300/80" aria-label="${p.imageUrl ? 'Ảnh lỗi' : 'Chưa có ảnh'}"><span class="text-4xl">🖼️</span><span class="text-xs font-semibold">${p.imageUrl ? 'Ảnh không tải được' : 'Chưa có ảnh'}</span></div>
                   ${isStockCat(p.category) ? `<span class="absolute top-3 right-3 px-2 py-1 rounded-lg text-[11px] font-black ${soldOut ? 'bg-rose-600 text-white' : 'bg-emerald-500/90 text-white'}">${soldOut ? 'HẾT HÀNG' : 'Còn ' + Number(p.stock)}</span>` : ''}
@@ -3328,7 +3338,8 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           `;
         }).join('') + (!groupedBF && products.length > shown.length
           ? `<div class="col-span-full text-center py-3"><button type="button" onclick="CatalogModule.showMore()" class="px-6 py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-black text-sm">Xem thêm (${products.length - shown.length} sản phẩm nữa)</button></div>` : '')
-          + (groupedAll ? this.bfBottomBanners() + this.buybackHtml() : '');
+          + (groupedAll ? this.bfEventBottom() + this.buybackHtml() + this.bfPriceBottom() : '')
+          + (this.currentService === 'bloxfruits' && this.currentCategory === 'bfg_pass' && !InternationalModule.isInternational() ? this.bfPriceBottom() : '');
       }
     };
 
@@ -3955,7 +3966,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
               <div class="text-sm font-bold text-amber-300">${esc(title)}</div>
               ${codes ? `<p class="text-sm text-purple-200 font-bold">Mã Rồng: ${esc(codes)}</p>` : ''}
               <p class="text-sm text-slate-200 whitespace-pre-line">${esc(text)}</p>
-              ${safeImage ? `<div class="text-xs font-bold text-purple-200">Ảnh hướng dẫn</div><a href="${esc(safeImage)}" target="_blank" rel="noopener" class="block"><img src="${esc(safeImage)}" alt="${esc(title)}" loading="lazy" class="w-full max-h-[420px] object-contain rounded-xl border border-purple-500/40 bg-black/20"></a><a href="${esc(safeImage)}" target="_blank" rel="noopener" class="inline-block text-xs text-cyan-300 underline">Mở ảnh hướng dẫn ở tab mới</a>` : ''}
+              ${safeImage ? `<div class="text-xs font-bold text-purple-200">Ảnh hướng dẫn · bấm để phóng to</div><button type="button" class="block w-full" data-zoom="${esc(safeImage)}" onclick="ImgZoom.open(this.dataset.zoom)"><img src="${esc(imgOpt(safeImage, 900))}" data-orig="${esc(safeImage)}" onerror="imgFallback(this)" alt="${esc(title)}" loading="lazy" referrerpolicy="no-referrer" class="w-full max-h-[420px] object-contain rounded-xl border border-purple-500/40 bg-black/20"></button>` : ''}
             </div>`;
         }).join('');
         header.textContent = `Hướng dẫn đơn ${order.id}`;
@@ -6581,14 +6592,14 @@ async function syncSocialToSupabase(row){
  const {error}=await q;if(error)throw error;
 }
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function card(title,desc,img,color,onclick){return `<button onclick="${onclick}" class="service-choice text-left rounded-2xl sm:rounded-3xl overflow-hidden border bg-gradient-to-br from-[#162a4d] to-[#091428] shadow-xl transition" style="border-color:${color}80;padding:0;display:flex;flex-direction:column"><img src="${img}" class="service-choice-image" style="display:block;flex:0 0 auto;object-fit:cover;object-position:center;width:100%;height:clamp(190px,48vw,340px);aspect-ratio:16/9;margin:0;padding:0"><div class="p-3 sm:p-6"><h2 class="text-base sm:text-2xl font-black text-white">${title}</h2><p class="text-xs sm:text-sm text-purple-200 mt-1">${desc}</p><span class="service-choice-cta mt-3 inline-flex">XEM DỊCH VỤ →</span></div></button>`}
+function card(title,desc,img,color,onclick){return `<button onclick="${onclick}" class="service-choice text-left rounded-2xl sm:rounded-3xl overflow-hidden border bg-gradient-to-br from-[#162a4d] to-[#091428] shadow-xl transition" style="border-color:${color}80;padding:0;display:flex;flex-direction:column"><img src="${imgOpt(img, 640)}" data-orig="${img}" onerror="imgFallback(this)" loading="lazy" decoding="async" class="service-choice-image" style="display:block;flex:0 0 auto;object-fit:cover;object-position:center;width:100%;height:clamp(190px,48vw,340px);aspect-ratio:16/9;margin:0;padding:0"><div class="p-3 sm:p-6"><h2 class="text-base sm:text-2xl font-black text-white">${title}</h2><p class="text-xs sm:text-sm text-purple-200 mt-1">${desc}</p><span class="service-choice-cta mt-3 inline-flex">XEM DỊCH VỤ →</span></div></button>`}
 function injectCards(){let host=document.getElementById('service-cards');if(!host||host.dataset.ffAdded)return;host.dataset.ffAdded='1';host.insertAdjacentHTML('beforeend',card('🔥 Free Fire','Bán acc · Thuê acc','https://i.postimg.cc/QMwry35V/IMG-3327.jpg','#ef4444','SPNExtras.showFF()')+card('📱 Dịch vụ mạng xã hội','TikTok · Facebook · Instagram · YouTube · ...','https://i.postimg.cc/FsWCZx0V/IMG-3329.jpg','#6296f0','SPNExtras.showSocial()'));}
 function show(html){let m=document.getElementById('spn-extra-modal');if(!m){m=document.createElement('div');m.id='spn-extra-modal';m.className='fixed inset-0 z-[9999] bg-black/95 flex items-start justify-center p-0';m.innerHTML='<div onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()" class="w-full rounded-none border-0 sm:border sm:border-purple-500 bg-[#0b162a] p-0 sm:p-0 relative z-[10000]"><div class="spn-extra-sticky-nav"><button type="button" onclick="document.getElementById(\'spn-extra-modal\').remove()" class="spn-extra-nav-close">✕ Đóng dịch vụ</button><span class="spn-extra-nav-brand"><span class="spn-extra-nav-dot"></span> SHOP PHẠM NHẬT <small>DỊCH VỤ</small></span></div><div id="spn-extra-content"></div></div>';document.body.appendChild(m)}m.style.pointerEvents='auto';m.style.touchAction='pan-y';m.onclick=e=>{if(e.target===m)e.stopPropagation()};m.querySelector('#spn-extra-content').innerHTML=html;m.scrollTop=0;window.scrollTo(0,0);}
 async function showFF(){show(`<div class="xs-hero"><h2>🔥 Free Fire</h2><p>Mua đứt acc hoặc thuê theo giờ / ngày. Bấm vào ảnh để xem to từng ảnh.</p></div>
 ${(()=>{const g=guideFor('freefire');return `<div class="xg-guide"><b>${esc(g.title)}</b><p style="white-space:pre-line;margin:6px 0 10px">${esc(g.text)}</p><a href="https://zalo.me/0395033213" target="_blank" rel="noopener">💬 Nhắn thẳng Zalo 0395033213</a></div>`})()}<div class="xs-toolbar"><div class="xs-seg"><button type="button" onclick="SPNExtras.listFF('sale')" class="xs-tab is-active" data-ff-tab="sale"><b>🛒 Acc bán</b><small>Mua đứt</small></button><button type="button" onclick="SPNExtras.listFF('rent')" class="xs-tab" data-ff-tab="rent"><b>🔑 Acc thuê</b><small>Theo giờ / ngày</small></button></div><label class="xs-sort"><span>↕ Sắp xếp theo giá</span><select id="ff-price-sort" onchange="SPNExtras.listFF(window.spnFFType||'sale')"><option value="new">Mới đăng</option><option value="asc">Giá thấp → cao</option><option value="desc">Giá cao → thấp</option></select></label></div><div id="ff-list" class="xf-grid"><div class="xs-empty">⏳ Đang tải acc…</div></div>`);listFF('sale')}
 async function listFF(type){window.spnFFType=type;document.querySelectorAll("[data-ff-tab]").forEach(b=>b.classList.toggle("is-active",b.dataset.ffTab===type));if(data().ff.length)renderFF(type);let d=data();try{let remote=await loadFFFromSupabase();if(remote){d.ff=remote;save(d)}}catch(e){console.warn('FF Supabase load:',e.message)}if(window.spnFFType===type)renderFF(type)}
-function renderFF(type){window.spnFFItems={};let items=data().ff.filter(x=>x.type===type);let sort=document.getElementById('ff-price-sort')?.value||'new';if(sort!=='new'){let price=x=>Number(type==='sale'?x.price:(x.day||x.hour)||0);items.sort((a,b)=>sort==='asc'?price(a)-price(b):price(b)-price(a));}let fmt=n=>Number(n||0).toLocaleString('vi-VN')+'đ';items.forEach((x,i)=>{window.spnFFItems[i]=x});let el=document.getElementById('ff-list');if(el)el.innerHTML=items.length?items.map((x,key)=>{const imgs=(x.images||[]).filter(Boolean);return `<div class="xf-card"><div class="xf-head"><div><h3>${esc(x.name)}</h3>${x.desc?`<p>${esc(x.desc)}</p>`:''}</div><span class="xf-badge ${type==='sale'?'':'rent'}">${type==='sale'?'MUA ĐỨT':'CHO THUÊ'}</span></div>${imgs.length?`<button type="button" class="xg-main" onclick="SPNExtras.zoomFF('${key}',0)"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(imgs[0])}" alt="Ảnh acc ${esc(x.name)}" onerror="this.closest('.xg-main').classList.add('bad');this.remove()"><span class="xg-hint">🔍 Bấm để xem to${imgs.length>1?` · ${imgs.length} ảnh`:''}</span></button>${imgs.length>1?`<div class="xg-thumbs">${imgs.slice(1).map((a,j)=>`<button type="button" onclick="SPNExtras.zoomFF('${key}',${j+1})"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(a)}" alt="Ảnh ${j+2}" onerror="this.parentElement.classList.add('bad');this.remove()"></button>`).join('')}</div>`:''}`:'<div class="xg-main bad"></div>'}<div class="xf-price">${type==='sale'?`<div><small>Giá mua đứt</small><strong>${fmt(x.price)}</strong></div>`:`<div><small>Thuê theo giờ</small><strong>${fmt(x.hour)}</strong></div><div><small>Thuê cả ngày</small><strong>${fmt(x.day)}</strong></div>`}</div><button type="button" onclick="SPNExtras.buyFF('${key}','${type}')" class="xf-buy">${type==='sale'?'🛒 Mua acc này':'🔑 Đặt thuê acc này'}</button><p class="xf-note">Bấm nút: web sao chép thông tin acc rồi mở Zalo shop để bạn dán & gửi.</p></div>`}).join(''):'<div class="xs-empty">Chưa có acc trong danh mục này.<br><a href="https://zalo.me/0395033213" target="_blank" rel="noopener">💬 Nhắn Zalo 0395033213 để hỏi acc</a></div>'}
-function zoomFF(key,idx){const x=(window.spnFFItems||{})[key];if(!x)return;const imgs=(x.images||[]).filter(Boolean);if(!imgs.length)return;let i=Math.max(0,Math.min(idx||0,imgs.length-1));document.getElementById('xg-zoom')?.remove();const z=document.createElement('div');z.id='xg-zoom';z.innerHTML=`<div class="xg-zbar"><span id="xg-zc"></span><button type="button" aria-label="Đóng">✕ Đóng</button></div><div class="xg-zimg"><img id="xg-zi" referrerpolicy="no-referrer" alt=""></div>${imgs.length>1?'<button type="button" class="xg-nav xg-prev" aria-label="Ảnh trước">‹</button><button type="button" class="xg-nav xg-next" aria-label="Ảnh sau">›</button>':''}<a id="xg-zo" target="_blank" rel="noopener" class="xg-open">Mở ảnh gốc ↗</a>`;document.body.appendChild(z);const draw=()=>{z.querySelector('#xg-zi').src=imgs[i];z.querySelector('#xg-zc').textContent=`${x.name} · ${i+1}/${imgs.length}`;z.querySelector('#xg-zo').href=imgs[i]};const go=d=>{i=(i+d+imgs.length)%imgs.length;draw()};z.querySelector('.xg-zbar button').onclick=()=>z.remove();z.querySelector('.xg-prev')?.addEventListener('click',e=>{e.stopPropagation();go(-1)});z.querySelector('.xg-next')?.addEventListener('click',e=>{e.stopPropagation();go(1)});z.addEventListener('click',e=>{if(e.target===z||e.target.classList.contains('xg-zimg'))z.remove()});let sx=null;z.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});z.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50&&imgs.length>1)go(dx<0?1:-1);sx=null});draw()}
+function renderFF(type){window.spnFFItems={};let items=data().ff.filter(x=>x.type===type);let sort=document.getElementById('ff-price-sort')?.value||'new';if(sort!=='new'){let price=x=>Number(type==='sale'?x.price:(x.day||x.hour)||0);items.sort((a,b)=>sort==='asc'?price(a)-price(b):price(b)-price(a));}let fmt=n=>Number(n||0).toLocaleString('vi-VN')+'đ';items.forEach((x,i)=>{window.spnFFItems[i]=x});let el=document.getElementById('ff-list');if(el)el.innerHTML=items.length?items.map((x,key)=>{const imgs=(x.images||[]).filter(Boolean);return `<div class="xf-card"><div class="xf-head"><div><h3>${esc(x.name)}</h3>${x.desc?`<p>${esc(x.desc)}</p>`:''}</div><span class="xf-badge ${type==='sale'?'':'rent'}">${type==='sale'?'MUA ĐỨT':'CHO THUÊ'}</span></div>${imgs.length?`<button type="button" class="xg-main" onclick="SPNExtras.zoomFF('${key}',0)"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(imgOpt(imgs[0], 900))}" data-orig="${esc(imgs[0])}" alt="Ảnh acc ${esc(x.name)}" onerror="imgFallback(this, el => { el.closest('.xg-main').classList.add('bad'); el.remove(); })"><span class="xg-hint">🔍 Bấm để xem to${imgs.length>1?` · ${imgs.length} ảnh`:''}</span></button>${imgs.length>1?`<div class="xg-thumbs">${imgs.slice(1).map((a,j)=>`<button type="button" onclick="SPNExtras.zoomFF('${key}',${j+1})"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(imgOpt(a, 200))}" data-orig="${esc(a)}" alt="Ảnh ${j+2}" onerror="imgFallback(this, el => { el.parentElement.classList.add('bad'); el.remove(); })"></button>`).join('')}</div>`:''}`:'<div class="xg-main bad"></div>'}<div class="xf-price">${type==='sale'?`<div><small>Giá mua đứt</small><strong>${fmt(x.price)}</strong></div>`:`<div><small>Thuê theo giờ</small><strong>${fmt(x.hour)}</strong></div><div><small>Thuê cả ngày</small><strong>${fmt(x.day)}</strong></div>`}</div><button type="button" onclick="SPNExtras.buyFF('${key}','${type}')" class="xf-buy">${type==='sale'?'🛒 Mua acc này':'🔑 Đặt thuê acc này'}</button><p class="xf-note">Bấm nút: web sao chép thông tin acc rồi mở Zalo shop để bạn dán & gửi.</p></div>`}).join(''):'<div class="xs-empty">Chưa có acc trong danh mục này.<br><a href="https://zalo.me/0395033213" target="_blank" rel="noopener">💬 Nhắn Zalo 0395033213 để hỏi acc</a></div>'}
+function zoomFF(key,idx){const x=(window.spnFFItems||{})[key];if(!x)return;const imgs=(x.images||[]).filter(Boolean);if(!imgs.length)return;let i=Math.max(0,Math.min(idx||0,imgs.length-1));document.getElementById('xg-zoom')?.remove();const z=document.createElement('div');z.id='xg-zoom';z.innerHTML=`<div class="xg-zbar"><span id="xg-zc"></span><button type="button" aria-label="Đóng">✕ Đóng</button></div><div class="xg-zimg"><img id="xg-zi" referrerpolicy="no-referrer" alt=""></div>${imgs.length>1?'<button type="button" class="xg-nav xg-prev" aria-label="Ảnh trước">‹</button><button type="button" class="xg-nav xg-next" aria-label="Ảnh sau">›</button>':''}<div class="xg-open">Chụm 2 ngón để phóng to · vuốt để đổi ảnh</div>`;document.body.appendChild(z);const draw=()=>{const zi=z.querySelector('#xg-zi');zi.dataset.fb='';zi.setAttribute('data-orig',imgs[i]);zi.onerror=function(){imgFallback(this)};zi.src=imgOpt(imgs[i],1800);z.querySelector('#xg-zc').textContent=`${x.name} · ${i+1}/${imgs.length}`;0};const go=d=>{i=(i+d+imgs.length)%imgs.length;draw()};z.querySelector('.xg-zbar button').onclick=()=>z.remove();z.querySelector('.xg-prev')?.addEventListener('click',e=>{e.stopPropagation();go(-1)});z.querySelector('.xg-next')?.addEventListener('click',e=>{e.stopPropagation();go(1)});z.addEventListener('click',e=>{if(e.target===z||e.target.classList.contains('xg-zimg'))z.remove()});let sx=null;z.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});z.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50&&imgs.length>1)go(dx<0?1:-1);sx=null});draw()}
 async function showSocial(){
 try{let remote=await loadSocialFromSupabase();if(remote){let d=data();d.social=remote;save(d)}}catch(e){console.warn('Social Supabase load:',e.message)}
 let list=data().social.filter(x=>x.enabled!==false),icons={'TikTok':'♪','Facebook':'f','Instagram':'◎','YouTube':'▶','Telegram':'➤','Threads':'@','X (Twitter)':'𝕏','Discord':'☁','Spotify':'♫','LinkedIn':'in','Google':'G','Twitch':'▣','Snapchat':'👻'},colors={'TikTok':'#111827','Facebook':'#1877f2','Instagram':'linear-gradient(45deg,#f9a03f,#e1306c,#3f68af)','YouTube':'#ff0000','Telegram':'#26a5e4','Threads':'#111827','X (Twitter)':'#111827','Discord':'#5865f2','Spotify':'#1db954','LinkedIn':'#0a66c2','Google':'#ea4335','Twitch':'#4d8cf8','Snapchat':'#fffc00'};
@@ -7017,6 +7028,48 @@ document.addEventListener('DOMContentLoaded', () => {
   AuthModule.syncHeaderUI = function () { orig(); try { PromoModule.syncEntry(); } catch (_) {} };
   PromoModule.syncEntry();
 });
+</script>
+<!-- ============ 🔍 Phóng to ảnh ngay trong web (không mở link ra ngoài) ============ -->
+<style id="spn-imgzoom">
+#img-zoom{position:fixed;inset:0;z-index:2147483200;background:#000;display:flex;flex-direction:column}
+#img-zoom .iz-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:#000;color:#fff}
+#img-zoom .iz-bar b{font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#img-zoom .iz-bar div{display:flex;gap:8px;flex:0 0 auto}
+#img-zoom .iz-bar button{min-width:44px;min-height:42px;padding:0 12px;border-radius:12px;background:#1e293b;color:#fff;font-weight:900;font-size:15px}
+#img-zoom .iz-wrap{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;display:flex}
+#img-zoom .iz-wrap img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;transition:max-width .2s}
+#img-zoom.zoomed .iz-wrap img{max-width:none;max-height:none;width:250%}
+#img-zoom .iz-tip{text-align:center;color:#94a3b8;font-size:12px;padding:8px 0 calc(10px + env(safe-area-inset-bottom))}
+#img-zoom .iz-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-weight:800;pointer-events:none}
+</style>
+<script id="spn-imgzoom-js">
+const ImgZoom = {
+  open(url, title = '') {
+    if (!url) return;
+    this.close(true);
+    const z = document.createElement('div'); z.id = 'img-zoom';
+    z.innerHTML = `<div class="iz-bar"><b>${escHtml(title || 'Xem ảnh')}</b><div><button type="button" data-act="zoom" aria-label="Phóng to">🔍</button><button type="button" data-act="close" aria-label="Đóng">✕ Đóng</button></div></div><div class="iz-wrap"><div class="iz-load">Đang tải ảnh…</div><img alt="" referrerpolicy="no-referrer" decoding="async"></div><div class="iz-tip">Bấm 🔍 hoặc chạm 2 lần để phóng to · bấm ✕ hoặc nút Quay lại để đóng</div>`;
+    const img = z.querySelector('img');
+    img.setAttribute('data-orig', url);
+    img.onload = () => z.querySelector('.iz-load')?.remove();
+    img.onerror = function () { imgFallback(this, () => { const l = z.querySelector('.iz-load'); if (l) l.textContent = 'Không tải được ảnh.'; }); };
+    img.src = imgOpt(url, 2000);
+    const toggle = () => z.classList.toggle('zoomed');
+    z.querySelector('[data-act=zoom]').onclick = toggle;
+    z.querySelector('[data-act=close]').onclick = () => this.close();
+    let last = 0; img.addEventListener('click', () => { const t = Date.now(); if (t - last < 320) toggle(); last = t; });
+    z.querySelector('.iz-wrap').addEventListener('click', e => { if (e.target.classList.contains('iz-wrap') && !z.classList.contains('zoomed')) this.close(); });
+    document.body.appendChild(z);
+    // Nút "Quay lại" của điện thoại sẽ đóng ảnh thay vì rời khỏi web
+    try { history.pushState({ imgZoom: 1 }, ''); this._pushed = true; } catch (_) { this._pushed = false; }
+  },
+  close(silent) {
+    const z = document.getElementById('img-zoom'); if (!z) return;
+    z.remove();
+    if (!silent && this._pushed) { this._pushed = false; try { history.back(); } catch (_) {} }
+  }
+};
+window.addEventListener('popstate', () => { if (document.getElementById('img-zoom')) { ImgZoom._pushed = false; ImgZoom.close(true); } });
 </script>
 <script id="spn-theme-js">
 const ThemeModule = {
