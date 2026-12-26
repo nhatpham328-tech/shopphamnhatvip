@@ -587,7 +587,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
 </style>
 <style id="spn-perf">
 .spn-card{content-visibility:auto;contain-intrinsic-size:auto 430px}
-.spn-card.is-held{border-color:rgba(34,211,238,.75)!important;box-shadow:0 0 0 1px rgba(34,211,238,.35),0 10px 30px rgba(8,145,178,.25)}
+.spn-card.is-held{border-color:rgba(34,211,238,.45)!important}
 .spn-ord{content-visibility:auto;contain-intrinsic-size:auto 190px}
 @media (max-width:767px){[class*="backdrop-blur"]{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}}
 </style>
@@ -794,10 +794,13 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
 .bag-tier{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;padding:10px 14px;border-radius:16px;background:linear-gradient(120deg,rgba(168,85,247,.25),rgba(236,72,153,.15));border:1px solid rgba(192,132,252,.5);margin-top:6px}
 .bag-tier span{font-size:16px;font-weight:900;color:#fff}.bag-tier small{font-size:12px;color:#e9d5ff;font-weight:700}
 .bag-hl{display:flex;flex-direction:column;gap:3px}
-.held-ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;text-align:center;background:linear-gradient(160deg,rgba(14,116,144,.88),rgba(30,64,175,.9));backdrop-filter:blur(1.5px);color:#fff;z-index:3}
-.held-ov b{font-size:13px;font-weight:900;letter-spacing:.3px}
-.held-ov span{font-size:11px;font-weight:700;color:#cffafe;line-height:1.35}
-.held-ov i{font-style:normal;font-size:26px;line-height:1}
+.ord-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.ord-thumbs.ord-big{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.ord-thumbs button{display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:#0b1b30;border:1px solid rgba(167,139,250,.4);text-align:left}
+.ord-thumbs img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#050b16}
+.ord-thumbs span{font-size:10.5px;font-weight:800;color:#fde68a;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.held-ov{position:absolute;inset:0;display:flex;align-items:flex-end;background:rgba(14,116,144,.16);z-index:3;pointer-events:none}
+.held-ov .held-tag{width:100%;padding:5px 6px;text-align:center;font-size:11px;font-weight:800;color:#fff;background:rgba(8,145,178,.78);line-height:1.25}
 .bag-hl-tag{align-self:flex-start;font-size:11px;font-weight:900;padding:3px 8px;border-radius:8px;background:linear-gradient(120deg,#f59e0b,#ec4899);color:#fff}
 .bag-hl-line{font-size:11.5px;font-weight:700;color:#a7f3d0;line-height:1.35;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 </style>
@@ -905,6 +908,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
       <button onclick="UIHelperModule.toggleMobileMenu(); UIHelperModule.openTopupModal('qr')" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="💳 Nạp Số Dư (QR / Thẻ Cào)" data-en-label="💳 Top Up Balance">💳 Nạp Số Dư (QR / Thẻ Cào)</button>
       <button onclick="UIHelperModule.toggleMobileMenu(); OrderModule.openOrdersModal()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="📦 Đơn Hàng &amp; Hỗ Trợ" data-en-label="📦 Orders &amp; Support">📦 Đơn Hàng &amp; Hỗ Trợ</button>
       <button onclick="UIHelperModule.toggleMobileMenu(); UIHelperModule.openRankModal()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 text-amber-400 font-semibold" data-market-label data-vi-label="👑 Bảng Cấp Bậc VIP (Giảm tới 6%)" data-en-label="👑 VIP Membership (Up to 6% off)">👑 Bảng Cấp Bậc VIP (Giảm tới 6%)</button>
+      <button onclick="UIHelperModule.toggleMobileMenu(); WheelModule.open()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 text-pink-300 font-bold">🎡 Vòng quay tích điểm</button>
       <button onclick="FulongMascotModule.toggle()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 text-amber-300 font-semibold" data-market-label data-vi-label="🐉 Bật / Tắt Rồng Fulong Bay" data-en-label="🐉 Toggle Fulong Dragon">🐉 Bật / Tắt Rồng Fulong Bay</button>
       <a data-vietnam-only="true" href="https://zalo.me/0395033213" target="_blank" rel="noopener" class="block py-2 px-3 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold">💬 Hỗ Trợ Zalo: 0395033213</a>
       <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="flex items-center gap-2 py-2 px-3 rounded-xl bg-[#00b2ff]/10 border border-[#00b2ff]/30 text-[#39c5ff] font-bold"><svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4 fill-current"><path d="M12 2C6.48 2 2 6.18 2 11.34c0 2.94 1.47 5.56 3.77 7.28V22l3.45-1.9c.9.25 1.83.38 2.78.38 5.52 0 10-4.18 10-9.34S17.52 2 12 2Zm1.08 12.58-2.55-2.72-4.98 2.72 5.48-5.82 2.62 2.72 4.91-2.72-5.48 5.82Z"/></svg><span data-market-label data-vi-label="Messenger Chủ Shop" data-en-label="Contact Admin on Messenger">Messenger Chủ Shop</span></a>
@@ -1004,6 +1008,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         <a data-vietnam-only="true" href="https://zalo.me/g/yflwxp099" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-sm font-black shadow-lg shadow-sky-500/30">💬 Tham gia nhóm Zalo của shop</a>
         <div class="mt-3 flex justify-center"><button type="button" onclick="PromoModule.open()" class="promo-entry items-center gap-2 px-5 py-2.5 rounded-full text-white text-sm font-black shadow-lg" style="background:linear-gradient(120deg,#f59e0b,#ea580c)">📸 Tạo ảnh tổng kết để đăng bài</button></div>
       </div>
+      <button type="button" class="wheel-entry" onclick="WheelModule.open()"><span class="we-ic">🎡</span><span><b>Vòng quay tích điểm</b><small>Mỗi 50.000đ chi tiêu = 1 lượt quay miễn phí · trúng tiền vào số dư</small></span><span class="we-n" id="wheel-entry-n">Xem</span></button>
       <div id="service-cards" class="grid grid-cols-2 gap-3 sm:gap-6">
         <button type="button" onclick="CatalogModule.openService('dragon')" class="service-choice service-dragon text-left rounded-2xl sm:rounded-3xl overflow-hidden border border-purple-400/50 bg-gradient-to-br from-[#162a4d] to-[#091428] shadow-xl transition">
           <img src="https://images.weserv.nl/?url=https%3A%2F%2Fi.postimg.cc%2FXv18k1w7%2FIMG-3260.jpg&amp;w=640&amp;output=webp&amp;q=78&amp;we" data-orig="https://i.postimg.cc/Xv18k1w7/IMG-3260.jpg" onerror="imgFallback(this)" decoding="async" alt="Dragon Adventures" loading="lazy" class="service-choice-image">
@@ -1382,6 +1387,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         <h3 class="text-xl font-black text-white">👑 Hệ Thống Cấp Bậc Thành Viên VIP</h3>
         <button onclick="UIHelperModule.closeModal('rank-modal')" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">✕</button>
       </div>
+      <button type="button" class="wheel-entry" onclick="UIHelperModule.closeModal('rank-modal'); WheelModule.open()"><span class="we-ic">🎡</span><span><b>Vòng quay tích điểm VIP</b><small>Mỗi 50.000đ chi tiêu = 1 lượt quay miễn phí</small></span><span class="we-n">Quay</span></button>
       <p class="text-xs text-slate-300">Tích lũy tổng chi tiêu hoàn tất để tự động thăng hạng và nhận chiết khấu trọn đời (không áp dụng giảm giá cho danh mục Robux).</p>
 
       <div id="rank-progress-card" class="rounded-2xl bg-gradient-to-br from-[#122340] to-[#091428] border border-purple-500/40 p-4 space-y-2.5"></div>
@@ -1442,7 +1448,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         <button onclick="UIHelperModule.closeModal('admin-modal')" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">✕</button>
       </div>
 
-      <div class="shrink-0 space-y-2 max-h-32 overflow-y-auto sm:max-h-none sm:overflow-visible">
+      <div id="admin-tabbar" class="shrink-0 space-y-2">
         <div class="flex flex-wrap items-center gap-2"><span class="hidden sm:block w-16 shrink-0 text-[10px] font-black uppercase tracking-wide text-slate-500">Xử lý</span><button onclick="AdminModule.switchTab('orders')" data-admintab="orders" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950">📦 Đơn Hàng &amp; Chat <span id="admin-orders-badge" class="ml-1 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-rose-500 text-white text-[10px]">0</span></button><button onclick="AdminModule.switchTab('topups')" data-admintab="topups" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#13233e] text-slate-300">💳 Duyệt Nạp Tiền <span id="admin-topups-badge" class="ml-1 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-rose-500 text-white text-[10px]">0</span></button></div>
         <div class="flex flex-wrap items-center gap-2"><span class="hidden sm:block w-16 shrink-0 text-[10px] font-black uppercase tracking-wide text-slate-500">Kho hàng</span><button onclick="AdminModule.switchTab('products')" data-admintab="products" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#13233e] text-slate-300">🐉 Sản Phẩm</button><button onclick="AdminModule.switchTab('stats')" data-admintab="stats" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#13233e] text-slate-300">📊 Thống Kê Kho</button></div>
         <div class="flex flex-wrap items-center gap-2"><span class="hidden sm:block w-16 shrink-0 text-[10px] font-black uppercase tracking-wide text-slate-500">Khách</span><button onclick="AdminModule.switchTab('users')" data-admintab="users" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#13233e] text-slate-300">👥 Thành Viên &amp; Đại Lý</button></div>
@@ -1934,7 +1940,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
     // Món đã có người đặt (đơn đang chờ duyệt) → hiện bảng xanh, không cho mua
     const isHeld = p => !!p && Number(p.reserved) > 0 && (['dragon', 'acc_robux', 'bf_account', 'bf_bag'].includes(String(p.category)) || !(Number(p.stock) > 0));
     window.isHeld = isHeld;
-    const heldOverlay = () => `<div class="held-ov"><i>🔒</i><b>ĐÃ CÓ NGƯỜI ĐẶT</b><span>Đang chờ shop xử lý đơn.<br>Nếu đơn bị huỷ, món này sẽ mở bán lại.</span></div>`;
+    const heldOverlay = () => `<div class="held-ov"><div class="held-tag">🔒 Đã có người đặt · chờ shop xử lý</div></div>`;
     const heldMsg = () => UIHelperModule.toast('Món này đã có người đặt, đang chờ shop xử lý. Bạn chọn món khác nhé!', 'error');
     const bagHighlights = p => {
       const d = p.details || {};
@@ -2366,7 +2372,8 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
             agentLevel: Math.max(0, Math.min(3, Number(u.agent_level) || 0)),
             balance: Number(u.balance) || 0,
             totalSpent: Number(u.total_spent) || 0,
-            banned: Boolean(u.banned)
+            banned: Boolean(u.banned),
+            createdAtSort: u.created_at ? Date.parse(u.created_at) || 0 : 0
           }));
         }
       },
@@ -4038,7 +4045,8 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
               <div class="text-sm font-bold text-emerald-300">👤 Thông tin acc đã mua: ${esc(d.title || '')}</div>
               <div class="flex items-center justify-between gap-2 text-sm"><span class="text-slate-300">Tài khoản: <strong class="text-white break-all">${esc(d.username)}</strong></span><button type="button" data-copy="${esc(d.username)}" onclick="OrderModule.copyFrom(this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">Sao chép</button></div>
               <div class="flex items-center justify-between gap-2 text-sm"><span class="text-slate-300">Mật khẩu: <strong class="text-white break-all">${esc(d.password)}</strong></span><button type="button" data-copy="${esc(d.password)}" onclick="OrderModule.copyFrom(this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">Sao chép</button></div>
-              ${d.twofa ? `<div class="flex items-center justify-between gap-2 text-sm"><span class="text-slate-300">Mã 2FA: <strong class="text-white break-all">${esc(d.twofa)}</strong></span><button type="button" data-copy="${esc(d.twofa)}" onclick="OrderModule.copyFrom(this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">Sao chép</button></div>` : ''}
+              ${d.twofa && window.SPNTotp && SPNTotp.secret(d.twofa) ? SPNTotp.html(d.twofa, esc) : ''}
+              ${d.twofa ? `<div class="flex items-center justify-between gap-2 text-sm"><span class="text-slate-300">${window.SPNTotp && SPNTotp.secret(d.twofa) ? 'Khoá 2FA' : 'Mã 2FA'}: <strong class="text-white break-all">${esc(d.twofa)}</strong></span><button type="button" data-copy="${esc(d.twofa)}" onclick="OrderModule.copyFrom(this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">Sao chép</button></div>` : ''}
               ${d.note ? `<p class="text-xs text-slate-300 whitespace-pre-line">Ghi chú: ${esc(d.note)}</p>` : ''}
               <p class="text-[11px] text-amber-300">Hãy đăng nhập và đổi mật khẩu, bật bảo mật ngay sau khi nhận acc. Không chia sẻ thông tin này cho người khác.</p>
             </div>`).join('');
@@ -4108,6 +4116,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
             ? 'admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950'
             : 'admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#13233e] text-slate-300 hover:text-white';
         });
+        try { document.querySelector(`#admin-tabbar [data-admintab="${tab}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } catch (_) {}
 
         const area = document.getElementById('admin-content-area');
         if (tab === 'orders') this.renderOrdersAdmin(area);
@@ -4115,7 +4124,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         else if (tab === 'products') this.renderProductsAdmin(area);
         else if (tab === 'stats') this.renderStatsAdmin(area);
         else if (tab === 'home-cards') this.renderHomeCardsAdmin(area);
-        else if (tab === 'users') { StorageModule.refreshAllUsers().then(() => this.renderUsersAdmin(area)); this.renderUsersAdmin(area); }
+        else if (tab === 'users') { StorageModule.refreshAllUsers().then(() => { if (this.currentTab === 'users') this.renderUsersAdmin(document.getElementById('admin-content-area')); }); this.renderUsersAdmin(area); }
         else if (tab === 'settings') this.renderSettingsAdmin(area);
         else if (tab === 'international-currency') InternationalModule.renderAdminSettings(area);
         this.updateBadges();
@@ -4181,6 +4190,22 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         if (st === 'done' || st === 'completed') return 'done';
         return 'cancelled';
       },
+      // Ảnh từng món trong đơn (rồng, acc, trái…) để nhìn là biết con nào cần giao; bấm để phóng to
+      orderThumbsHtml(o) {
+        const pool = [...(this._adminProducts || []), ...StorageModule.getProducts()];
+        const list = (o.items || []).map(i => {
+          const p = pool.find(x => String(x.id) === String(i.id));
+          const img = i.img || (p && (p.imageUrl || p.image_url)) || '';
+          return { i, img };
+        }).filter(x => x.img && x.i.category !== 'social');
+        if (!list.length) return '';
+        const big = list.some(x => x.i.category === 'dragon');
+        return `<div class="ord-thumbs ${big ? 'ord-big' : ''}">${list.map(({ i, img }) => {
+          const code = i.category === 'dragon' ? (String(i.dragonCode || '').trim() || this.getOrderItemLabel(i).replace(/\s*\(x\d+\)$/, '')) : '';
+          const cap = (code ? code + ' · ' : '') + (i.name || '') + (Number(i.qty) > 1 ? ` ×${i.qty}` : '');
+          return `<button type="button" onclick="ImgZoom.open(this.dataset.src, this.dataset.cap)" data-src="${escHtml(img)}" data-cap="${escHtml(cap)}"><img src="${escHtml(window.imgOpt ? imgOpt(img, 360) : img)}" data-orig="${escHtml(img)}" onerror="imgFallback(this)" loading="lazy" referrerpolicy="no-referrer" alt=""><span>${escHtml(cap)}</span></button>`;
+        }).join('')}</div>`;
+      },
       orderCardHtml(o) {
         return `
           <div class="spn-ord p-4 rounded-2xl bg-[#071121] border border-purple-700/40 space-y-3">
@@ -4202,6 +4227,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
               </div>
             </div>
             <div class="text-xs text-slate-300">Sản phẩm: ${escHtml(o.items.map(i => this.getOrderItemLabel(i)).join(', '))}</div>
+            ${this.orderThumbsHtml(o)}
             <div class="flex flex-wrap gap-2 rounded-xl bg-purple-950/40 border border-purple-700/30 p-3">
               ${(o.items || []).some(i => i.category === 'social' || i.targetUrl) ? `<button onclick="AdminModule.copySocialOrderLink('${o.id}')" class="px-3 py-2 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-bold">🔗 Sao chép link khách đặt</button>` : `<button onclick="AdminModule.copyOrderRobloxUser('${o.id}')" class="px-3 py-2 rounded-lg bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold">📋 Sao chép User Game để kết bạn</button>`}
             </div>
@@ -4882,13 +4908,21 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
 
       /* ---------- Thống kê kho ---------- */
       async renderStatsAdmin(area) {
+        const seq = this._statSeq = (this._statSeq || 0) + 1;
+        const stale = () => this.currentTab !== 'stats' || seq !== this._statSeq;
         area.innerHTML = '<div class="p-5 text-center text-sm text-purple-200">⏳ Đang tính thống kê…</div>';
-        let products = [], ff = [];
+        let products = [], ff = [], orders = [], pendTopups = 0;
         if (supabaseClient) {
-          const r = await supabaseClient.from('products').select('id,category,price,stock,active,promo_active,promo_percent');
+          const since = new Date(Date.now() - 30 * 864e5).toISOString();
+          const [r, f, o, t] = await Promise.all([
+            supabaseClient.from('products').select('id,name,category,price,stock,active,reserved,promo_active,promo_percent'),
+            supabaseClient.from('spn_free_fire_accounts').select('type,price,enabled').then(x => x, () => ({ data: [] })),
+            supabaseClient.from('orders').select('total_paid,status,created_at,items').gte('created_at', since).limit(5000),
+            supabaseClient.from('topups').select('id', { count: 'exact', head: true }).eq('status', 'pending')
+          ]);
+          if (stale()) return;
           if (r.error) { area.innerHTML = `<div class="p-5 text-rose-300 text-sm">${this.inventoryEsc(r.error.message)}</div>`; return; }
-          products = r.data || [];
-          try { const f = await supabaseClient.from('spn_free_fire_accounts').select('type,price,enabled'); ff = f.data || []; } catch (_) {}
+          products = r.data || []; ff = (f && f.data) || []; orders = (o && o.data) || []; pendTopups = (t && t.count) || 0;
         }
         const fmt = n => UIHelperModule.formatMoney(Number(n) || 0);
         const groups = [
@@ -4917,7 +4951,52 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         const ffValue = ffSale.reduce((a, x) => a + (Number(x.price) || 0), 0);
         grandCount += ffSale.length; grandValue += ffValue;
         const ffBlock = `<section class="p-4 rounded-2xl bg-[#071121] border border-purple-700/40"><div class="flex items-center justify-between gap-2"><h3 class="font-black text-amber-300 text-sm">🔥 Free Fire</h3><div class="text-xs text-slate-300">Acc bán: <strong class="text-white">${ffSale.length}</strong> · <strong class="text-emerald-300">${fmt(ffValue)}</strong> · Acc thuê: <strong class="text-white">${ffRent.length}</strong></div></div></section>`;
+        // ---- Doanh thu & đơn hàng (30 ngày) ----
+        const dayKey = d => { const x = new Date(d); return x.getFullYear() + '-' + (x.getMonth() + 1) + '-' + x.getDate(); };
+        const done = orders.filter(x => x.status === 'done' || x.status === 'completed');
+        const now = Date.now(), d0 = new Date(); d0.setHours(0, 0, 0, 0);
+        const revIn = ms => done.filter(x => Date.parse(x.created_at) >= ms).reduce((a, x) => a + (Number(x.total_paid) || 0), 0);
+        const revToday = revIn(d0.getTime()), rev7 = revIn(now - 7 * 864e5), rev30 = revIn(now - 30 * 864e5);
+        const pendingOrders = orders.filter(x => x.status === 'pending').length;
+        const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(d0.getTime() - (13 - i) * 864e5); return { k: dayKey(d), label: `${d.getDate()}/${d.getMonth() + 1}`, v: 0, n: 0 }; });
+        done.forEach(x => { const dd = days.find(d => d.k === dayKey(x.created_at)); if (dd) { dd.v += Number(x.total_paid) || 0; dd.n++; } });
+        const maxDay = Math.max(1, ...days.map(d => d.v));
+        const short = n => n >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + 'tr' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
+        const chart = `<div class="st-chart">${days.map(d => `<div class="st-col" title="${d.label}: ${fmt(d.v)} · ${d.n} đơn"><span class="st-v">${d.v ? short(d.v) : ''}</span><i style="height:${Math.max(d.v ? 4 : 1, d.v / maxDay * 100)}%"></i><span class="st-l">${d.label}</span></div>`).join('')}</div>`;
+        // ---- Bán chạy theo loại (30 ngày) ----
+        const CAT_LABEL = { dragon: '🐉 Rồng', pot: '🧪 Pot', coin: '🪙 Coin', robux: '🟩 Robux', robux_gift: '🎁 Robux gift', acc_robux: '👑 Acc Robux', bf_fruit: '🍎 Trái', bf_skin: '✨ Skin', bf_gamepass: '🎟️ Game Pass', bf_event: '🎉 Sự kiện', bf_account: '👤 Acc BF', bf_bag: '🎁 Túi mù', social: '📣 MXH', freefire: '🔥 Free Fire' };
+        const sold = {};
+        done.forEach(x => (Array.isArray(x.items) ? x.items : []).forEach(it => { const c = String(it.category || 'khác'); const q = Number(it.qty) || 1; (sold[c] = sold[c] || { n: 0, v: 0 }); sold[c].n += q; sold[c].v += (Number(it.price) || 0) * q; }));
+        const soldArr = Object.entries(sold).sort((a, b) => b[1].v - a[1].v).slice(0, 8);
+        const soldMax = Math.max(1, ...soldArr.map(x => x[1].v));
+        const soldHtml = soldArr.length ? soldArr.map(([c, x]) => `<div class="st-bar"><span>${this.inventoryEsc(CAT_LABEL[c] || c)}</span><div><i style="width:${x.v / soldMax * 100}%"></i></div><b>${fmt(x.v)}</b><small>${x.n.toLocaleString('vi-VN')} món</small></div>`).join('') : '<div class="text-xs text-slate-400">Chưa có đơn hoàn tất trong 30 ngày.</div>';
+        // ---- Cảnh báo kho ----
+        const low = products.filter(p => p.active !== false && ['bf_fruit', 'bf_skin'].includes(p.category) && Number(p.stock) > 0 && Number(p.stock) <= 1);
+        const out = products.filter(p => ['bf_fruit', 'bf_skin'].includes(p.category) && !(Number(p.stock) > 0) && !(Number(p.reserved) > 0));
+        const held = products.filter(p => Number(p.reserved) > 0);
+        const hiddenN = products.filter(p => p.active === false).length;
+        const warn = [
+          held.length && `🔒 <b>${held.length}</b> món đang có người đặt, chờ bạn duyệt đơn`,
+          low.length && `⚠️ Sắp hết (còn 1): ${low.slice(0, 6).map(p => this.inventoryEsc(p.name)).join(', ')}${low.length > 6 ? '…' : ''}`,
+          out.length && `⛔ Hết hàng: ${out.slice(0, 6).map(p => this.inventoryEsc(p.name)).join(', ')}${out.length > 6 ? '…' : ''}`,
+          hiddenN && `🙈 ${hiddenN} sản phẩm đang ẩn (đã bán / thiếu TK-MK / tự ẩn)`
+        ].filter(Boolean);
+        const K = (ic, label, val, sub, cls) => `<div class="st-kpi"><div class="st-ic">${ic}</div><div><div class="st-lab">${label}</div><div class="st-val ${cls || ''}">${val}</div>${sub ? `<div class="st-sub">${sub}</div>` : ''}</div></div>`;
         area.innerHTML = `
+          <div class="st-grid">
+            ${K('📦', 'Giá trị hàng tồn', fmt(grandValue), grandCount.toLocaleString('vi-VN') + ' món đang bán', 'text-emerald-300')}
+            ${K('💵', 'Doanh thu hôm nay', fmt(revToday), done.filter(x => Date.parse(x.created_at) >= d0.getTime()).length + ' đơn hoàn tất', 'text-amber-300')}
+            ${K('📈', 'Doanh thu 7 ngày', fmt(rev7), '', 'text-amber-200')}
+            ${K('🗓️', 'Doanh thu 30 ngày', fmt(rev30), done.length + ' đơn hoàn tất', 'text-amber-200')}
+            ${K('⏳', 'Đơn chờ duyệt', pendingOrders, pendingOrders ? 'Vào 📦 Đơn hàng để xử lý' : 'Không có đơn tồn', pendingOrders ? 'text-rose-300' : 'text-white')}
+            ${K('💳', 'Nạp tiền chờ duyệt', pendTopups, '', pendTopups ? 'text-rose-300' : 'text-white')}
+          </div>
+          <section class="st-card"><div class="st-h"><h3>📊 Doanh thu 14 ngày gần nhất</h3><span>đơn đã duyệt</span></div>${chart}</section>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <section class="st-card"><div class="st-h"><h3>🏆 Bán chạy theo loại (30 ngày)</h3></div>${soldHtml}</section>
+            <section class="st-card"><div class="st-h"><h3>🚨 Cần chú ý</h3></div>${warn.length ? `<ul class="st-warn">${warn.map(w => `<li>${w}</li>`).join('')}</ul>` : '<div class="text-xs text-emerald-300">✅ Kho ổn, không có gì cần xử lý.</div>'}</section>
+          </div>
+          <h3 class="text-sm font-black text-white mt-2">📦 Tồn kho chi tiết từng loại</h3>
           <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-900/50 to-cyan-900/40 border border-emerald-500/40">
             <div class="text-xs text-emerald-200 font-bold">TỔNG HÀNG TỒN CỦA SHOP (giá niêm yết, đang bán)</div>
             <div class="mt-1 flex flex-wrap items-end gap-x-6 gap-y-1"><div class="text-2xl sm:text-3xl font-black text-white">${fmt(grandValue)}</div><div class="text-sm text-slate-200">${grandCount.toLocaleString('vi-VN')} món đang có</div></div>
@@ -4943,7 +5022,14 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
               <button type="button" onclick="AdminModule.resetHomeCard('${d.id}')" class="px-3 py-1.5 rounded-lg bg-slate-600 text-white text-xs font-bold">↩ Khôi phục mặc định</button>
             </div></div>`;
         }).join('');
-        area.innerHTML = this.siteConfigHtml() + `<div class="p-4 rounded-2xl bg-[#071121] border border-purple-700/40 text-sm text-slate-300"><strong class="text-amber-300">Quản lý 5 thẻ dịch vụ ở trang chủ</strong><br>Đổi tên, mô tả, link ảnh (https) và chữ trên nút. Lưu xong hiện cho mọi khách trên mọi thiết bị.</div>
+        area.innerHTML = this.siteConfigHtml() + `          <div class="rounded-2xl border border-sky-500/50 bg-[#08152a] p-3 space-y-2">
+            <h4 class="text-xs font-black text-sky-300">🖼️ ẢNH GIỚI THIỆU TRÊN TRANG BLOX FRUITS</h4>
+            <p class="text-[11px] text-slate-400">Ảnh bảng giá hiện ở đầu mục "Game Pass & Prem"; ảnh sự kiện hiện ở đầu mục "Sự kiện". Cả hai cùng hiện ở cuối trang "Tất cả". Để trống = ẩn.</p>
+            <label class="block text-[11px] text-slate-400">Ảnh bảng giá Trái vĩnh viễn & Gamepass<input id="bf-price-image" value="${esc(SiteConfig.bf_price_image || '')}" placeholder="https://i.postimg.cc/..." class="${inp} w-full mt-1"></label>
+            <label class="block text-[11px] text-slate-400">Ảnh sự kiện (Pack · Gacha · Combo)<input id="bf-event-image" value="${esc(SiteConfig.bf_event_image || '')}" placeholder="https://i.postimg.cc/..." class="${inp} w-full mt-1"></label>
+            <button type="button" onclick="AdminModule.saveBfImages()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black">💾 Lưu ảnh giới thiệu</button>
+          </div>
+<div class="p-4 rounded-2xl bg-[#071121] border border-purple-700/40 text-sm text-slate-300"><strong class="text-amber-300">Quản lý 5 thẻ dịch vụ ở trang chủ</strong><br>Đổi tên, mô tả, link ảnh (https) và chữ trên nút. Lưu xong hiện cho mọi khách trên mọi thiết bị.</div>
           <div class="space-y-3">${rows}</div>
           <button type="button" onclick="AdminModule.saveHomeCards()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm">💾 Lưu tất cả thẻ</button>`;
       },
@@ -5006,10 +5092,12 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
       },
 
       /* ---------- Blox Fruits (admin) ---------- */
-      bfAdminHtml(products) {
+      bfAdminHtml(products, part) {
+        part = part === 'pass' ? 'pass' : 'fruit';
+        const CATS = part === 'fruit' ? ['bf_fruit', 'bf_skin'] : ['bf_gamepass', 'bf_event'];
         const esc = v => this.inventoryEsc(v);
         const all = (products || []).filter(p => BF_CATS.includes(String(p.category || '')));
-        const list = all.filter(p => ['bf_fruit', 'bf_skin', 'bf_gamepass', 'bf_event'].includes(p.category));
+        const list = all.filter(p => CATS.includes(p.category));
         const inp = 'bg-[#0f1b31] border border-purple-700/50 rounded-xl p-2.5 text-xs text-white';
         const ta = inp + ' w-full font-mono min-h-[110px]';
         const rate = SiteConfig.bf_robux_rate || 135;
@@ -5029,13 +5117,12 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
               <button type="button" onclick="AdminModule.bfToggle('${id}', ${p.active === false ? 'true' : 'false'})" class="px-3 py-2 rounded-lg bg-slate-600 text-white font-bold">${p.active === false ? '👁 Hiện' : '🙈 Ẩn'}</button>
               <button type="button" onclick="AdminModule.bfDelete('${id}')" class="px-3 py-2 rounded-lg bg-rose-600 text-white font-bold">🗑 Xóa</button>
             </div></div>`;
-        }).join('') : '<div class="text-xs text-slate-400">Chưa có Trái / Game Pass nào.</div>';
+        }).join('') : `<div class="text-xs text-slate-400">Chưa có ${part === 'fruit' ? 'Trái / Skin' : 'Game Pass / Sự kiện'} nào.</div>`;
         const common = (k) => `<input id="bf-${k}-name" placeholder="Tên sản phẩm" class="${inp} w-full"><input id="bf-${k}-image" placeholder="Link ảnh https://... (không bắt buộc)" class="${inp} w-full"><input id="bf-${k}-desc" placeholder="Mô tả ngắn" class="${inp} w-full">`;
         return `<section class="p-4 rounded-2xl bg-[#071121] border border-orange-500/40 space-y-3">
-          <h3 class="text-sm font-black text-orange-300">🍎 BLOX FRUITS</h3>
-          <p class="text-[11px] text-slate-400">Trái: mua sẽ trừ số lượng, hết hàng thì tự ẩn. Game Pass / Prem: chỉ cần nhập số Robux, giá tự tính theo rate. Acc: tự xóa khi Done; thông tin đăng nhập chỉ Admin và người mua thấy.</p>
-
-          <div class="rounded-2xl border border-cyan-500/50 bg-[#08152a] p-3 space-y-2">
+          <h3 class="text-sm font-black text-orange-300">${part === 'fruit' ? '🍎 TRÁI & ✨ SKIN BLOX FRUITS' : '🎟️ GAME PASS · PREM · 🎉 SỰ KIỆN'}</h3>
+          <p class="text-[11px] text-slate-400">${part === 'fruit' ? 'Trái / Skin bán theo số lượng: khách mua sẽ trừ, hết thì hiện "đã có người đặt" tới khi bạn duyệt đơn.' : 'Chỉ cần nhập số Robux, giá tự tính = Robux × rate, làm tròn LÊN tới nghìn. Game Pass không giới hạn số lượng.'}</p>
+${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50 bg-[#08152a] p-3 space-y-2">
             <h4 class="text-xs font-black text-cyan-300">💎 RATE GAME PASS / PREM (giá = Robux × rate, làm tròn LÊN tới nghìn)</h4>
             <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
               1 Robux = <input id="bf-rate-input" type="number" min="1" step="0.1" value="${esc(rate)}" oninput="AdminModule.bfRateExample()" class="${inp} w-24"> đ
@@ -5044,20 +5131,13 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
             <p id="bf-rate-example" class="text-[11px] text-cyan-200">${this.bfRateExampleText(rate)}</p>
           </div>
 
-          <div class="rounded-2xl border border-sky-500/50 bg-[#08152a] p-3 space-y-2">
-            <h4 class="text-xs font-black text-sky-300">🖼️ ẢNH GIỚI THIỆU TRÊN TRANG BLOX FRUITS</h4>
-            <p class="text-[11px] text-slate-400">Ảnh bảng giá hiện ở đầu mục "Game Pass & Prem"; ảnh sự kiện hiện ở đầu mục "Sự kiện". Cả hai cùng hiện ở cuối trang "Tất cả". Để trống = ẩn.</p>
-            <label class="block text-[11px] text-slate-400">Ảnh bảng giá Trái vĩnh viễn & Gamepass<input id="bf-price-image" value="${esc(SiteConfig.bf_price_image || '')}" placeholder="https://i.postimg.cc/..." class="${inp} w-full mt-1"></label>
-            <label class="block text-[11px] text-slate-400">Ảnh sự kiện (Pack · Gacha · Combo)<input id="bf-event-image" value="${esc(SiteConfig.bf_event_image || '')}" placeholder="https://i.postimg.cc/..." class="${inp} w-full mt-1"></label>
-            <button type="button" onclick="AdminModule.saveBfImages()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black">💾 Lưu ảnh giới thiệu</button>
-          </div>
+` : ''}
 
-          ${this.accBagAdminHtml(all)}
 
           <div class="rounded-2xl border border-emerald-500/50 bg-[#08152a] p-3 space-y-3">
-            <h4 class="text-xs font-black text-emerald-300">🖼️ TRÁI / GAME PASS: DÁN LINK ẢNH HÀNG LOẠT → TẠO KHUNG</h4>
+            <h4 class="text-xs font-black text-emerald-300">🖼️ ${part === 'fruit' ? 'TRÁI / SKIN' : 'GAME PASS / SỰ KIỆN'}: DÁN LINK ẢNH HÀNG LOẠT → TẠO KHUNG</h4>
             <div class="flex flex-wrap items-center gap-2">
-              <select id="bf-draft-cat" class="${inp}"><option value="bf_fruit">🍎 Trái</option><option value="bf_skin">✨ Skin trái</option><option value="bf_gamepass">🎟️ Game Pass / Prem</option><option value="bf_event">🎉 Sự kiện (pack / gacha / combo)</option></select>
+              <select id="bf-draft-cat" class="${inp}">${part === 'fruit' ? '<option value="bf_fruit">🍎 Trái</option><option value="bf_skin">✨ Skin trái</option>' : '<option value="bf_gamepass">🎟️ Game Pass / Prem</option><option value="bf_event">🎉 Sự kiện (pack / gacha / combo)</option>'}</select>
               <span class="text-[11px] text-slate-400">Dán mỗi dòng 1 link ảnh https:// (tối đa 100)</span>
             </div>
             <textarea id="bf-draft-links" placeholder="https://i.postimg.cc/abc/1.png&#10;https://i.postimg.cc/abc/2.png" class="${ta}"></textarea>
@@ -5066,34 +5146,32 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           </div>
 
           <details class="rounded-2xl border border-orange-500/40 bg-[#08152a] p-3">
-            <summary class="cursor-pointer text-xs font-black text-orange-200">⚡ THÊM HÀNG LOẠT bằng văn bản (Game Pass / Trái)</summary>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-3">
-              <div class="space-y-2">
+            <summary class="cursor-pointer text-xs font-black text-orange-200">⚡ THÊM HÀNG LOẠT bằng văn bản (${part === 'fruit' ? 'Trái / Skin' : 'Game Pass / Sự kiện'})</summary>
+            <div class="grid grid-cols-1 gap-3 mt-3">
+              ${part === 'pass' ? `<div class="space-y-2">
                 <h4 class="text-xs font-black text-orange-200">🎟️ Game Pass / Prem / 🎉 Sự kiện hàng loạt</h4>
                 <select id="bf-bulk-gp-type" class="${inp} w-full"><option value="bf_gamepass">🎟️ Đăng là Game Pass / Prem</option><option value="bf_event">🎉 Đăng là Sự kiện (pack / gacha / combo)</option></select>
                 <p class="text-[11px] text-slate-400">Mỗi dòng: <code class="text-amber-300">Tên | Robux</code>. Giá tự tính theo rate ${esc(rate)}đ/Robux.</p>
                 <textarea id="bf-bulk-gamepass" placeholder="2x Mastery | 450&#10;Fruit Notifier | 2700&#10;Prem Dragon | 5000" class="${ta}"></textarea>
                 <button type="button" onclick="AdminModule.bfBulkAdd('bf_gamepass')" class="w-full rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-2.5">＋ Thêm hàng loạt Game Pass</button>
-              </div>
-              <div class="space-y-2">
+              </div>` : `<div class="space-y-2">
                 <h4 class="text-xs font-black text-orange-200">🍎 Trái / ✨ Skin hàng loạt</h4>
                 <select id="bf-bulk-fruit-type" class="${inp} w-full"><option value="bf_fruit">🍎 Đăng là Trái thật</option><option value="bf_skin">✨ Đăng là Skin trái</option></select>
                 <p class="text-[11px] text-slate-400">Mỗi dòng: <code class="text-amber-300">Tên | Robux | Giá VNĐ | Số lượng</code></p>
                 <textarea id="bf-bulk-fruit" placeholder="Leopard | 1000 | 120000 | 5&#10;Kitsune | 2000 | 250000 | 2" class="${ta}"></textarea>
-                <button type="button" onclick="AdminModule.bfBulkAdd('bf_fruit')" class="w-full rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-2.5">＋ Thêm hàng loạt Trái</button>
-              </div>
+                <button type="button" onclick="AdminModule.bfBulkAdd('bf_fruit')" class="w-full rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-2.5">＋ Thêm hàng loạt Trái / Skin</button>
+              </div>`}
             </div>
           </details>
 
           <details class="rounded-2xl border border-orange-500/20 bg-[#08152a] p-3">
-            <summary class="cursor-pointer text-xs font-black text-orange-200">➕ Thêm từng cái (Trái / Game Pass)</summary>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-3">
-              <div class="rounded-2xl border border-orange-500/30 bg-[#08152a] p-3 space-y-2"><h4 class="text-xs font-black text-orange-200">🍎 Đăng bán Trái / ✨ Skin</h4><select id="bf-fruit-type" class="${inp} w-full"><option value="bf_fruit">🍎 Trái thật</option><option value="bf_skin">✨ Skin trái</option></select>${common('fruit')}<div class="grid grid-cols-2 gap-2"><input id="bf-fruit-price" inputmode="numeric" placeholder="Giá (VNĐ)" class="${inp}"><input id="bf-fruit-stock" type="number" min="0" placeholder="Số lượng có" class="${inp}"></div><button type="button" onclick="AdminModule.bfAdd('bf_fruit')" class="w-full rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-2.5">＋ Đăng Trái</button></div>
-              <div class="rounded-2xl border border-orange-500/30 bg-[#08152a] p-3 space-y-2"><h4 class="text-xs font-black text-orange-200">🎟️ Đăng bán Game Pass / Prem</h4>${common('gamepass')}<input id="bf-gamepass-robux" type="number" min="1" placeholder="Số Robux (giá tự tính theo rate)" class="${inp} w-full"><button type="button" onclick="AdminModule.bfAdd('bf_gamepass')" class="w-full rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-2.5">＋ Đăng Game Pass</button></div>
+            <summary class="cursor-pointer text-xs font-black text-orange-200">➕ Thêm từng cái (${part === 'fruit' ? 'Trái / Skin' : 'Game Pass'})</summary>
+            <div class="grid grid-cols-1 gap-3 mt-3">
+              ${part === 'fruit' ? `<div class="rounded-2xl border border-orange-500/30 bg-[#08152a] p-3 space-y-2"><h4 class="text-xs font-black text-orange-200">🍎 Đăng bán Trái / ✨ Skin</h4><select id="bf-fruit-type" class="${inp} w-full"><option value="bf_fruit">🍎 Trái thật</option><option value="bf_skin">✨ Skin trái</option></select>${common('fruit')}<div class="grid grid-cols-2 gap-2"><input id="bf-fruit-price" inputmode="numeric" placeholder="Giá (VNĐ)" class="${inp}"><input id="bf-fruit-stock" type="number" min="0" placeholder="Số lượng có" class="${inp}"></div><button type="button" onclick="AdminModule.bfAdd('bf_fruit')" class="w-full rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-2.5">＋ Đăng Trái</button></div>` : `<div class="rounded-2xl border border-orange-500/30 bg-[#08152a] p-3 space-y-2"><h4 class="text-xs font-black text-orange-200">🎟️ Đăng bán Game Pass / Prem</h4>${common('gamepass')}<input id="bf-gamepass-robux" type="number" min="1" placeholder="Số Robux (giá tự tính theo rate)" class="${inp} w-full"><button type="button" onclick="AdminModule.bfAdd('bf_gamepass')" class="w-full rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-2.5">＋ Đăng Game Pass</button></div>`}
             </div>
           </details>
 
-          <div class="flex flex-wrap items-center justify-between gap-2"><h4 class="text-xs font-black text-white">Trái & Game Pass đang quản lý (${list.length})</h4>${list.length ? `<button type="button" onclick="AdminModule.bfSaveAll()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">💾 Lưu tất cả thay đổi</button>` : ''}</div>
+          <div class="flex flex-wrap items-center justify-between gap-2"><h4 class="text-xs font-black text-white">${part === 'fruit' ? 'Trái & Skin' : 'Game Pass & Sự kiện'} đang quản lý (${list.length})</h4>${list.length ? `<button type="button" onclick="AdminModule.bfSaveAll()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">💾 Lưu tất cả thay đổi</button>` : ''}</div>
           <div class="space-y-2">${rows}</div>
         </section>`;
       },
@@ -5785,25 +5863,69 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
       },
 
       async renderProductsAdmin(area) {
-        // Admin fetches all product rows (including inactive/broken-image rows) so they remain manageable.
-        // Tạo bản sao mỗi lần render: lọc/sắp xếp chỉ tác động danh sách tạm,
-        // không bao giờ mutate mảng sản phẩm gốc đang được Storage/Supabase dùng.
+        area = area || document.getElementById('admin-content-area');
+        if (!area) return;
+        const seq = this._prodSeq = (this._prodSeq || 0) + 1;
+        const stale = () => this.currentTab !== 'products' || seq !== this._prodSeq;
+        if (!this._adminProducts) area.innerHTML = '<div class="p-6 text-center text-sm text-purple-200">⏳ Đang tải sản phẩm…</div>';
+        else this.renderProdSection();
         let products = Array.from(StorageModule.getProducts() || []);
         if (supabaseClient && StorageModule.state.profile?.role === 'admin') {
           const { data, error } = await supabaseClient.from('products').select('*').order('created_at', { ascending: false });
           if (!error && data) products = data.map(p => ({ id:p.id, name:p.name||'(Chưa có tên)', category:p.category, price:Number(p.price)||0, desc:p.description||'', badge:p.badge, dragonCode:p.category === 'dragon' && /^#\d+$/.test(String(p.badge||'')) ? p.badge : '', color:p.color, imageUrl:p.image_url||p.imageUrl||p.image||p.imageURL||p.photo_url||'', active:p.active !== false, promoActive:p.promo_active === true, promoPercent:Number(p.promo_percent)||0, stock:p.stock == null ? null : Number(p.stock), reserved:Number(p.reserved)||0, robuxPrice:p.robux_price == null ? null : Number(p.robux_price), details:(p.details && typeof p.details === 'object') ? p.details : {} }));
           else if (error) UIHelperModule.toast('Không tải được toàn bộ sản phẩm Admin: '+error.message, 'error');
         }
+        if (stale()) return;
         this._adminProducts = products;
         await this.loadSecretIds();
-        area.innerHTML = `
-          <div class="p-4 rounded-2xl bg-[#071121] border border-purple-700/40 text-sm text-slate-300">
-            <strong class="text-amber-300">Đăng sản phẩm từ Kho ảnh</strong><br>
-            Nhập ảnh vào Kho, chỉnh tên/mô tả/giá rồi chọn Đăng bán. Xóa sản phẩm là xóa vĩnh viễn khỏi Database. Rồng và Acc sẵn Robux tự xóa khi đơn hoàn tất; POT chỉ xóa thủ công.
-          </div>
-          ${this.bfAdminHtml(products)}
-          ${this.accSecretsAdminHtml(products)}
-          <section class="p-4 rounded-2xl bg-[#071121] border border-amber-500/30 space-y-3">
+        if (stale()) return;
+        this.renderProdSection();
+      },
+      /* ---------- Mục Sản phẩm: chia nhóm, bấm vào nhóm nào chỉ hiện công cụ của nhóm đó ---------- */
+      prodSec: '',
+      PROD_SECS: [
+        ['dragon', '🐉', 'Rồng & POT', 'Dragon Adventures · kho ảnh hàng loạt, đăng bán'],
+        ['fruit', '🍎', 'Trái & Skin', 'Blox Fruits · trái thật, skin trái, số lượng'],
+        ['pass', '🎟️', 'Game Pass · Prem · Sự kiện', 'Blox Fruits · rate Robux, pack, gacha'],
+        ['accbag', '🎁', 'Acc & Túi mù Blox Fruits', 'Acc chơi, phôi túi mù, TK/MK'],
+        ['accrobux', '👑', 'Acc sẵn Robux', 'Kho ảnh acc Roblox + TK/MK giao khách'],
+        ['all', '📋', 'Tất cả sản phẩm & SALE', 'Tìm, xoá, giảm giá từng món / cả loạt']
+      ],
+      prodGo(sec) { this.prodSec = sec || ''; if (sec === 'dragon' || sec === 'accrobux') this.invDefault = sec === 'dragon' ? 'dragon' : 'acc_robux'; this.renderProdSection(); const a = document.getElementById('admin-content-area'); if (a) a.scrollTop = 0; document.getElementById('admin-modal')?.querySelector('.overflow-y-auto')?.scrollTo?.(0, 0); },
+      prodCounts(products) {
+        const c = x => products.filter(p => x.includes(String(p.category || ''))).length;
+        const held = products.filter(p => Number(p.reserved) > 0).length;
+        return { dragon: c(['dragon', 'pot']), fruit: c(['bf_fruit', 'bf_skin']), pass: c(['bf_gamepass', 'bf_event']), accbag: c(['bf_account', 'bf_bag']), accrobux: c(['acc_robux']), all: products.length, held };
+      },
+      renderProdSection() {
+        const area = document.getElementById('admin-content-area');
+        if (!area || this.currentTab !== 'products') return;
+        const products = this._adminProducts || [];
+        const cnt = this.prodCounts(products);
+        const sec = this.prodSec;
+        const nav = `<div class="prod-nav">${[['', '🏠', 'Tất cả mục']].concat(this.PROD_SECS).map(x => `<button type="button" class="${x[0] === sec ? 'on' : ''}" onclick="AdminModule.prodGo('${x[0]}')">${x[1]} ${x[0] ? x[2] : x[2]}${x[0] ? `<small>${cnt[x[0]]}</small>` : ''}</button>`).join('')}</div>`;
+        let body = '';
+        if (!sec) {
+          body = `<div class="prod-hub">${this.PROD_SECS.map(x => `<button type="button" onclick="AdminModule.prodGo('${x[0]}')"><span class="ph-ic">${x[1]}</span><span class="ph-tx"><b>${x[2]}</b><small>${x[3]}</small></span><span class="ph-n">${cnt[x[0]]}</span></button>`).join('')}</div>
+            ${cnt.held ? `<div class="mt-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 p-3 text-xs text-cyan-100">🔒 Có <b>${cnt.held}</b> món đang có người đặt (chờ duyệt đơn). Duyệt hoặc huỷ ở mục 📦 Đơn hàng.</div>` : ''}`;
+        } else if (sec === 'dragon') {
+          body = `<p class="prod-tip">Dán link ảnh rồng / POT vào kho → chỉnh tên, mã, giá → bấm Đăng bán. Rồng tự ẩn khi đơn được duyệt; POT chỉ xoá thủ công.</p>${this.invHtml()}
+            <button type="button" onclick="AdminModule.prodAllFilter='dragon';AdminModule.prodGo('all')" class="mt-3 w-full rounded-xl bg-[#13233e] text-amber-300 font-bold text-xs py-2.5">🐉 Xem / xoá / SALE rồng đang bán →</button>`;
+        } else if (sec === 'fruit') body = this.bfAdminHtml(products, 'fruit');
+        else if (sec === 'pass') body = this.bfAdminHtml(products, 'pass');
+        else if (sec === 'accbag') body = this.accBagAdminHtml(products.filter(p => BF_CATS.includes(String(p.category || ''))));
+        else if (sec === 'accrobux') body = `<p class="prod-tip">Bước 1: thêm ảnh acc vào kho (chọn "Acc Roblox sẵn Robux") và đăng bán. Bước 2: nhập TK/MK cho từng acc ở dưới để giao tự động.</p>${this.invHtml()}${this.accSecretsAdminHtml(products)}`;
+        else if (sec === 'all') body = this.saleHtml(products) + this.dbListHtml(products);
+        area.innerHTML = nav + `<div class="prod-body space-y-4">${body}</div>`;
+        if (document.getElementById('inv-category')) {
+          const sel = document.getElementById('inv-category');
+          if (this.invDefault) { sel.value = this.invDefault; }
+          this.renderInventoryCards(); this.updateBulkUrlCount();
+        }
+        if (sec === 'all' && this.prodAllFilter) { const f = this.prodAllFilter; this.prodAllFilter = ''; try { this.filterAdminSaleProducts(f); } catch (_) {} }
+      },
+      invHtml() {
+        return `<section class="p-4 rounded-2xl bg-[#071121] border border-amber-500/30 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-amber-300">📦 KHO ẢNH HÀNG LOẠT (Rồng / POT)</h3><span id="inv-summary" class="text-xs text-slate-400"></span></div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <select id="inv-category" onchange="AdminModule.inventoryPage=0;AdminModule.renderInventoryCards()" class="bg-[#0f1b31] border border-purple-700/40 rounded-xl px-3 py-2 text-xs text-white"><option value="dragon">🐉 Kho Rồng</option><option value="pot">🧪 Kho POT</option><option value="acc_robux">👑 Acc Roblox sẵn Robux</option></select>
@@ -5814,8 +5936,10 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
             <div id="inv-link-count" class="text-xs text-cyan-200" aria-live="polite">0 link • hợp lệ 0 • trùng 0 • lỗi 0</div>
             <div class="flex flex-wrap gap-2"><button type="button" onclick="AdminModule.importInventoryUrls()" class="rounded-xl bg-amber-500 text-slate-950 font-bold text-xs px-4 py-2">Nhập link vào kho</button><button type="button" onclick="AdminModule.clearInventoryInput()" class="rounded-xl bg-slate-700 text-white font-bold text-xs px-3 py-2">Xóa ô nhập</button><span id="inv-import-msg" class="text-xs text-slate-400 self-center"></span></div>
             <div id="inv-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div><div id="inv-pagination" class="flex justify-center gap-2"></div>
-          </section>
-          <section class="mt-4 rounded-2xl border border-pink-500/40 bg-gradient-to-br from-[#0c182c] to-[#071121] p-4 space-y-3">
+          </section>`;
+      },
+      saleHtml(products) {
+        return `<section class="mt-4 rounded-2xl border border-pink-500/40 bg-gradient-to-br from-[#0c182c] to-[#071121] p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-black text-pink-300">🔥 QUẢN LÝ SALE TỪNG SẢN PHẨM / TỪNG CON RỒNG</h3><p class="text-[11px] text-slate-400 mt-1">Chọn đúng sản phẩm, bật SALE và nhập % giảm. Giá sale tự tính; VIP không áp dụng cộng dồn.</p></div><button onclick="AdminModule.renderProductsAdmin(document.getElementById('admin-content'))" class="px-3 py-2 rounded-xl bg-purple-700 text-white text-xs font-bold">Làm mới</button></div>
             <input id="admin-product-sale-search" oninput="AdminModule.filterAdminSaleProducts()" placeholder="🔎 Tìm tên rồng / mã / ID sản phẩm để chỉnh giảm riêng..." class="w-full bg-[#0f1b31] border border-pink-700/40 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-400" />
             <div class="flex flex-wrap gap-2"><button onclick="AdminModule.filterAdminSaleProducts('dragon')" class="px-3 py-1.5 rounded-lg bg-amber-600/20 text-amber-300 text-xs font-bold">🐉 Chỉ hiện rồng</button><button onclick="AdminModule.filterAdminSaleProducts('all')" class="px-3 py-1.5 rounded-lg bg-purple-700/30 text-purple-200 text-xs font-bold">Tất cả sản phẩm</button></div>
@@ -5824,8 +5948,10 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
               <p class="text-[11px] text-slate-400">Bật và nhập mức giảm chung, sau đó áp dụng cho mọi sản phẩm thuộc danh mục Rồng (category = dragon). Thao tác này ghi đè mức SALE riêng hiện tại của các rồng; sản phẩm POT/dịch vụ khác không bị thay đổi. SALE không cộng dồn VIP.</p>
               <div class="flex flex-wrap items-center gap-2"><label class="text-xs text-amber-200 font-bold"><input id="admin-sale-all-dragons-active" type="checkbox" class="accent-amber-500"> Bật SALE ALL rồng</label><input id="admin-sale-all-dragons-percent" type="number" min="0.1" max="90" step="0.1" placeholder="% giảm chung" class="w-28 bg-[#0f1b31] border border-amber-700/40 rounded-lg px-2 py-2 text-xs text-white"><button onclick="AdminModule.applySaleAllDragons()" class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">⚡ Áp dụng cho tất cả rồng</button><button onclick="AdminModule.disableSaleAllDragons()" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">Tắt SALE toàn bộ rồng</button></div>
             </div>
-          </section>
-          <div class="flex flex-wrap items-center justify-between gap-2 mt-4"><h3 class="text-sm font-black text-white">Sản phẩm trong Database (${products.length})</h3><button onclick="AdminModule.cleanupHiddenStockProducts()" class="rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-bold text-xs px-3 py-2">🧹 Dọn vĩnh viễn Rồng / Acc đã ẩn</button></div>
+          </section>`;
+      },
+      dbListHtml(products) {
+        return `<div class="flex flex-wrap items-center justify-between gap-2 mt-4"><h3 class="text-sm font-black text-white">Sản phẩm trong Database (${products.length})</h3><button onclick="AdminModule.cleanupHiddenStockProducts()" class="rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-bold text-xs px-3 py-2">🧹 Dọn vĩnh viễn Rồng / Acc đã ẩn</button></div>
           <div id="admin-sale-product-list" class="space-y-2">
             ${products.map(p => `
               <div data-admin-sale-product="${this.inventoryEsc(p.id)}" data-admin-sale-category="${this.inventoryEsc(p.category||'')}" data-admin-sale-search="${this.inventoryEsc((p.name+' '+p.badge+' '+p.id).toLowerCase())}" class="p-3 rounded-2xl bg-[#071121] border ${p.promoActive?'border-pink-500/60 shadow-[0_0_16px_#ec489922]':'border-purple-800/40'} flex items-center justify-between gap-2 text-xs">
@@ -5836,10 +5962,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
                 <button onclick="AdminModule.deleteProduct('${this.inventoryEsc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600/20 text-rose-400 hover:bg-rose-600 hover:text-white font-bold shrink-0">Xóa/Ẩn</button>
               </div>
             `).join('')}
-          </div>
-        `;
-        this.renderInventoryCards();
-        this.updateBulkUrlCount();
+          </div>`;
       },
 
       inventoryPage: 0,
@@ -6141,15 +6264,35 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
       },
       deleteManagedService(id) { if(!confirm('Xóa dịch vụ này khỏi trang chủ? Sản phẩm đã đăng thuộc danh mục này vẫn được giữ trong Database.'))return; this.saveManagedServices(this.getManagedServices().filter(x=>x.id!==id)); this.switchTab('services-manager'); UIHelperModule.toast('Đã xóa thẻ dịch vụ.','success'); },
 
+      userSort: 'spent', userFilter: 'all', userLimit: 30,
+      userSetSort(v) { this.userSort = v; this.userLimit = 30; this.renderUsersAdmin(document.getElementById('admin-content-area')); },
+      userSetFilter(v) { this.userFilter = v; this.userLimit = 30; this.renderUsersAdmin(document.getElementById('admin-content-area')); },
+      userMore() { this.userLimit += 30; this.renderUsersAdmin(document.getElementById('admin-content-area')); },
       renderUsersAdmin(area) {
-        const users = StorageModule.getUsers();
+        if (!area) return;
+        const users = StorageModule.getUsers() || [];
         const q = this.userSearchQuery.toLowerCase();
-        const filtered = users.filter(u =>
-          (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || String(u.id || '').toLowerCase().includes(q)
-        );
+        const fOk = u => this.userFilter === 'agent' ? u.agentLevel > 0 : this.userFilter === 'buyer' ? u.totalSpent > 0 : this.userFilter === 'wallet' ? u.balance > 0 : this.userFilter === 'banned' ? u.banned : true;
+        const SORTS = { spent: (a, b) => b.totalSpent - a.totalSpent, balance: (a, b) => b.balance - a.balance, newest: (a, b) => (b.createdAtSort || 0) - (a.createdAtSort || 0), oldest: (a, b) => (a.createdAtSort || 0) - (b.createdAtSort || 0), agent: (a, b) => b.agentLevel - a.agentLevel || b.totalSpent - a.totalSpent, name: (a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'vi') };
+        const all = users.filter(u => (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || String(u.id || '').toLowerCase().includes(q)).filter(fOk).sort(SORTS[this.userSort] || SORTS.spent);
+        const filtered = all.slice(0, this.userLimit);
+        const sum = (arr, k) => arr.reduce((a, u) => a + (Number(u[k]) || 0), 0);
+        const topIds = users.slice().sort(SORTS.spent).filter(u => u.totalSpent > 0).slice(0, 3).map(u => u.id);
+        const medal = id => ['🥇', '🥈', '🥉'][topIds.indexOf(id)] || '';
+        const chip = (k, label, n) => `<button type="button" onclick="AdminModule.userSetFilter('${k}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${this.userFilter === k ? 'bg-amber-500 text-slate-950' : 'bg-[#13233e] text-slate-300'}">${label} <span class="opacity-75">${n}</span></button>`;
+        const kpi = (label, val, cls) => `<div class="rounded-2xl bg-[#071121] border border-purple-700/40 p-3"><div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">${label}</div><div class="mt-1 text-lg font-black ${cls}">${val}</div></div>`;
 
         area.innerHTML = `
-          ${this.agentConfigHtml()}
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${kpi('Thành viên', users.length.toLocaleString('vi-VN'), 'text-white')}
+            ${kpi('Đại lý', users.filter(u => u.agentLevel > 0).length, 'text-orange-300')}
+            ${kpi('Tổng tiền trong ví khách', UIHelperModule.formatMoney(sum(users, 'balance')), 'text-emerald-300')}
+            ${kpi('Tổng khách đã chi', UIHelperModule.formatMoney(sum(users, 'totalSpent')), 'text-amber-300')}
+          </div>
+          <details class="rounded-2xl border border-orange-500/30 bg-[#08152a] p-3"><summary class="cursor-pointer text-xs font-black text-orange-200">🏷️ Cài đặt % giảm giá Đại lý (bấm để mở)</summary><div class="mt-3">${this.agentConfigHtml()}</div></details>
+          <div class="flex flex-wrap gap-2">
+            ${chip('all', 'Tất cả', users.length)}${chip('buyer', '🛒 Đã mua hàng', users.filter(u => u.totalSpent > 0).length)}${chip('wallet', '💰 Còn tiền ví', users.filter(u => u.balance > 0).length)}${chip('agent', '🏷️ Đại lý', users.filter(u => u.agentLevel > 0).length)}${chip('banned', '🚫 Bị ban', users.filter(u => u.banned).length)}
+          </div>
           <div class="flex flex-wrap items-center justify-between gap-3">
             <input
               type="text"
@@ -6158,7 +6301,10 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
               placeholder="🔍 Tìm kiếm tài khoản theo tên hoặc email..."
               class="flex-1 bg-[#071121] border border-purple-700/50 rounded-xl px-3.5 py-2 text-xs text-white"
             />
-            <span class="text-xs font-bold text-purple-300">Tổng: ${filtered.length} tài khoản</span>
+            <select onchange="AdminModule.userSetSort(this.value)" class="bg-[#071121] border border-purple-700/50 rounded-xl px-3 py-2 text-xs text-white">
+              ${[['spent', '💸 Chi tiêu cao nhất'], ['balance', '💰 Số dư ví cao nhất'], ['agent', '🏷️ Cấp đại lý cao nhất'], ['newest', '🆕 Mới đăng ký'], ['oldest', '📅 Lâu năm nhất'], ['name', '🔤 Tên A → Z']].map(o => `<option value="${o[0]}" ${this.userSort === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}
+            </select>
+            <span class="text-xs font-bold text-purple-300">${all.length} tài khoản</span>
           </div>
 
           <div class="space-y-2.5">
@@ -6169,7 +6315,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
                 <div class="p-3.5 rounded-2xl bg-[#071121] border ${u.banned ? 'border-rose-500/60 bg-rose-950/20' : 'border-purple-800/40'} flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div class="space-y-0.5">
                     <div class="flex items-center gap-2">
-                      <strong class="text-white">${escHtml(u.name)}</strong>
+                      ${medal(u.id) ? `<span class="text-base leading-none" title="Top chi tiêu">${medal(u.id)}</span>` : ''}<strong class="text-white">${escHtml(u.name)}</strong>
                       <span class="px-2 py-0.5 rounded text-[10px] ${rank.badgeClass}">${rank.name}</span>
                       ${isAdmin ? '<span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-black text-[10px]">ADMIN</span>' : ''}
                       ${u.agentLevel > 0 ? `<span class="px-2 py-0.5 rounded bg-orange-500 text-white font-black text-[10px]">ĐẠI LÝ CẤP ${u.agentLevel} · -${AgentConfig.tiers[u.agentLevel - 1]}%</span>` : ''}
@@ -6197,6 +6343,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
               `;
             }).join('')}
           </div>
+          ${all.length > filtered.length ? `<div class="text-center"><button type="button" onclick="AdminModule.userMore()" class="px-5 py-2.5 rounded-xl bg-purple-600 text-white font-black text-xs">Xem thêm (${all.length - filtered.length} tài khoản)</button></div>` : ''}
         `;
       },
 
@@ -7226,14 +7373,19 @@ const PromoModule = {
     const st = document.getElementById('pm-status'), out = document.getElementById('pm-out');
     const T = this.THEMES[opts.theme] || this.THEMES.sky;
     // Chia mục theo đúng thứ tự loại đã chọn
-    const order = [];
-    (opts.cats || [opts.cat]).forEach(c => { if (c === 'bf_gamepass') order.push('bf_prem', 'bf_gamepass'); else order.push(c); });
+    // Thứ tự mục cố định, hợp lý: Trái vĩnh viễn → Trái → Skin → Game Pass → Sự kiện → Rồng/Pot → Acc → Túi mù
+    const CANON = ['bf_prem', 'bf_fruit', 'bf_skin', 'bf_gamepass', 'bf_event', 'dragon', 'pot', 'acc_robux', 'bf_account', 'bf_bag', 'freefire'];
+    const picked = new Set((opts.cats || [opts.cat]).flatMap(c => c === 'bf_gamepass' ? ['bf_prem', 'bf_gamepass'] : [c]));
+    const order = CANON.filter(k => picked.has(k));
     const keyOf = it => it.pcat === 'bf_gamepass' && it.prem ? 'bf_prem' : (it.pcat || opts.cat);
     const sections = order.map(k => ({ key: k, name: this.SEC_NAMES[k] || 'SẢN PHẨM', items: items.filter(it => keyOf(it) === k) })).filter(s => s.items.length);
     const W = 1080, pad = 30, gap = 14, headH = 260, secHead = 64, footH = 120, MAXC = 5000;
+    // Cùng 1 ảnh: mọi thẻ cùng loại có CÙNG kích thước (món nhỏ 5 hoặc 6 cột, rồng/acc 3 cột), xếp trái → phải, giá cao → thấp
+    const smallTotal = sections.filter(s => !this.BIG_CATS.includes(s.key)).reduce((a, s) => a + s.items.length, 0);
+    const SMALL_COLS = smallTotal > 30 ? 6 : 5;
     sections.forEach(s => {
       const big = this.BIG_CATS.includes(s.key);
-      s.cols = big ? (s.items.length <= 2 ? 2 : 3) : Math.max(3, Math.min(6, s.items.length));
+      s.cols = big ? 3 : SMALL_COLS;
       s.cw = (W - pad * 2 - gap * (s.cols - 1)) / s.cols;
       s.ch = Math.round(s.cw * (big ? 1.32 : 1.2));
       s.big = big;
@@ -7286,7 +7438,7 @@ const PromoModule = {
           ctx.fillStyle = '#fff'; this.rr(ctx, W - pad - cwid - 4, y + 7, cwid, 34, 17); ctx.fill(); ctx.fillStyle = T.secCnt; ctx.textAlign = 'center'; ctx.fillText(cnt, W - pad - cwid / 2 - 4, y + 32);
         } else if (b.t === 'row') {
           const s = b.s, cw = s.cw, ch = s.ch;
-          const offX = (W - pad * 2 - (b.r.length * cw + (b.r.length - 1) * gap)) / 2;
+          const offX = 0;
           b.r.forEach((it, i) => {
             const x = pad + offX + i * (cw + gap), yy = y;
             const hot = it.price === top && items.length > 3;
@@ -7305,6 +7457,7 @@ const PromoModule = {
             } else { ctx.font = F(400, s.big ? 80 : 54); ctx.textAlign = 'center'; ctx.fillText(it.prem || it.pcat === 'bf_fruit' ? '🍎' : it.pcat === 'bf_skin' ? '✨' : it.pcat === 'bf_event' ? '🎁' : it.pcat === 'dragon' ? '🐉' : it.pcat === 'bf_bag' ? '🎁' : '🎮', ix + iw / 2, iy + ih / 2 + (s.big ? 28 : 20)); }
             ctx.restore();
             if (hot) { ctx.font = F(400, 30); ctx.textAlign = 'center'; ctx.fillText('👑', x + cw / 2, yy + 30); }
+            { const no = String(s.items.indexOf(it) + 1); ctx.font = F(900, s.big ? 18 : 15); ctx.textAlign = 'center'; const r0 = s.big ? 17 : 14; const cx = s.big ? x + cw - 24 : x + 20, cy = s.big ? yy + 66 : yy + 20; ctx.fillStyle = T.sec[0]; ctx.beginPath(); ctx.arc(cx, cy, r0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(no, cx, cy + (s.big ? 6 : 5)); }
             if (s.big && it.badge) { ctx.font = F(900, 20); ctx.textAlign = 'left'; const bw = ctx.measureText(it.badge).width + 22; ctx.fillStyle = 'rgba(0,0,0,.78)'; this.rr(ctx, x + 14, yy + 14, bw, 34, 10); ctx.fill(); ctx.fillStyle = '#fcd34d'; ctx.fillText(it.badge, x + 25, yy + 38); }
             if (it.pct) { ctx.font = F(900, 20); ctx.textAlign = 'left'; const t = `-${it.pct}%`, bw = ctx.measureText(t).width + 20; ctx.fillStyle = '#db2777'; this.rr(ctx, x + cw - bw - 12, yy + 12, bw, 32, 10); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(t, x + cw - bw - 2, yy + 35); }
             ctx.textAlign = 'center';
@@ -7460,6 +7613,325 @@ const ThemeModule = {
   init() { this.apply(this.get()); }
 };
 document.addEventListener('DOMContentLoaded', () => ThemeModule.init());
+</script>
+<!-- ============ 🔐 Mã 2FA 6 số (TOTP) tự đổi mỗi 30 giây ============ -->
+<script>
+(function () {
+  // Nhận khoá 2FA dạng chữ (base32) hoặc link otpauth://. Không phải khoá thì trả về ''.
+  function totpSecret(raw) {
+    let s = String(raw || '').trim();
+    const m = s.match(/^otpauth:\/\/[^?]*\?(.*)$/i);
+    if (m) { const p = new URLSearchParams(m[1]); s = p.get('secret') || ''; }
+    s = s.replace(/[\s-]/g, '').replace(/=+$/, '').toUpperCase();
+    return /^[A-Z2-7]{16,128}$/.test(s) ? s : '';
+  }
+  function b32(s) {
+    const al = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits = 0, val = 0; const out = [];
+    for (const ch of s) { val = (val << 5) | al.indexOf(ch); bits += 5; if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; } }
+    return new Uint8Array(out);
+  }
+  const keyCache = new Map();
+  async function totp(secret, t) {
+    if (!(window.crypto && crypto.subtle)) return '';
+    let key = keyCache.get(secret);
+    if (!key) { key = await crypto.subtle.importKey('raw', b32(secret), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']); keyCache.set(secret, key); }
+    const ctr = Math.floor((t || Date.now()) / 30000); const buf = new ArrayBuffer(8); const dv = new DataView(buf);
+    dv.setUint32(0, Math.floor(ctr / 4294967296)); dv.setUint32(4, ctr >>> 0);
+    const h = new Uint8Array(await crypto.subtle.sign('HMAC', key, buf)); const o = h[h.length - 1] & 15;
+    const n = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+    return String(n % 1e6).padStart(6, '0');
+  }
+  let lastStep = -1;
+  async function tick() {
+    const els = document.querySelectorAll('[data-totp]'); if (!els.length) return;
+    const now = Date.now(), step = Math.floor(now / 30000), left = 30 - Math.floor((now / 1000) % 30);
+    for (const el of els) {
+      const box = el.closest('.totp-box');
+      if (step !== lastStep || !el.dataset.code) { try { const c = await totp(el.dataset.totp, now); el.dataset.code = c; el.textContent = c ? c.slice(0, 3) + ' ' + c.slice(3) : 'Không tạo được mã'; } catch (_) { el.textContent = 'Không tạo được mã'; } }
+      if (box) { const l = box.querySelector('.totp-left'); if (l) l.textContent = left + 's'; const bar = box.querySelector('.totp-bar i'); if (bar) bar.style.width = (left / 30 * 100) + '%'; box.classList.toggle('totp-soon', left <= 5); }
+    }
+    lastStep = step;
+  }
+  setInterval(tick, 1000);
+  window.SPNTotp = {
+    secret: totpSecret,
+    html(raw, esc) {
+      const s = totpSecret(raw); if (!s) return '';
+      return `<div class="totp-box"><div class="totp-top"><span>🔐 Mã 2FA 6 số <small>(tự đổi mỗi 30 giây)</small></span><span class="totp-left">30s</span></div>
+        <div class="totp-row"><b data-totp="${esc(s)}">--- ---</b><button type="button" onclick="SPNTotp.copy(this)">📋 Sao chép mã</button></div>
+        <div class="totp-bar"><i></i></div></div>`;
+    },
+    async copy(btn) {
+      const el = btn.closest('.totp-box')?.querySelector('[data-totp]'); if (!el) return;
+      const c = el.dataset.code || await totp(el.dataset.totp);
+      try { await navigator.clipboard.writeText(c); } catch (_) { const t = document.createElement('textarea'); t.value = c; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); }
+      const o = btn.textContent; btn.textContent = '✅ Đã chép ' + c; setTimeout(() => { btn.textContent = o; }, 1500);
+    },
+    tick, code: totp
+  };
+})();
+</script>
+<style id="spn-totp">
+.totp-box{border-radius:14px;border:1px solid rgba(52,211,153,.55);background:linear-gradient(135deg,rgba(6,78,59,.55),rgba(8,47,73,.55));padding:10px 12px}
+.totp-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:#a7f3d0}
+.totp-top small{font-weight:600;color:#6ee7b7}
+.totp-left{font-variant-numeric:tabular-nums;color:#fff;background:rgba(0,0,0,.3);padding:1px 8px;border-radius:999px}
+.totp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.totp-row b{font-size:28px;font-weight:900;letter-spacing:3px;color:#fff;font-variant-numeric:tabular-nums}
+.totp-row button{flex-shrink:0;padding:8px 12px;border-radius:10px;background:#10b981;color:#fff;font-size:12px;font-weight:900}
+.totp-bar{height:4px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:8px;overflow:hidden}
+.totp-bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#22d3ee);transition:width 1s linear}
+.totp-soon .totp-row b{color:#fca5a5}.totp-soon .totp-bar i{background:#f87171}
+</style>
+
+<!-- ============ 🎡 Vòng quay tích điểm ============ -->
+<style id="spn-wheel">
+#wheel-modal{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 20%,#3b0764 0%,#0b0620 60%,#05030f 100%);overflow-y:auto;-webkit-overflow-scrolling:touch;color:#fff}
+#wheel-modal .wm-box{max-width:460px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px 40px}
+#wheel-modal .wm-top{display:flex;align-items:center;justify-content:space-between}
+#wheel-modal .wm-top h2{font-size:20px;font-weight:900;background:linear-gradient(90deg,#fde68a,#f9a8d4,#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+#wheel-modal .wm-x{padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800}
+#wheel-modal .wm-stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#wheel-modal .wm-stat div{border-radius:16px;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);text-align:center}
+#wheel-modal .wm-stat b{display:block;font-size:26px;font-weight:900;color:#fde68a}
+#wheel-modal .wm-stat span{font-size:11px;color:#c4b5fd;font-weight:700}
+#wheel-modal .wm-prog{margin-top:8px;font-size:12px;color:#ddd6fe;font-weight:700}
+#wheel-modal .wm-prog .bar{height:8px;border-radius:8px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}
+#wheel-modal .wm-prog .bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ec4899,#8b5cf6);border-radius:8px}
+#wheel-modal .wm-stage{position:relative;width:min(88vw,380px);aspect-ratio:1;margin:22px auto 8px}
+#wheel-modal .wm-glow{position:absolute;inset:-6%;border-radius:50%;background:conic-gradient(from 0deg,#f59e0b,#ec4899,#8b5cf6,#22d3ee,#f59e0b);filter:blur(22px);opacity:.55;animation:wmSpinGlow 8s linear infinite}
+@keyframes wmSpinGlow{to{transform:rotate(360deg)}}
+#wheel-modal .wm-rim{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#7c2d12 58%,#fbbf24 60%,#b45309 66%,#fde68a 69%,#92400e 72%);box-shadow:0 0 0 4px #451a03,0 18px 50px rgba(0,0,0,.6)}
+#wheel-modal .wm-lights{position:absolute;inset:0}
+#wheel-modal .wm-lights i{position:absolute;width:3.2%;height:3.2%;border-radius:50%;background:#fff7d6;box-shadow:0 0 8px 2px #fde68a;transform:translate(-50%,-50%);animation:wmBlink 1s steps(1) infinite}
+#wheel-modal .wm-lights i:nth-child(odd){animation-delay:.5s}
+@keyframes wmBlink{50%{background:#f59e0b;box-shadow:0 0 4px 1px #b45309}}
+#wheel-modal .wm-spin .wm-lights i{animation-duration:.25s}
+#wheel-modal .wm-wheel{position:absolute;inset:7.5%;border-radius:50%;transition:transform 6s cubic-bezier(.12,.72,.08,1);will-change:transform}
+#wheel-modal .wm-wheel svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 2px rgba(0,0,0,.4))}
+#wheel-modal .wm-ptr{position:absolute;left:50%;top:-3%;width:13%;transform:translateX(-50%);z-index:3;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+#wheel-modal .wm-hub{position:absolute;left:50%;top:50%;width:25%;height:25%;transform:translate(-50%,-50%);border-radius:50%;z-index:4;border:none;background:radial-gradient(circle at 35% 30%,#fef3c7,#f59e0b 45%,#b45309 80%);box-shadow:0 0 0 5px #451a03,0 0 0 9px #fbbf24,0 8px 20px rgba(0,0,0,.6),inset 0 -6px 10px rgba(0,0,0,.25);color:#451a03;font-weight:900;font-size:clamp(14px,4.2vw,19px);line-height:1.05;touch-action:manipulation}
+#wheel-modal .wm-hub small{display:block;font-size:.55em;font-weight:800}
+#wheel-modal .wm-hub:disabled{filter:grayscale(.6) brightness(.8)}
+#wheel-modal .wm-hub:not(:disabled){animation:wmPulse 1.4s ease-in-out infinite}
+@keyframes wmPulse{50%{transform:translate(-50%,-50%) scale(1.07)}}
+#wheel-modal .wm-go{display:block;width:100%;margin-top:10px;padding:14px;border-radius:18px;font-size:17px;font-weight:900;color:#1c1917;background:linear-gradient(90deg,#fde68a,#f59e0b,#f472b6);box-shadow:0 10px 30px rgba(245,158,11,.35)}
+#wheel-modal .wm-go:disabled{opacity:.5}
+#wheel-modal .wm-card{margin-top:12px;border-radius:18px;padding:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+#wheel-modal .wm-card h3{font-size:13px;font-weight:900;color:#fde68a;margin-bottom:6px}
+#wheel-modal .wm-card li{font-size:12px;color:#e9d5ff;display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+#wheel-modal .wm-card p{font-size:12px;color:#ddd6fe;line-height:1.5}
+#wheel-modal .wm-res{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:20px}
+#wheel-modal .wm-res > div{max-width:340px;width:100%;border-radius:24px;padding:22px 18px;text-align:center;background:linear-gradient(160deg,#4c1d95,#1e1b4b);border:2px solid #fbbf24;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:wmPop .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes wmPop{from{transform:scale(.6);opacity:0}}
+#wheel-modal .wm-res .big{font-size:44px}
+#wheel-modal .wm-res b{display:block;font-size:30px;font-weight:900;color:#fde68a;margin:6px 0}
+#wheel-modal .wm-res p{font-size:13px;color:#e9d5ff}
+#wheel-modal .wm-res button{margin-top:14px;padding:11px 26px;border-radius:14px;background:#f59e0b;color:#1c1917;font-weight:900}
+#wheel-modal .wm-conf{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+#wheel-modal .wm-conf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:wmFall linear forwards}
+@keyframes wmFall{to{transform:translateY(110vh) rotate(720deg)}}
+#wheel-modal .wm-adm input{width:100%;background:#0f0a24;border:1px solid rgba(167,139,250,.4);border-radius:10px;padding:7px;color:#fff;font-size:12px}
+#wheel-modal .wm-adm .row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.wheel-entry{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:12px 14px;border-radius:20px;text-align:left;color:#fff;background:linear-gradient(110deg,#7c3aed,#db2777 55%,#f59e0b);box-shadow:0 10px 30px rgba(219,39,119,.3);position:relative;overflow:hidden}
+.wheel-entry::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.25) 45%,transparent 60%);animation:weShine 3s ease-in-out infinite}
+@keyframes weShine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.wheel-entry .we-ic{font-size:34px;animation:wmSpinGlow 6s linear infinite;display:inline-block}
+.wheel-entry b{display:block;font-size:15px;font-weight:900}
+.wheel-entry small{font-size:11.5px;font-weight:700;color:#fde68a}
+.wheel-entry .we-n{margin-left:auto;flex-shrink:0;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.28);font-size:12px;font-weight:900}
+#admin-modal .prod-nav{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;position:sticky;top:0;z-index:5;background:#0b162a}
+#admin-modal .prod-nav::-webkit-scrollbar{display:none}
+#admin-modal .prod-nav button{flex:0 0 auto;padding:8px 11px;border-radius:12px;background:#13233e;color:#cbd5e1;font-size:12px;font-weight:800;white-space:nowrap;touch-action:manipulation}
+#admin-modal .prod-nav button.on{background:#f59e0b;color:#0f172a}
+#admin-modal .prod-nav small{margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.25);font-size:10px}
+#admin-modal .prod-hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+#admin-modal .prod-hub button{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;text-align:left;background:linear-gradient(135deg,#0f1d36,#0a1426);border:1px solid rgba(129,140,248,.3);touch-action:manipulation}
+#admin-modal .prod-hub button:active{transform:scale(.98)}
+#admin-modal .prod-hub .ph-ic{font-size:30px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:rgba(245,158,11,.12)}
+#admin-modal .prod-hub .ph-tx{flex:1;min-width:0}
+#admin-modal .prod-hub b{display:block;color:#fff;font-size:14px;font-weight:900}
+#admin-modal .prod-hub small{display:block;color:#94a3b8;font-size:11px;margin-top:2px}
+#admin-modal .prod-hub .ph-n{font-size:18px;font-weight:900;color:#fbbf24}
+@media(max-width:639px){
+#admin-tabbar{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+#admin-tabbar::-webkit-scrollbar{display:none}
+#admin-tabbar > div{display:contents}
+#admin-tabbar > div > span{display:none!important}
+#admin-tabbar .admin-tab-btn{flex:0 0 auto;white-space:nowrap;touch-action:manipulation}
+#admin-modal .st-ic{display:none!important}
+#admin-modal .st-col:nth-child(even) .st-l{visibility:hidden}
+}
+#admin-tabbar .admin-tab-btn{touch-action:manipulation}
+#admin-modal .st-val{white-space:nowrap;font-size:clamp(15px,4.6vw,20px)}
+#admin-modal .st-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:900px){#admin-modal .st-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#admin-modal .st-kpi{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:18px;background:linear-gradient(140deg,#0f1d36,#0a1426);border:1px solid rgba(129,140,248,.28)}
+#admin-modal .st-ic{font-size:22px;width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.06)}
+#admin-modal .st-lab{font-size:10.5px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.3px}
+#admin-modal .st-val{font-size:18px;font-weight:900;color:#fff;line-height:1.25;word-break:break-word}
+#admin-modal .st-sub{font-size:11px;color:#64748b;margin-top:1px}
+#admin-modal .st-card{padding:14px;border-radius:18px;background:#071121;border:1px solid rgba(129,140,248,.25)}
+#admin-modal .st-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#admin-modal .st-h h3{font-size:13px;font-weight:900;color:#fbbf24}
+#admin-modal .st-h span{font-size:11px;color:#64748b}
+#admin-modal .st-chart{display:flex;align-items:flex-end;gap:4px;height:170px}
+#admin-modal .st-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+#admin-modal .st-col i{display:block;width:100%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#fbbf24,#f97316)}
+#admin-modal .st-v{font-size:9px;font-weight:800;color:#fde68a;margin-bottom:2px;white-space:nowrap}
+#admin-modal .st-l{font-size:9px;color:#64748b;margin-top:4px;white-space:nowrap}
+#admin-modal .st-bar{display:grid;grid-template-columns:92px 1fr auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;margin-bottom:8px;font-size:12px}
+#admin-modal .st-bar span{color:#e2e8f0;font-weight:700;grid-row:1/3}
+#admin-modal .st-bar div{height:10px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+#admin-modal .st-bar div i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#22d3ee,#6366f1)}
+#admin-modal .st-bar b{color:#fff;font-weight:900;font-size:12px}
+#admin-modal .st-bar small{grid-column:2/4;color:#64748b;font-size:10.5px}
+#admin-modal .st-warn{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#e2e8f0}
+#admin-modal .st-warn li{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04)}
+#admin-modal .prod-tip{font-size:12px;color:#94a3b8;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+</style>
+<script>
+const WheelModule = {
+  st: null, busy: false, rot: 0,
+  // 10 ô: xen kẽ giải thưởng và "Chúc may mắn". Ô 0 ở đỉnh, đi theo chiều kim đồng hồ.
+  SEGS: [5000, 0, 20000, 0, 100000, 0, 10000, 0, 50000, 0],
+  COLORS: [['#f59e0b', '#b45309'], ['#4c1d95', '#2e1065'], ['#ec4899', '#9d174d'], ['#312e81', '#1e1b4b'], ['#facc15', '#ca8a04'], ['#4c1d95', '#2e1065'], ['#22d3ee', '#0e7490'], ['#312e81', '#1e1b4b'], ['#a855f7', '#6b21a8'], ['#4c1d95', '#2e1065']],
+  k(n) { return n >= 1000 ? (n / 1000).toLocaleString('vi-VN') + 'K' : String(n); },
+  svg() {
+    const N = this.SEGS.length, R = 100, a = 2 * Math.PI / N;
+    const pt = (ang, r) => [R + r * Math.sin(ang), R - r * Math.cos(ang)];
+    let defs = '', body = '';
+    this.SEGS.forEach((v, i) => {
+      const a0 = i * a - a / 2, a1 = a0 + a, [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R);
+      const [c0, c1] = this.COLORS[i];
+      defs += `<radialGradient id="wg${i}" cx="100" cy="100" r="100" gradientUnits="userSpaceOnUse"><stop offset="25%" stop-color="${c1}"/><stop offset="100%" stop-color="${c0}"/></radialGradient>`;
+      body += `<path d="M100,100 L${x0.toFixed(2)},${y0.toFixed(2)} A100,100 0 0,1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="url(#wg${i})" stroke="#fde68a" stroke-width="1.2"/>`;
+      const deg = i * 360 / N;
+      if (v > 0) body += `<g transform="rotate(${deg} 100 100)"><text x="100" y="30" text-anchor="middle" font-family="Inter,Arial" font-weight="900" style="font-size:15px" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="2.5" paint-order="stroke">${this.k(v)}</text><text x="100" y="46" style="text-anchor:middle;font-size:13px">${v >= 100000 ? '💎' : v >= 50000 ? '🏆' : v >= 20000 ? '🎁' : '💰'}</text></g>`;
+      else body += `<g transform="rotate(${deg} 100 100)"><text x="100" y="28" style="text-anchor:middle;font-size:13px">🍀</text><text x="100" y="42" text-anchor="middle" font-family="Inter,Arial" font-weight="900" style="font-size:7px" fill="#e9d5ff">MAY MẮN</text></g>`;
+    });
+    return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${body}<circle cx="100" cy="100" r="99" fill="none" stroke="#fde68a" stroke-width="2"/></svg>`;
+  },
+  money(n) { return UIHelperModule.formatMoney(n); },
+  async open() {
+    document.getElementById('wheel-modal')?.remove();
+    const m = document.createElement('div'); m.id = 'wheel-modal';
+    const lights = Array.from({ length: 24 }, (_, i) => { const ang = i / 24 * 2 * Math.PI; return `<i style="left:${50 + 46.2 * Math.sin(ang)}%;top:${50 - 46.2 * Math.cos(ang)}%"></i>`; }).join('');
+    m.innerHTML = `<div class="wm-box">
+      <div class="wm-top"><h2>🎡 VÒNG QUAY TÍCH ĐIỂM</h2><button type="button" class="wm-x" onclick="WheelModule.close()">✕</button></div>
+      <div class="wm-stat"><div><b id="wm-avail">-</b><span>LƯỢT QUAY CỦA BẠN</span></div><div><b id="wm-spent" style="font-size:18px;line-height:31px">-</b><span>ĐÃ CHI TỪ KHI MỞ</span></div></div>
+      <div class="wm-prog" id="wm-prog"></div>
+      <div class="wm-stage" id="wm-stage"><div class="wm-glow"></div><div class="wm-rim"></div><div class="wm-lights">${lights}</div>
+        <div class="wm-wheel" id="wm-wheel">${this.svg()}</div>
+        <svg class="wm-ptr" viewBox="0 0 40 52"><defs><linearGradient id="wpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#dc2626"/></linearGradient></defs><path d="M20 50 L4 14 A17 17 0 1 1 36 14 Z" fill="url(#wpg)" stroke="#7f1d1d" stroke-width="2.5"/><circle cx="20" cy="16" r="6" fill="#fff"/></svg>
+        <button type="button" class="wm-hub" id="wm-hub" onclick="WheelModule.spin()">QUAY<small>NGAY</small></button>
+      </div>
+      <button type="button" class="wm-go" id="wm-go" onclick="WheelModule.spin()">🎯 QUAY NGAY</button>
+      <div class="wm-card"><h3>📜 Thể lệ</h3><p id="wm-rule">Đang tải…</p></div>
+      <div class="wm-card"><h3>🎁 Giải thưởng & tỷ lệ trúng</h3><ul id="wm-odds"></ul></div>
+      <div class="wm-card"><h3>🏆 Vừa trúng gần đây</h3><ul id="wm-win"></ul></div>
+      <div class="wm-card"><h3>🕘 Lịch sử quay của bạn</h3><ul id="wm-hist"></ul></div>
+      <div id="wm-admin"></div>
+    </div>`;
+    document.body.appendChild(m); document.body.style.overflow = 'hidden';
+    this.rot = 0;
+    await this.load();
+  },
+  close() { document.getElementById('wheel-modal')?.remove(); document.body.style.overflow = ''; },
+  async load() {
+    if (!supabaseClient && window.SupabaseReady) { try { await window.SupabaseReady; } catch (_) {} }
+    if (!supabaseClient) { document.getElementById('wm-rule').textContent = 'Không kết nối được máy chủ, thử lại sau.'; return; }
+    const { data, error } = await supabaseClient.rpc('spn_wheel_status');
+    if (error) { document.getElementById('wm-rule').textContent = 'Lỗi: ' + error.message; return; }
+    this.st = data; this.paint();
+  },
+  paint() {
+    const s = this.st; if (!s || !document.getElementById('wheel-modal')) return;
+    const $ = id => document.getElementById(id);
+    const d = new Date(s.start_at);
+    $('wm-avail').textContent = s.logged_in ? s.available : '–';
+    $('wm-spent').textContent = s.logged_in ? this.money(s.spent) : 'Chưa đăng nhập';
+    const pct = Math.max(0, Math.min(100, 100 - s.next_need / s.per_spend * 100));
+    $('wm-prog').innerHTML = s.logged_in ? `Chi thêm <b style="color:#fde68a">${this.money(s.next_need)}</b> nữa để nhận thêm 1 lượt<div class="bar"><i style="width:${pct}%"></i></div>` : '🔑 Đăng nhập để xem lượt quay của bạn.';
+    $('wm-rule').innerHTML = `• Cứ mỗi <b>${this.money(s.per_spend)}</b> tiền đơn hàng <b>đã được shop duyệt</b> (tính từ ${d.toLocaleDateString('vi-VN')}) bạn nhận <b>1 lượt quay miễn phí</b>.<br>• Tiền trúng được <b>cộng thẳng vào số dư</b> để mua hàng trên web.<br>• Đơn bị huỷ / hoàn tiền không tính lượt.${s.enabled ? '' : '<br><b style="color:#fca5a5">⏸ Vòng quay đang tạm dừng.</b>'}`;
+    $('wm-odds').innerHTML = (s.prizes || []).slice().sort((a, b) => b.amount - a.amount).map(p => `<li><span>${p.amount > 0 ? '💰 ' + this.money(p.amount) : '🍀 Chúc bạn may mắn lần sau'}</span><b>${Number(p.pct).toLocaleString('vi-VN', { maximumFractionDigits: 4 })}%</b></li>`).join('');
+    $('wm-win').innerHTML = (s.winners || []).length ? s.winners.map(w => `<li><span>${escHtml(w.name)}</span><b style="color:#fde68a">+${this.money(w.amount)}</b></li>`).join('') : '<li><span>Chưa có ai trúng, bạn có thể là người đầu tiên!</span></li>';
+    $('wm-hist').innerHTML = (s.history || []).length ? s.history.map(h => `<li><span>${new Date(h.at).toLocaleString('vi-VN')}</span><b>${h.amount > 0 ? '+' + this.money(h.amount) : 'May mắn lần sau'}</b></li>`).join('') : '<li><span>Chưa quay lần nào.</span></li>';
+    const can = s.logged_in && s.enabled && s.available > 0 && !this.busy;
+    $('wm-go').disabled = $('wm-hub').disabled = !can && s.logged_in;
+    $('wm-go').textContent = !s.logged_in ? '🔑 Đăng nhập để quay' : s.available > 0 ? `🎯 QUAY NGAY (còn ${s.available} lượt)` : '⏳ Chưa có lượt quay';
+    this.paintAdmin();
+  },
+  paintAdmin() {
+    const u = AuthModule.getCurrentUser(), box = document.getElementById('wm-admin');
+    if (!box || !u || u.role !== 'admin') return;
+    const s = this.st;
+    box.innerHTML = `<div class="wm-card wm-adm"><h3>⚙️ Cài đặt vòng quay (chỉ Admin thấy)</h3>
+      <div class="row"><label style="font-size:12px">Số tiền / 1 lượt<input id="wa-per" type="number" min="1000" step="1000" value="${s.per_spend}"></label>
+      <label style="font-size:12px">Trạng thái<select id="wa-on" style="width:100%;background:#0f0a24;border:1px solid rgba(167,139,250,.4);border-radius:10px;padding:7px;color:#fff;font-size:12px"><option value="1" ${s.enabled ? 'selected' : ''}>Đang mở</option><option value="0" ${s.enabled ? '' : 'selected'}>Tạm dừng</option></select></label></div>
+      <p style="margin-top:8px">Tỷ lệ từng giải (%), tổng phải đúng 100:</p>
+      ${(s.prizes || []).map((p, i) => `<div class="row"><input data-wa-amt="${i}" type="number" min="0" step="1000" value="${p.amount}" placeholder="Tiền thưởng (0 = may mắn lần sau)"><input data-wa-pct="${i}" type="number" min="0" max="100" step="0.001" value="${p.pct}"></div>`).join('')}
+      <button type="button" onclick="WheelModule.saveAdmin()" style="margin-top:8px;width:100%;padding:10px;border-radius:12px;background:#7c3aed;font-weight:900">💾 Lưu cài đặt</button></div>`;
+  },
+  async saveAdmin() {
+    const per = parseInt(document.getElementById('wa-per').value, 10);
+    const prizes = [...document.querySelectorAll('[data-wa-amt]')].map(el => ({ amount: Math.max(0, parseInt(el.value, 10) || 0), weight: Math.round((parseFloat(document.querySelector(`[data-wa-pct="${el.dataset.waAmt}"]`).value) || 0) * 1000) }));
+    const sum = prizes.reduce((a, p) => a + p.weight, 0);
+    if (!(per >= 1000)) { UIHelperModule.toast('Số tiền / lượt phải từ 1.000đ', 'error'); return; }
+    if (sum !== 100000) { UIHelperModule.toast(`Tổng tỷ lệ đang là ${(sum / 1000).toLocaleString('vi-VN')}%, phải đúng 100%.`, 'error'); return; }
+    if (!prizes.some(p => p.amount === 0)) { UIHelperModule.toast('Cần giữ 1 dòng tiền thưởng 0 (may mắn lần sau).', 'error'); return; }
+    const { error } = await supabaseClient.from('spn_wheel_settings').update({ per_spend: per, enabled: document.getElementById('wa-on').value === '1', prizes: prizes.filter(p => p.weight > 0 || p.amount > 0), updated_at: new Date().toISOString() }).eq('id', 1);
+    if (error) { UIHelperModule.toast('Không lưu được: ' + error.message, 'error'); return; }
+    UIHelperModule.toast('Đã lưu cài đặt vòng quay.', 'success'); await this.load();
+  },
+  async spin() {
+    const s = this.st;
+    if (this.busy || !s) return;
+    if (!s.logged_in) { this.close(); AuthModule.openAuthModal && AuthModule.openAuthModal(); return; }
+    if (!(s.available > 0)) { UIHelperModule.toast(`Bạn chưa có lượt. Chi thêm ${this.money(s.next_need)} để nhận 1 lượt.`, 'error'); return; }
+    this.busy = true; this.paint();
+    const { data, error } = await supabaseClient.rpc('spn_wheel_spin');
+    if (error) { this.busy = false; UIHelperModule.toast(error.message, 'error'); await this.load(); return; }
+    const amt = Number(data.amount) || 0;
+    let idx = this.SEGS.indexOf(amt);
+    if (amt === 0 || idx < 0) { const lose = this.SEGS.map((v, i) => v === 0 ? i : -1).filter(i => i >= 0); idx = lose[Math.floor(Math.random() * lose.length)]; }
+    const N = this.SEGS.length, segDeg = 360 / N, jitter = (Math.random() - .5) * segDeg * .6;
+    const base = this.rot - (this.rot % 360);
+    this.rot = base + 360 * 7 + (360 - idx * segDeg) + jitter;
+    const stage = document.getElementById('wm-stage'), wheel = document.getElementById('wm-wheel');
+    stage.classList.add('wm-spin'); wheel.style.transform = `rotate(${this.rot}deg)`;
+    await new Promise(r => setTimeout(r, 6200));
+    stage.classList.remove('wm-spin');
+    this.busy = false;
+    this.result(amt, data);
+    try { if (amt > 0) await StorageModule.syncUserData(); } catch (_) {}
+    await this.load();
+  },
+  result(amt, data) {
+    const m = document.getElementById('wheel-modal'); if (!m) return;
+    const r = document.createElement('div'); r.className = 'wm-res';
+    r.innerHTML = amt > 0
+      ? `<div><div class="big">🎉</div><p>CHÚC MỪNG BẠN ĐÃ TRÚNG</p><b>+${this.money(amt)}</b><p>Đã cộng vào số dư. Số dư mới: <b style="display:inline;font-size:14px">${this.money(data.balance)}</b></p><button type="button">Tuyệt vời!</button></div>`
+      : `<div><div class="big">🍀</div><b style="font-size:22px">Chúc bạn may mắn lần sau!</b><p>Còn ${data.available} lượt quay. Mỗi đơn hàng được duyệt sẽ tích thêm lượt.</p><button type="button">${data.available > 0 ? 'Quay tiếp' : 'Đóng'}</button></div>`;
+    r.querySelector('button').onclick = () => r.remove();
+    m.appendChild(r);
+    if (amt > 0) {
+      const c = document.createElement('div'); c.className = 'wm-conf';
+      const cols = ['#fde68a', '#f472b6', '#a78bfa', '#34d399', '#60a5fa', '#f59e0b'];
+      c.innerHTML = Array.from({ length: 80 }, () => `<i style="left:${Math.random() * 100}%;background:${cols[Math.floor(Math.random() * cols.length)]};animation-duration:${2 + Math.random() * 2.5}s;animation-delay:${Math.random() * .6}s"></i>`).join('');
+      m.appendChild(c); setTimeout(() => c.remove(), 5500);
+    }
+  },
+  async refreshEntry() {
+    const el = document.getElementById('wheel-entry-n'); if (!el || !supabaseClient) return;
+    try { const { data } = await supabaseClient.rpc('spn_wheel_status'); el.textContent = data && data.logged_in ? (data.available > 0 ? `${data.available} lượt` : 'Xem') : 'Xem'; } catch (_) {}
+  }
+};
+window.WheelModule = WheelModule;
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => WheelModule.refreshEntry(), 2500);
+  try { const o = AuthModule.syncHeaderUI.bind(AuthModule); AuthModule.syncHeaderUI = function () { o(); setTimeout(() => WheelModule.refreshEntry(), 300); }; } catch (_) {}
+});
 </script>
 </body>
 </html>
