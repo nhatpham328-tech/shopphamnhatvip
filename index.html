@@ -7828,7 +7828,7 @@ const WheelModule = {
       </div>
       <button type="button" class="wm-go" id="wm-go" onclick="WheelModule.spin()">🎯 QUAY NGAY</button>
       <div class="wm-card"><h3>📜 Thể lệ</h3><p id="wm-rule">Đang tải…</p></div>
-      <div class="wm-card"><h3>🎁 Giải thưởng & tỷ lệ trúng</h3><ul id="wm-odds"></ul></div>
+      <div class="wm-card"><h3>🎁 Giải thưởng có thể trúng</h3><ul id="wm-odds"></ul></div>
       <div class="wm-card"><h3>🏆 Vừa trúng gần đây</h3><ul id="wm-win"></ul></div>
       <div class="wm-card"><h3>🕘 Lịch sử quay của bạn</h3><ul id="wm-hist"></ul></div>
       <div id="wm-admin"></div>
@@ -7854,7 +7854,7 @@ const WheelModule = {
     const pct = Math.max(0, Math.min(100, 100 - s.next_need / s.per_spend * 100));
     $('wm-prog').innerHTML = s.logged_in ? `Chi thêm <b style="color:#fde68a">${this.money(s.next_need)}</b> nữa để nhận thêm 1 lượt<div class="bar"><i style="width:${pct}%"></i></div>` : '🔑 Đăng nhập để xem lượt quay của bạn.';
     $('wm-rule').innerHTML = `• Cứ mỗi <b>${this.money(s.per_spend)}</b> tiền đơn hàng <b>đã được shop duyệt</b> (tính từ ${d.toLocaleDateString('vi-VN')}) bạn nhận <b>1 lượt quay miễn phí</b>.<br>• Tiền trúng được <b>cộng thẳng vào số dư</b> để mua hàng trên web.<br>• Đơn bị huỷ / hoàn tiền không tính lượt.${s.enabled ? '' : '<br><b style="color:#fca5a5">⏸ Vòng quay đang tạm dừng.</b>'}`;
-    $('wm-odds').innerHTML = (s.prizes || []).slice().sort((a, b) => b.amount - a.amount).map(p => `<li><span>${p.amount > 0 ? '💰 ' + this.money(p.amount) : '🍀 Chúc bạn may mắn lần sau'}</span><b>${Number(p.pct).toLocaleString('vi-VN', { maximumFractionDigits: 4 })}%</b></li>`).join('');
+    $('wm-odds').innerHTML = (s.prizes || []).filter(p => Number(p.amount) > 0).sort((a, b) => b.amount - a.amount).map(p => `<li><span>💰 ${this.money(p.amount)}</span><b style="color:#fde68a">vào số dư</b></li>`).join('') + '<li><span>🍀 Chúc bạn may mắn lần sau</span><b></b></li>';
     $('wm-win').innerHTML = (s.winners || []).length ? s.winners.map(w => `<li><span>${escHtml(w.name)}</span><b style="color:#fde68a">+${this.money(w.amount)}</b></li>`).join('') : '<li><span>Chưa có ai trúng, bạn có thể là người đầu tiên!</span></li>';
     $('wm-hist').innerHTML = (s.history || []).length ? s.history.map(h => `<li><span>${new Date(h.at).toLocaleString('vi-VN')}</span><b>${h.amount > 0 ? '+' + this.money(h.amount) : 'May mắn lần sau'}</b></li>`).join('') : '<li><span>Chưa quay lần nào.</span></li>';
     const can = s.logged_in && s.enabled && s.available > 0 && !this.busy;
@@ -7864,7 +7864,7 @@ const WheelModule = {
   },
   paintAdmin() {
     const u = AuthModule.getCurrentUser(), box = document.getElementById('wm-admin');
-    if (!box || !u || u.role !== 'admin') return;
+    if (!box || !u || u.role !== 'admin' || !this.st || !this.st.is_admin) return;
     const s = this.st;
     box.innerHTML = `<div class="wm-card wm-adm"><h3>⚙️ Cài đặt vòng quay (chỉ Admin thấy)</h3>
       <div class="row"><label style="font-size:12px">Số tiền / 1 lượt<input id="wa-per" type="number" min="1000" step="1000" value="${s.per_spend}"></label>
