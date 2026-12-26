@@ -3504,6 +3504,15 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         if (usernameLabel) usernameLabel.innerHTML = tr('Roblox Username / Order Note', 'Tên nhân vật Roblox / Ghi chú giao dịch') + ' <span class="text-rose-400">*</span>';
         const usernameInput = document.getElementById('checkout-roblox-user');
         if (usernameInput) usernameInput.placeholder = tr('Enter your exact Roblox username...', 'Nhập chính xác Username Roblox của bạn...');
+        // Giỏ chỉ có acc / túi mù (giao TK/MK tự động) → không cần nhập tên Roblox
+        const autoOnly = this.items.length > 0 && this.items.every(i => deliversLogin(String(i.category || '')));
+        if (usernameInput) {
+          const wrap = usernameInput.parentElement;
+          let note = document.getElementById('checkout-auto-note');
+          if (!note && wrap) { note = document.createElement('div'); note.id = 'checkout-auto-note'; note.className = 'rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-200'; note.textContent = '⚡ Acc / Túi mù giao tài khoản tự động ngay sau khi thanh toán, không cần nhập tên Roblox.'; wrap.parentElement.insertBefore(note, wrap); }
+          if (wrap) wrap.style.display = autoOnly ? 'none' : '';
+          if (note) note.style.display = autoOnly ? '' : 'none';
+        }
         const discountLabel = document.querySelector('#cart-modal .border-t span.text-slate-400');
         if (discountLabel) discountLabel.innerHTML = tr('VIP discount', 'Chiết khấu hạng VIP') + ' (<span id="cart-vip-percent">' + (document.getElementById('cart-vip-percent')?.textContent || '0%') + '</span>):';
         const totalLabel = document.querySelector('#cart-modal .border-t .text-white');
@@ -3565,7 +3574,8 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           UIHelperModule.toast('Giỏ hàng của bạn đang trống!', 'error');
           return;
         }
-        const robloxUser = document.getElementById('checkout-roblox-user').value.trim();
+        const autoOnly = this.items.every(i => deliversLogin(String(i.category || '')));
+        const robloxUser = document.getElementById('checkout-roblox-user').value.trim() || (autoOnly ? 'Acc giao tự động' : '');
         if (!robloxUser) {
           UIHelperModule.toast('Vui lòng nhập tên nhân vật Roblox để nhận hàng!', 'error');
           return;
@@ -7622,7 +7632,8 @@ document.addEventListener('DOMContentLoaded', () => ThemeModule.init());
     let s = String(raw || '').trim();
     const m = s.match(/^otpauth:\/\/[^?]*\?(.*)$/i);
     if (m) { const p = new URLSearchParams(m[1]); s = p.get('secret') || ''; }
-    s = s.replace(/[\s-]/g, '').replace(/=+$/, '').toUpperCase();
+    // Gõ nhầm số 0/1/8 thay cho chữ O/I/B (khoá 2FA chỉ có A–Z và 2–7) → tự sửa
+    s = s.replace(/[\s-]/g, '').replace(/=+$/, '').toUpperCase().replace(/0/g, 'O').replace(/1/g, 'I').replace(/8/g, 'B');
     return /^[A-Z2-7]{16,128}$/.test(s) ? s : '';
   }
   function b32(s) {
