@@ -1936,6 +1936,9 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
       return { title: String(g.title || '').trim() || d.title || 'Hướng dẫn', text: String(g.text || '').trim() || d.text || 'Vui lòng nhắn Shop và gửi mã đơn để được hướng dẫn.', imageUrl: /^https:\/\//i.test(String(g.imageUrl || '').trim()) ? String(g.imageUrl).trim() : '' };
     };
     const isAccCat = c => c === 'acc_robux' || c === 'bf_account';
+    // Quy đổi giữa "số R$ / 10.000đ" (lưu trên máy chủ) và rate "đ / 1 Robux" (dễ nhìn)
+    const vndPerRobux = per10k => per10k > 0 ? Math.round(10000 / per10k * 100) / 100 : 0;
+    window.vndPerRobux = vndPerRobux;
     // Dòng nổi bật "acc này có gì" trên thẻ túi mù
     // Món đã có người đặt (đơn đang chờ duyệt) → hiện bảng xanh, không cho mua
     const isHeld = p => !!p && Number(p.reserved) > 0 && (['dragon', 'acc_robux', 'bf_account', 'bf_bag'].includes(String(p.category)) || !(Number(p.stock) > 0));
@@ -2007,6 +2010,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
             if (/^https:\/\//i.test(bi)) SiteConfig.buyback_image = bi;
             SiteConfig.buyback_note = String(data.site_config.buyback_note || '').slice(0, 500);
             ['bf_price_image', 'bf_event_image'].forEach(k => { const v = String(data.site_config[k] || '').trim(); SiteConfig[k] = /^https:\/\//i.test(v) ? v : ''; });
+            ['acc_robux_rate', 'acc_robux_warranty', 'acc_robux_country'].forEach(k => { if (data.site_config[k] != null) SiteConfig[k] = data.site_config[k]; });
             SiteConfig.bag_templates = Array.isArray(data.site_config.bag_templates) ? data.site_config.bag_templates.filter(t => t && t.id) : [];
             try { CatalogModule.renderProducts(); } catch (_) {}
             const r = Number(data.site_config.bf_robux_rate);
@@ -2997,7 +3001,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         const rateText = promoPct > 0 ? `<span class="line-through opacity-60">${UIHelperModule.formatRate(baseRate)}</span> <strong class="text-emerald-300">${UIHelperModule.formatRate(rate)}</strong> <span class="inline-block rounded bg-pink-500/20 px-1.5 py-0.5 text-pink-300 font-black">SALE +${promoPct}%</span>` : UIHelperModule.formatRate(rate);
         document.getElementById('exchange-subtitle').innerHTML = intl.isInternational()
           ? `Conversion rate: ${rateText} ${isCoin ? 'Coins' : 'R$'} per 10,000 VND · Prices shown in ${flag} ${currency}`
-          : `Tỷ giá: 10.000đ = ${rateText} ${isCoin ? 'Coin' : 'Robux'} · Hiển thị theo ${currency}`;
+          : (isCoin ? `Tỷ giá: 10.000đ = ${rateText} Coin · Hiển thị theo ${currency}` : `Rate: ${promoPct > 0 ? `<span class="line-through opacity-60">${UIHelperModule.formatDots(vndPerRobux(baseRate))}đ</span> ` : ''}<strong class="text-emerald-300">${UIHelperModule.formatDots(vndPerRobux(rate))}đ</strong> / 1 Robux · số lẻ làm tròn lên nghìn`);
         const unitWord = isCoin ? 'Coin' : 'Robux';
         const isUnits = this.exchangeMode === 'units';
         document.getElementById('exchange-input-label').textContent = isUnits ? intl.t(`How many ${unitWord} do you want?`, `Bạn muốn mua bao nhiêu ${unitWord}?`) : intl.t(`How much do you want to pay (${currency})?`, `Bạn muốn trả bao nhiêu tiền (${currency})?`);
@@ -3028,11 +3032,18 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         return promoPct > 0 && promoPct < 100 ? baseRate / (1 - promoPct / 100) : baseRate;
       },
       // Số Coin/Robux nhận được với số tiền này (đúng công thức của Supabase: làm tròn xuống).
-      exReceived(amountVnd) { const r = this.currentExchangeRate(amountVnd); return Math.floor((amountVnd / 10000) * r); },
+      exReceived(amountVnd) { const r = this.currentExchangeRate(amountVnd); return Math.floor((amountVnd / 10000) * r + 0.01); },
       // Số tiền ÍT NHẤT để nhận đủ `units` (xét cả các mốc rate).
       exAmountForUnits(units) {
         if (!(units > 0)) return 0;
         const settings = StorageModule.getSettings();
+        if (this.currentCategory !== 'coin') {
+          // Robux: tiền = số Robux × rate (đ/1 Robux), số lẻ làm tròn LÊN tới nghìn
+          const r = this.currentExchangeRate(10000); if (!(r > 0)) return 0;
+          let a = Math.max(10000, Math.ceil(Math.round(units * (10000 / r) * 100) / 100 / 1000 - 1e-9) * 1000);
+          for (let k = 0; k < 3 && this.exReceived(a) < units; k++) a += 1000;
+          return a;
+        }
         const mins = this.currentCategory === 'coin' ? [0, ...normCoinTiers(settings.coinTiers).map(t => t.min)] : [0];
         let best = Infinity;
         for (const m of mins) {
@@ -3194,9 +3205,9 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         this.ensureDragonCodes();
         const settings = StorageModule.getSettings();
         document.getElementById('hero-coin-rate').textContent = `10k = ${UIHelperModule.formatRate(settings.coinPer10k)}`;
-        document.getElementById('hero-robux-rate').textContent = `10k = ${UIHelperModule.formatRate(settings.robuxPer10k)} R$`;
+        document.getElementById('hero-robux-rate').textContent = `Rate ${UIHelperModule.formatDots(vndPerRobux(settings.robuxPer10k))}đ/R$`;
         const giftRateEl = document.getElementById('hero-robux-gift-rate');
-        if (giftRateEl) giftRateEl.textContent = `10k = ${UIHelperModule.formatRate(settings.robuxGiftPer10k)} R$`;
+        if (giftRateEl) giftRateEl.textContent = `Rate ${UIHelperModule.formatDots(vndPerRobux(settings.robuxGiftPer10k))}đ/R$`;
 
         const keyword = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
         const priceRange = document.getElementById('price-range-filter')?.value || 'all';
@@ -3256,7 +3267,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         else if (sortBy !== 'newest') products = products.sort((a, b) => safePrice(b) - safePrice(a)); // Mặc định: món đắt nhất lên đầu, lướt xuống rẻ dần
         if (sortBy !== 'newest') {
           // Túi mù: gom theo phôi, trong phôi xếp theo mã túi; món đang có người đặt xuống cuối
-          const bagKey = p => (p.details && p.details.tpl) || '';
+          const bagKey = () => '';
           const code = p => Number(String(p.badge || '').match(/(\d+)/)?.[1] || 0);
           products = products.map((p, i) => [p, i]).sort((x, y) => {
             const a = x[0], b = y[0];
@@ -3301,12 +3312,12 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           return `<div class="col-span-full bfs"><div class="bfs-q">Bạn muốn mua gì?</div><div class="bfs-row">${btn('all', '✨ Xem tất cả', pool.length)}${bfGroup.subs.map(([k, l]) => btn(k, l, cnt(k))).join('')}</div></div>`;
         })() : '';
         let lastGroup = null, lastBagTier = null;
-        const tierKey = p => (p.details && p.details.tpl) || ('p' + p.price);
+        const tierKey = p => 'p' + p.price; // cùng giá = chung 1 bảng
         const bagTierCount = {}; products.forEach(p => { if (p.category === 'bf_bag' && !isHeld(p)) bagTierCount[tierKey(p)] = (bagTierCount[tierKey(p)] || 0) + 1; });
         const bagTierHeader = p => {
           if (p.category !== 'bf_bag' || sortBy === 'newest' || tierKey(p) === lastBagTier) return '';
           lastBagTier = tierKey(p);
-          const nm = (p.details && p.details.tpl_name) || 'Túi mù';
+          const nm = 'Túi mù ' + (Math.round(p.price / 1000)) + 'K';
           const n = bagTierCount[tierKey(p)] || 0;
           return `<div class="col-span-full bag-tier"><span>🎁 ${escHtml(nm)} · ${UIHelperModule.formatMoney(p.price)}</span><small>${n ? `${n} túi · chọn 1 mã túi bạn thích` : 'Đang chờ shop xử lý · sắp có thêm'}</small></div>`;
         };
@@ -3322,8 +3333,13 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           grid.innerHTML = this.buybackHtml();
           return;
         }
+        // Acc sẵn Robux: hiện dạng BẢNG theo rate (không cần ảnh), tách khỏi lưới thẻ
+        const arxList = products.filter(p => p.category === 'acc_robux');
+        if (arxList.length) products = products.filter(p => p.category !== 'acc_robux');
+        const arxHtml = arxList.length ? this.accRobuxTableHtml(arxList) : '';
         // Hướng dẫn chỉ hiện SAU khi đặt hàng thành công (trong chi tiết đơn), không hiện trên trang mua.
         const bfGuide = subBar;
+        if (products.length === 0 && arxHtml) { grid.innerHTML = bfGuide + arxHtml; return; }
         if (products.length === 0) {
           const hasActiveFilter = Boolean(keyword) || priceRange !== 'all' || sortBy !== 'default' || this.currentCategory !== 'all';
           grid.innerHTML = bfGuide + `<div class="col-span-full text-center py-10 px-4 text-slate-400 text-sm bg-[#0b162a] rounded-3xl border border-purple-800/30"><p class="mb-4">${hasActiveFilter ? 'Không có sản phẩm khớp tìm kiếm / bộ lọc hiện tại. Sản phẩm gốc vẫn được giữ nguyên.' : 'Chưa có sản phẩm phù hợp.'}</p>${hasActiveFilter ? '<button type="button" onclick="CatalogModule.clearCatalogFilters()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold">Xóa tìm kiếm & bộ lọc · Hiện tất cả</button>' : ''}</div>`;
@@ -3402,6 +3418,89 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           ? `<div class="col-span-full text-center py-3"><button type="button" onclick="CatalogModule.showMore()" class="px-6 py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-black text-sm">Xem thêm (${products.length - shown.length} sản phẩm nữa)</button></div>` : '')
           + (groupedAll ? this.bfEventBottom() + this.buybackHtml() + this.bfPriceBottom() : '')
           + (this.currentService === 'bloxfruits' && this.currentCategory === 'bfg_pass' && !InternationalModule.isInternational() ? this.bfPriceBottom() : '');
+        if (arxHtml) grid.insertAdjacentHTML('afterbegin', arxHtml);
+      },
+
+      /* ---------- Acc sẵn Robux: bảng theo rate, bấm Mua → xác nhận → mua luôn ---------- */
+      arxRate: 'all', arxSort: 'robux-desc',
+      arxRateOf(p) { const d = p.details || {}; return Number(d.rate) || (Number(d.robux) > 0 ? Math.round(Number(p.price) / Number(d.robux)) : 0); },
+      setArxRate(r) { this.arxRate = String(r); this.renderProducts(); },
+      setArxSort(k) { const [c, dir] = this.arxSort.split('-'); this.arxSort = c === k ? `${k}-${dir === 'desc' ? 'asc' : 'desc'}` : `${k}-desc`; this.renderProducts(); },
+      accRobuxTableHtml(list) {
+        const rates = [...new Set(list.map(p => this.arxRateOf(p)).filter(r => r > 0))].sort((a, b) => a - b);
+        if (this.arxRate !== 'all' && !rates.includes(Number(this.arxRate))) this.arxRate = 'all';
+        let rows = list.filter(p => this.arxRate === 'all' || this.arxRateOf(p) === Number(this.arxRate));
+        const [sk, sd] = this.arxSort.split('-');
+        const val = p => sk === 'rate' ? this.arxRateOf(p) : sk === 'price' ? Number(p.price) : Number((p.details || {}).robux) || 0;
+        rows = rows.sort((a, b) => (isHeld(a) - isHeld(b)) || (sd === 'asc' ? val(a) - val(b) : val(b) - val(a)));
+        const arrow = k => sk === k ? (sd === 'asc' ? '▲' : '▼') : '⇅';
+        const avail = list.filter(p => !isHeld(p)).length;
+        return `<div class="col-span-full arx">
+          <div class="arx-head"><div><h3>👑 Acc sẵn Robux</h3><p>Giá = số Robux × rate · Giao TK/MK + mã 2FA tự động ngay khi mua</p></div><span>${avail} acc</span></div>
+          ${rates.length > 1 ? `<div class="arx-rates"><button type="button" class="${this.arxRate === 'all' ? 'on' : ''}" onclick="CatalogModule.setArxRate('all')">Tất cả</button>${rates.map(r => `<button type="button" class="${String(r) === this.arxRate ? 'on' : ''}" onclick="CatalogModule.setArxRate(${r})">${r}</button>`).join('')}</div>` : ''}
+          <div class="arx-table">
+            <div class="arx-tr arx-th"><button type="button" onclick="CatalogModule.setArxSort('robux')">Robux <i>${arrow('robux')}</i></button><button type="button" onclick="CatalogModule.setArxSort('rate')">Rate <i>${arrow('rate')}</i></button><button type="button" onclick="CatalogModule.setArxSort('price')">Giá <i>${arrow('price')}</i></button><span></span></div>
+            ${rows.map(p => { const d = p.details || {}, held = isHeld(p), r = this.arxRateOf(p); return `<div class="arx-tr ${held ? 'held' : ''}">
+              <div class="arx-rx">${d.robux ? UIHelperModule.formatDots(d.robux) : '—'} <b>R$</b></div>
+              <div class="arx-rate">${r || '—'}${r ? `<small>${UIHelperModule.formatDots(r * 1000)}đ/1k</small>` : ''}</div>
+              <div class="arx-price">${UIHelperModule.formatMoney(p.price)}</div>
+              <div>${held ? '<span class="arx-held">🔒 Đã đặt</span>' : `<button type="button" class="arx-buy" onclick="CatalogModule.openArxBuy('${escHtml(p.id)}')">Mua</button>`}</div>
+            </div>`; }).join('') || '<div class="arx-empty">Chưa có acc ở rate này.</div>'}
+          </div></div>`;
+      },
+      openArxBuy(id) {
+        const p = StorageModule.getProducts().find(x => String(x.id) === String(id));
+        if (!p) return;
+        if (isHeld(p)) { heldMsg(); return; }
+        const d = p.details || {}, r = this.arxRateOf(p);
+        const yn = (v, on, off) => v ? `<span class="arx-ok">● ${on}</span>` : `<span class="arx-no">${off}</span>`;
+        const row = (k, v) => `<div class="arx-mrow"><span>${k}</span><b>${v}</b></div>`;
+        let m = document.getElementById('arx-modal');
+        if (!m) { m = document.createElement('div'); m.id = 'arx-modal'; m.onclick = e => { if (e.target === m) this.closeArxBuy(); }; document.body.appendChild(m); }
+        m.innerHTML = `<div class="arx-box" role="dialog" aria-modal="true">
+          <div class="arx-mh"><h3>Xác nhận mua</h3><button type="button" onclick="CatalogModule.closeArxBuy()" aria-label="Đóng">✕</button></div>
+          <div class="arx-prod"><span class="arx-ic">R$</span><div><b>${d.robux ? UIHelperModule.formatDots(d.robux) : '—'} Robux</b><small>⚡ Giao ngay sau khi thanh toán</small></div></div>
+          <div class="arx-rows">
+            ${row('Robux', `${d.robux ? UIHelperModule.formatDots(d.robux) : '—'} R$`)}
+            ${row('Quốc gia', escHtml(d.country || '—'))}
+            ${row('Rate', `${r || '—'} <small>(${UIHelperModule.formatDots(r * 1000)}đ / 1.000 R$)</small>`)}
+            ${row('Bảo hành', `<span style="color:#67e8f9">${escHtml(d.warranty || 'Không')}</span>`)}
+            ${row('Plus', d.plus_on ? `<span class="arx-ok">● Có${d.plus ? ' · ' + escHtml(d.plus) : ''}</span>` : '<span class="arx-no">—</span>')}
+            ${row('2FA', yn(d.twofa, 'Có (web tự hiện mã 6 số)', 'Không'))}
+            <div class="arx-mrow arx-total"><span>Tổng</span><b>${UIHelperModule.formatMoney(p.price)}</b></div>
+          </div>
+          <p class="arx-note">Thanh toán bằng số dư ví. Mua xong TK/MK hiện ngay trong đơn hàng, nhớ chụp màn hình lại.</p>
+          <div class="arx-acts"><button type="button" class="arx-cancel" onclick="CatalogModule.closeArxBuy()">Huỷ</button><button type="button" class="arx-confirm" id="arx-confirm" onclick="CatalogModule.confirmArxBuy('${escHtml(p.id)}')">Xác nhận mua</button></div>
+        </div>`;
+        m.classList.add('on'); document.body.style.overflow = 'hidden';
+      },
+      closeArxBuy() { const m = document.getElementById('arx-modal'); if (m) m.classList.remove('on'); document.body.style.overflow = ''; },
+      async confirmArxBuy(id) {
+        const user = AuthModule.getCurrentUser();
+        if (!user) { this.closeArxBuy(); UIHelperModule.toast('Đăng nhập để mua acc nhé!', 'error'); AuthModule.openAuthModal && AuthModule.openAuthModal('login'); return; }
+        if (!supabaseClient) { UIHelperModule.toast('Đang kết nối máy chủ, thử lại sau vài giây.', 'error'); return; }
+        const p = StorageModule.getProducts().find(x => String(x.id) === String(id));
+        if (!p || isHeld(p)) { heldMsg(); this.closeArxBuy(); return; }
+        const btn = document.getElementById('arx-confirm');
+        if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = '⏳ Đang mua…'; }
+        try {
+          const { data, error } = await supabaseClient.rpc('rpc_checkout_order', {
+            p_roblox_user: 'Acc giao tự động',
+            p_cart_items: [{ id: p.id, name: p.name, category: p.category, price: p.price, qty: 1 }],
+            p_idempotency_key: crypto.randomUUID ? crypto.randomUUID() : 'arx-' + Date.now() + Math.random()
+          });
+          if (error) {
+            UIHelperModule.toast(error.message, 'error');
+            if (String(error.message).includes('Số dư ví không đủ')) { this.closeArxBuy(); UIHelperModule.openTopupModal('qr'); }
+            return;
+          }
+          this.closeArxBuy();
+          await StorageModule.syncUserData(); AuthModule.syncHeaderUI();
+          try { await StorageModule.syncPublicData(); } catch (_) {}
+          this.renderProducts();
+          UIHelperModule.toast(`🎉 Mua thành công! Chụp màn hình TK/MK ngay. Web tự xoá sau ${ACC_WIPE_DAYS} ngày.`, 'success');
+          OrderModule.openOrdersModal(data.order_id);
+        } finally { if (btn) { btn.disabled = false; btn.textContent = 'Xác nhận mua'; } }
       }
     };
 
@@ -5211,6 +5310,12 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
         const el = document.getElementById('bf-rateprice-' + id);
         if (el) el.textContent = r > 0 ? UIHelperModule.formatMoney(ratePrice(r)) : '—';
       },
+      robuxRatePreview() {
+        const el = document.getElementById('robux-rate-preview'); if (!el) return;
+        const c = Number(document.getElementById('set-robux-gift-rate')?.value) || 0, r1 = Number(document.getElementById('set-robux-rate')?.value) || 0;
+        const pr = (n, r) => UIHelperModule.formatMoney(Math.ceil(Math.round(n * r) / 1000) * 1000);
+        el.textContent = `Ví dụ: 1.000 R$ → chung ${pr(1000, c)} · 1S ${pr(1000, r1)}  |  453 R$ → chung ${pr(453, c)} · 1S ${pr(453, r1)}`;
+      },
       async saveBfRate() {
         if (!supabaseClient || this.isBusy) return;
         const rate = Number(document.getElementById('bf-rate-input')?.value);
@@ -5223,9 +5328,11 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
         try {
           const { data: cur } = await supabaseClient.from('shop_settings').select('site_config').eq('id', 1).maybeSingle();
           const cfg = { ...((cur && cur.site_config) || {}), bf_robux_rate: rate };
-          const { error } = await supabaseClient.from('shop_settings').update({ site_config: cfg }).eq('id', 1);
+          // Rate chung: Game Pass / Prem / Sự kiện + Gift Game Pass & Robux 120H dùng chung
+          const { error } = await supabaseClient.from('shop_settings').update({ site_config: cfg, robux_gift_per_10k: 10000 / rate }).eq('id', 1);
           if (error) throw error;
           SiteConfig.bf_robux_rate = rate;
+          try { StorageModule.state.settings.robuxGiftPer10k = 10000 / rate; } catch (_) {}
           try { localStorage.setItem('spn_bf_rate', String(rate)); } catch (_) {}
           let bad = 0;
           for (let i = 0; i < changes.length; i += 10) {
@@ -5327,7 +5434,7 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
           const accRow = p => {
             const has = this.bagCounts?.get(p.id) > 0, rsv = Number(p.reserved) > 0;
             const st = rsv ? '<span class="rounded bg-cyan-600 text-white px-1.5 py-0.5 font-bold">🔒 Đang có người đặt</span>' : has ? '<span class="rounded bg-emerald-600 text-white px-1.5 py-0.5 font-bold">Đang bán</span>' : '<span class="rounded bg-slate-600 text-white px-1.5 py-0.5 font-bold">Đã bán / trống</span>';
-            return `<div class="flex items-center gap-2 p-2 rounded-xl bg-[#071121] border border-sky-800/40 text-[11px]"><b class="text-amber-300 w-12 shrink-0">${esc(p.badge || '')}</b><span class="flex-1 min-w-0 truncate text-slate-300">${has ? '👤 ' + esc(this.bagUsers?.get(p.id) || '') : ''}${(p.details || {}).extra ? ' · ⭐ ' + esc(String(p.details.extra).split('\n')[0]) : ''}</span>${st}${rsv ? '' : `<button type="button" onclick="AdminModule.bfDelete('${esc(p.id)}')" class="px-2 py-1 rounded-lg bg-rose-600 text-white font-bold">🗑</button>`}</div>`;
+            return `<div class="flex items-center gap-2 p-2 rounded-xl bg-[#071121] border ${this._copyFrom === p.id ? 'border-amber-400' : 'border-sky-800/40'} text-[11px]"><b class="text-amber-300 w-12 shrink-0">${esc(p.badge || '')}</b><button type="button" onclick="AdminModule.tplCopyBag('${esc(p.id)}')" title="Sao chép túi này: tạo túi mới cùng ảnh, giá, mô tả, chỉ cần nhập TK/MK" class="px-2 py-1 rounded-lg bg-amber-500 text-slate-950 font-black shrink-0">📄 Sao chép</button><span class="flex-1 min-w-0 truncate text-slate-300">${has ? '👤 ' + esc(this.bagUsers?.get(p.id) || '') : ''}${(p.details || {}).extra ? ' · ⭐ ' + esc(String(p.details.extra).split('\n')[0]) : ''}</span>${st}${rsv ? '' : `<button type="button" onclick="AdminModule.bfDelete('${esc(p.id)}')" class="px-2 py-1 rounded-lg bg-rose-600 text-white font-bold">🗑</button>`}</div>`;
           };
           return `<div class="rounded-2xl border border-purple-500/50 bg-[#110d26] p-3 space-y-2" id="tpl-${tid}">
             <div class="flex gap-3 items-center">
@@ -5336,6 +5443,7 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
             </div>
             <details class="rounded-xl bg-[#0b1b30] border border-emerald-500/50 p-2" open>
               <summary class="cursor-pointer text-xs font-black text-emerald-300">＋ Thêm acc vào phôi này</summary>
+              ${(() => { const src = this._copyFrom && list.find(x => x.id === this._copyFrom); return src ? `<div class="mt-2 rounded-lg bg-amber-500/15 border border-amber-400/50 p-2 text-[11px] text-amber-100">📄 Đang sao chép túi <b>${esc(src.badge)}</b>: túi mới dùng y hệt ảnh, giá, mô tả của túi này. Chỉ cần nhập TK/MK. <button type="button" onclick="AdminModule.tplCopyBag('')" class="underline font-bold">Bỏ sao chép</button></div>` : ''; })()}
               <div class="mt-2 grid grid-cols-2 gap-1.5">
                 <input id="ta-user-${tid}" autocomplete="off" placeholder="Tài khoản *" class="${inp}">
                 <input id="ta-pass-${tid}" autocomplete="off" placeholder="Mật khẩu *" class="${inp}">
@@ -5347,7 +5455,7 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
               <details class="mt-2"><summary class="cursor-pointer text-[11px] font-bold text-sky-300">Dán nhiều acc 1 lần</summary><div class="mt-1.5 space-y-1.5"><textarea id="ta-bulk-${tid}" placeholder="tk1 | mk1&#10;tk2 | mk2 | 2fa | ghi chú" class="${inp} font-mono min-h-[70px]"></textarea><button type="button" onclick="AdminModule.tplAddBulk('${tid}')" class="w-full rounded-xl bg-sky-600 text-white font-black text-xs py-2">＋ Thêm tất cả</button></div></details>
             </details>
             <div class="space-y-1.5">${list.length ? list.map(accRow).join('') : '<div class="text-[11px] text-slate-500">Chưa có acc. Bấm ＋ để thêm.</div>'}</div>
-            <details class="rounded-xl bg-[#0b1b30] p-2"><summary class="cursor-pointer text-[11px] font-bold text-slate-300">✏️ Sửa phôi (giá, ảnh, mô tả áp cho mọi acc chưa bán)</summary><div class="mt-2 space-y-2">${tplForm(t, 'te-' + tid)}<div class="flex gap-2"><button type="button" onclick="AdminModule.saveBagTpl('${tid}')" class="flex-1 rounded-xl bg-purple-600 text-white font-black text-xs py-2">💾 Lưu phôi</button><button type="button" onclick="AdminModule.delBagTpl('${tid}')" class="px-3 rounded-xl bg-rose-700 text-white font-black text-xs">🗑 Xoá phôi</button></div></div></details>
+            <details class="rounded-xl bg-[#0b1b30] p-2"><summary class="cursor-pointer text-[11px] font-bold text-slate-300">✏️ Sửa phôi (giá, ảnh, mô tả áp cho mọi acc chưa bán)</summary><div class="mt-2 space-y-2">${tplForm(t, 'te-' + tid)}<div class="flex gap-2"><button type="button" onclick="AdminModule.saveBagTpl('${tid}')" class="flex-1 rounded-xl bg-purple-600 text-white font-black text-xs py-2">💾 Lưu phôi</button><button type="button" onclick="AdminModule.dupBagTpl('${tid}')" class="px-3 rounded-xl bg-amber-500 text-slate-950 font-black text-xs">📄 Sao chép phôi</button><button type="button" onclick="AdminModule.delBagTpl('${tid}')" class="px-3 rounded-xl bg-rose-700 text-white font-black text-xs">🗑 Xoá phôi</button></div></div></details>
           </div>`;
         };
         const orphan = bags.filter(p => !this.bagTpls().some(t => t.id === (p.details || {}).tpl) && (p.active !== false || this.bagCounts?.get(p.id) > 0));
@@ -5358,6 +5466,22 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
           <p class="text-[11px] text-slate-400">Mỗi acc thêm vào phôi = 1 túi có mã riêng (#T001…), dùng ảnh + giá + mô tả của phôi. Khách thấy bảng theo từng phôi và tự chọn mã túi.</p>
           ${tpls.map(card).join('') || '<div class="text-xs text-slate-400">Chưa có phôi nào.</div>'}
           ${orphan.length ? `<div class="rounded-xl border border-rose-500/40 p-2 text-[11px] text-rose-200">Có ${orphan.length} túi cũ chưa thuộc phôi: ${orphan.map(p => esc(p.name)).join(', ')}</div>` : ''}`;
+      },
+      tplCopyBag(id) {
+        this._copyFrom = id || '';
+        this.renderProductsAdmin(document.getElementById('admin-content-area'));
+        if (id) setTimeout(() => { const b = (this._adminProducts || []).find(x => x.id === id); const tid = b && b.details && b.details.tpl; const el = tid && document.getElementById('ta-user-' + tid); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); } UIHelperModule.toast('Nhập TK/MK rồi bấm ＋ Thêm acc để tạo túi giống hệt.', 'success'); }, 400);
+      },
+      async dupBagTpl(id) {
+        if (!supabaseClient || this.isBusy) return;
+        const t = this.bagTpls().find(x => x.id === id); if (!t) return;
+        this.isBusy = true;
+        try {
+          await this.writeBagTpls([...this.bagTpls(), { ...t, id: 'tpl_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: (t.name + ' (bản sao)').slice(0, 60) }]);
+          UIHelperModule.toast('Đã sao chép phôi. Sửa mô tả rồi thêm acc. Cùng giá sẽ hiện chung 1 bảng cho khách.', 'success');
+        } catch (e) { UIHelperModule.toast('Không sao chép được: ' + (e.message || e), 'error'); }
+        finally { this.isBusy = false; }
+        this.renderProductsAdmin(document.getElementById('admin-content-area'));
       },
       readTplForm(pre) {
         const g = k => (document.getElementById(`${pre}-${k}`)?.value || '').trim();
@@ -5390,7 +5514,11 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
             // Áp giá / ảnh / mô tả cho mọi túi chưa bán của phôi
             const bags = (this._adminProducts || []).filter(p => p.category === 'bf_bag' && (p.details || {}).tpl === id && !(Number(p.reserved) > 0));
             for (const b of bags) {
-              await supabaseClient.from('products').update({ price: f.price, image_url: f.image || null, name: `${f.name} · ${b.badge || ''}`.slice(0, 120), details: this.bagDetailsFromTpl(list[i], (b.details || {}).extra) }).eq('id', b.id);
+              const od = b.details || {}, nd = { ...od, tpl_name: f.name };
+              if (f.level) nd.level = f.level;
+              if (f.guarantee) nd.guarantee = [od.extra, f.guarantee].filter(Boolean).join('\n');
+              if (f.possible) nd.possible = f.possible;
+              await supabaseClient.from('products').update({ price: f.price, image_url: f.image || b.imageUrl || null, name: `Túi mù ${Math.round(f.price / 1000)}K · ${b.badge || ''}`.slice(0, 120), details: nd }).eq('id', b.id);
             }
           } else {
             list.push({ id: 'tpl_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...f });
@@ -5422,10 +5550,16 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
         if (!t) throw new Error('Không tìm thấy phôi');
         const all = this._adminProducts || StorageModule.getProducts();
         let next = Math.max(0, ...all.filter(p => p.category === 'bf_bag').map(p => Number(String(p.badge || '').match(/^#?T(\d+)$/i)?.[1] || 0))) + 1;
+        const src = this._copyFrom && all.find(x => x.id === this._copyFrom && (x.details || {}).tpl === tplId);
         const rows = accs.map(a => {
           const code = '#T' + String(next++).padStart(3, '0');
+          if (src) {
+            const id = 'bf_' + (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 16) : Date.now().toString(16) + Math.random().toString(16).slice(2, 10));
+            const d = { ...(src.details || {}) }; if (a.extra) { d.extra = a.extra; d.guarantee = [a.extra, d.guarantee].filter(Boolean).join('\n'); }
+            return { prod: { id, name: `Túi mù ${Math.round(src.price / 1000)}K · ${code}`.slice(0, 120), category: 'bf_bag', price: Number(src.price), image_url: src.imageUrl || src.image_url || t.image || null, description: '', badge: code, color: 'text-amber-300', active: false, stock: 0, details: d }, acc: { bag_id: id, username: a.username, password: a.password, twofa: a.twofa || null, note: a.note || null } };
+          }
           const id = 'bf_' + (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 16) : Date.now().toString(16) + Math.random().toString(16).slice(2, 10));
-          return { prod: { id, name: `${t.name} · ${code}`.slice(0, 120), category: 'bf_bag', price: Number(t.price), image_url: t.image || null, description: '', badge: code, color: 'text-amber-300', active: false, stock: 0, details: this.bagDetailsFromTpl(t, a.extra) }, acc: { bag_id: id, username: a.username, password: a.password, twofa: a.twofa || null, note: a.note || null } };
+          return { prod: { id, name: `Túi mù ${Math.round(Number(t.price) / 1000)}K · ${code}`.slice(0, 120), category: 'bf_bag', price: Number(t.price), image_url: t.image || null, description: '', badge: code, color: 'text-amber-300', active: false, stock: 0, details: this.bagDetailsFromTpl(t, a.extra) }, acc: { bag_id: id, username: a.username, password: a.password, twofa: a.twofa || null, note: a.note || null } };
         });
         const { error } = await supabaseClient.from('products').insert(rows.map(r => r.prod));
         if (error) throw error;
@@ -5924,7 +6058,7 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
         } else if (sec === 'fruit') body = this.bfAdminHtml(products, 'fruit');
         else if (sec === 'pass') body = this.bfAdminHtml(products, 'pass');
         else if (sec === 'accbag') body = this.accBagAdminHtml(products.filter(p => BF_CATS.includes(String(p.category || ''))));
-        else if (sec === 'accrobux') body = `<p class="prod-tip">Bước 1: thêm ảnh acc vào kho (chọn "Acc Roblox sẵn Robux") và đăng bán. Bước 2: nhập TK/MK cho từng acc ở dưới để giao tự động.</p>${this.invHtml()}${this.accSecretsAdminHtml(products)}`;
+        else if (sec === 'accrobux') body = this.accRobuxAdminHtml(products) + `<details class="rounded-2xl border border-slate-600/40 bg-[#08152a] p-3"><summary class="cursor-pointer text-xs font-black text-slate-300">🖼️ Cách cũ: acc có ảnh (kho ảnh + TK/MK) · bấm để mở</summary><div class="mt-3 space-y-3">${this.invHtml()}${this.accSecretsAdminHtml(products)}</div></details>`;
         else if (sec === 'all') body = this.saleHtml(products) + this.dbListHtml(products);
         area.innerHTML = nav + `<div class="prod-body space-y-4">${body}</div>`;
         if (document.getElementById('inv-category')) {
@@ -5933,6 +6067,108 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
           this.renderInventoryCards(); this.updateBulkUrlCount();
         }
         if (sec === 'all' && this.prodAllFilter) { const f = this.prodAllFilter; this.prodAllFilter = ''; try { this.filterAdminSaleProducts(f); } catch (_) {} }
+      },
+      /* ---------- Acc sẵn Robux bán theo RATE: chỉ cần Robux + TK/MK, giá tự tính ---------- */
+      accRobuxAdminHtml(products) {
+        const esc = v => this.inventoryEsc(v);
+        const inp = 'bg-[#0f1b31] border border-purple-700/50 rounded-xl p-2.5 text-xs text-white w-full';
+        const list = (products || []).filter(p => p.category === 'acc_robux');
+        const rateOf = p => Number((p.details || {}).rate) || (Number((p.details || {}).robux) > 0 ? Math.round(Number(p.price) / Number(p.details.robux)) : 0);
+        const def = Number(SiteConfig.acc_robux_rate) || 130;
+        const groups = {}; list.forEach(p => { const r = rateOf(p) || 0; (groups[r] = groups[r] || []).push(p); });
+        const rates = Object.keys(groups).map(Number).sort((a, b) => a - b);
+        const fr = this.arxAdminRate != null && groups[this.arxAdminRate] ? this.arxAdminRate : 'all';
+        const shown = (fr === 'all' ? list : groups[fr]).slice().sort((a, b) => (Number(b.details?.robux) || 0) - (Number(a.details?.robux) || 0));
+        const row = p => {
+          const d = p.details || {}, has = this.secretIds.has(p.id), held = Number(p.reserved) > 0;
+          const st = held ? '<span class="rounded bg-cyan-600 text-white px-1.5 py-0.5 font-bold">🔒 Đang đặt</span>' : !has ? '<span class="rounded bg-rose-600 text-white px-1.5 py-0.5 font-bold">Thiếu TK/MK</span>' : p.active === false ? '<span class="rounded bg-slate-600 text-white px-1.5 py-0.5 font-bold">Ẩn</span>' : '<span class="rounded bg-emerald-600 text-white px-1.5 py-0.5 font-bold">Đang bán</span>';
+          return `<div class="grid items-center gap-2 p-2 rounded-xl bg-[#071121] border border-sky-800/40 text-[11px]" style="grid-template-columns:1fr .7fr 1fr auto auto"><b class="text-white text-xs">${UIHelperModule.formatDots(d.robux || 0)} R$</b><span class="text-sky-300 font-bold">${rateOf(p) || '—'}</span><span class="text-cyan-200 font-bold">${UIHelperModule.formatMoney(p.price)}</span>${st}${held ? '<span></span>' : `<button type="button" onclick="AdminModule.bfDelete('${esc(p.id)}')" class="px-2 py-1 rounded-lg bg-rose-600 text-white font-bold">🗑</button>`}</div>`;
+        };
+        return `<div class="rounded-2xl border border-sky-500/60 bg-[#08152a] p-3 space-y-3">
+          <h4 class="text-sm font-black text-sky-300">👑 ACC SẴN ROBUX · BÁN THEO RATE</h4>
+          <p class="text-[11px] text-slate-400">Không cần ảnh. Giá = Robux × rate, làm tròn LÊN tới nghìn (vd 1.000 R$ × 130 = 130.000đ). Khách thấy bảng chọn rate, bấm Mua là xong, TK/MK + mã 2FA giao tự động.</p>
+          <div class="rounded-xl bg-[#0b1b30] border border-emerald-500/40 p-3 space-y-2">
+            <div class="text-xs font-black text-emerald-300">⚡ Thêm hàng loạt</div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="text-[11px] text-slate-300">Rate (đ / 1 Robux)<input id="arx-rate" type="number" min="1" step="1" value="${def}" oninput="AdminModule.arxPreview()" class="${inp} mt-1"></label>
+              <label class="text-[11px] text-slate-300">Bảo hành<input id="arx-warranty" maxlength="30" value="${esc(SiteConfig.acc_robux_warranty || '3 tháng')}" placeholder="vd: 3 tháng" class="${inp} mt-1"></label>
+              <label class="text-[11px] text-slate-300">Quốc gia<input id="arx-country" maxlength="40" value="${esc(SiteConfig.acc_robux_country || 'United States')}" class="${inp} mt-1"></label>
+              <label class="text-[11px] text-slate-300">Plus<select id="arx-plus" class="${inp} mt-1"><option value="0">Không</option><option value="1">Có</option></select></label>
+            </div>
+            <textarea id="arx-bulk" oninput="AdminModule.arxPreview()" placeholder="Mỗi dòng 1 acc:&#10;Robux | Tài khoản | Mật khẩu | Khoá 2FA (nếu có)&#10;20140 | acc1 | mk1 | RJO27ZND5DDE7BCRA4NRFJVM2Y&#10;2000 | acc2 | mk2" class="${inp} font-mono min-h-[120px]"></textarea>
+            <p id="arx-preview" class="text-[11px] text-emerald-300"></p>
+            <button type="button" onclick="AdminModule.arxBulkAdd()" class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm py-2.5">＋ Thêm & đăng bán ngay</button>
+          </div>
+          ${rates.length ? `<div class="rounded-xl bg-[#0b1b30] border border-amber-500/40 p-3 space-y-2">
+            <div class="text-xs font-black text-amber-300">🔁 Đổi rate cả nhóm (giá tự tính lại)</div>
+            <div class="grid gap-2 items-center" style="grid-template-columns:1fr auto 1fr auto"><select id="arx-from" class="${inp}">${rates.map(r => `<option value="${r}">Rate ${r} (${groups[r].length} acc)</option>`).join('')}</select><span class="text-slate-400">→</span><input id="arx-to" type="number" min="1" step="1" placeholder="Rate mới" class="${inp}"><button type="button" onclick="AdminModule.arxChangeRate()" class="px-3 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs">Đổi</button></div>
+          </div>` : ''}
+          <div class="flex flex-wrap gap-1.5">${[['all', `Tất cả (${list.length})`]].concat(rates.map(r => [r, `${r} (${groups[r].length})`])).map(([k, l]) => `<button type="button" onclick="AdminModule.arxAdminRate=${k === 'all' ? 'null' : k};AdminModule.renderProdSection()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${String(fr) === String(k) ? 'bg-sky-500 text-slate-950' : 'bg-[#13233e] text-slate-300'}">${l}</button>`).join('')}</div>
+          <div class="grid gap-2 px-2 text-[10px] font-bold text-slate-500" style="grid-template-columns:1fr .7fr 1fr auto auto"><span>ROBUX</span><span>RATE</span><span>GIÁ</span><span></span><span></span></div>
+          <div class="space-y-1.5 max-h-[520px] overflow-y-auto">${shown.map(row).join('') || '<div class="text-xs text-slate-400 p-2">Chưa có acc nào.</div>'}</div>
+        </div>`;
+      },
+      arxParse() {
+        return this.parseBulkLines(document.getElementById('arx-bulk')?.value).map(f => ({ robux: parseInt(String(f[0] || '').replace(/[.,\s]/g, ''), 10), username: (f[1] || '').trim(), password: (f[2] || '').trim(), twofa: (f[3] || '').trim() }));
+      },
+      arxPrice(robux, rate) { return Math.ceil(Math.round(robux * rate) / 1000) * 1000; },
+      arxPreview() {
+        const el = document.getElementById('arx-preview'); if (!el) return;
+        const rate = Number(document.getElementById('arx-rate')?.value) || 0;
+        const L = this.arxParse(); const ok = L.filter(l => l.robux > 0 && l.username && l.password);
+        el.textContent = L.length ? `${ok.length}/${L.length} dòng hợp lệ · tổng ${UIHelperModule.formatDots(ok.reduce((a, l) => a + l.robux, 0))} R$ · ${UIHelperModule.formatMoney(ok.reduce((a, l) => a + this.arxPrice(l.robux, rate), 0))}` : '';
+      },
+      async arxBulkAdd() {
+        if (!supabaseClient || this.isBusy) return;
+        const rate = Number(document.getElementById('arx-rate')?.value);
+        const warranty = (document.getElementById('arx-warranty')?.value || '').trim().slice(0, 30);
+        const country = (document.getElementById('arx-country')?.value || '').trim().slice(0, 40);
+        const plusOn = document.getElementById('arx-plus')?.value === '1';
+        if (!(rate > 0)) { UIHelperModule.toast('Nhập rate (đ / 1 Robux).', 'error'); return; }
+        const L = this.arxParse();
+        if (!L.length) { UIHelperModule.toast('Dán ít nhất 1 dòng: Robux | Tài khoản | Mật khẩu', 'error'); return; }
+        const bad = L.findIndex(l => !(l.robux > 0) || !l.username || !l.password);
+        if (bad >= 0) { UIHelperModule.toast(`Dòng ${bad + 1} sai: cần Robux | Tài khoản | Mật khẩu`, 'error'); return; }
+        if (L.length > 200) { UIHelperModule.toast('Tối đa 200 acc mỗi lần.', 'error'); return; }
+        if (!confirm(`Đăng bán ${L.length} acc Robux ở rate ${rate}?`)) return;
+        this.isBusy = true;
+        const rid = () => 'arx_' + (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 16) : Date.now().toString(16) + Math.random().toString(16).slice(2, 10));
+        const rows = L.map(l => { const id = rid(); return { prod: { id, name: `Acc ${UIHelperModule.formatDots(l.robux)} Robux`, category: 'acc_robux', price: this.arxPrice(l.robux, rate), image_url: null, description: '', badge: 'R$ ' + UIHelperModule.formatDots(l.robux), color: 'text-sky-300', active: false, details: { robux: l.robux, rate, warranty, country, plus_on: plusOn, twofa: !!l.twofa } }, sec: { product_id: id, username: l.username, password: l.password, twofa: l.twofa || null } }; });
+        try {
+          const { error } = await supabaseClient.from('products').insert(rows.map(r => r.prod));
+          if (error) throw error;
+          const { error: e2 } = await supabaseClient.from('bf_account_secrets').insert(rows.map(r => r.sec));
+          if (e2) { await supabaseClient.from('products').delete().in('id', rows.map(r => r.prod.id)); throw e2; }
+          const { error: e3 } = await supabaseClient.from('products').update({ active: true }).in('id', rows.map(r => r.prod.id));
+          if (e3) throw e3;
+          // nhớ rate / bảo hành / quốc gia cho lần sau
+          try { const { data: cur } = await supabaseClient.from('shop_settings').select('site_config').eq('id', 1).maybeSingle(); await supabaseClient.from('shop_settings').update({ site_config: { ...((cur && cur.site_config) || {}), acc_robux_rate: rate, acc_robux_warranty: warranty, acc_robux_country: country } }).eq('id', 1); Object.assign(SiteConfig, { acc_robux_rate: rate, acc_robux_warranty: warranty, acc_robux_country: country }); } catch (_) {}
+          this._adminProducts = null;
+          await StorageModule.syncPublicData(); CatalogModule.scheduleRender();
+          UIHelperModule.toast(`Đã đăng bán ${rows.length} acc Robux.`, 'success');
+        } catch (e) { UIHelperModule.toast('Không thêm được: ' + (e.message || e), 'error'); }
+        finally { this.isBusy = false; }
+        this.renderProductsAdmin(document.getElementById('admin-content-area'));
+      },
+      async arxChangeRate() {
+        if (!supabaseClient || this.isBusy) return;
+        const from = Number(document.getElementById('arx-from')?.value), to = Number(document.getElementById('arx-to')?.value);
+        if (!(to > 0)) { UIHelperModule.toast('Nhập rate mới.', 'error'); return; }
+        const rateOf = p => Number((p.details || {}).rate) || (Number((p.details || {}).robux) > 0 ? Math.round(Number(p.price) / Number(p.details.robux)) : 0);
+        const items = (this._adminProducts || []).filter(p => p.category === 'acc_robux' && rateOf(p) === from && !(Number(p.reserved) > 0));
+        if (!items.length) { UIHelperModule.toast('Không có acc nào để đổi (acc đang được đặt sẽ giữ nguyên).', 'error'); return; }
+        if (!confirm(`Đổi ${items.length} acc từ rate ${from} sang ${to}? Giá tự tính lại.`)) return;
+        this.isBusy = true;
+        try {
+          for (const p of items) {
+            const { error } = await supabaseClient.from('products').update({ details: { ...(p.details || {}), rate: to }, price: this.arxPrice(Number(p.details?.robux) || 0, to) }).eq('id', p.id);
+            if (error) throw error;
+          }
+          await StorageModule.syncPublicData(); CatalogModule.scheduleRender();
+          UIHelperModule.toast(`Đã đổi rate ${items.length} acc.`, 'success');
+        } catch (e) { UIHelperModule.toast('Không đổi được: ' + (e.message || e), 'error'); }
+        finally { this.isBusy = false; }
+        this.renderProductsAdmin(document.getElementById('admin-content-area'));
       },
       invHtml() {
         return `<section class="p-4 rounded-2xl bg-[#071121] border border-amber-500/30 space-y-3">
@@ -6506,13 +6742,21 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
                 <div id="coin-tier-rows" class="space-y-2">${normCoinTiers(s.coinTiers).map(t => AdminModule.coinTierRowHtml(t)).join('')}</div>
                 <p id="coin-tier-preview" class="text-[11px] text-emerald-300"></p>
               </div>
-              <div class="space-y-1">
-                <label class="text-xs font-bold text-slate-300">Robux 1S – số R$ / 10.000đ</label>
-                <input id="set-robux-rate" type="number" min="0.000001" step="any" required value="${s.robuxPer10k}" class="w-full bg-[#0f1b31] border border-purple-700/40 rounded-xl px-3 py-2 text-xs text-white" />
-              </div>
-              <div class="space-y-1">
-                <label class="text-xs font-bold text-slate-300">Gift Game Pass mọi game và Robux 120H – số R$ / 10.000đ</label>
-                <input id="set-robux-gift-rate" type="number" min="0.000001" step="any" required value="${s.robuxGiftPer10k}" class="w-full bg-[#0f1b31] border border-purple-700/40 rounded-xl px-3 py-2 text-xs text-white" />
+              <div class="sm:col-span-2 p-3 rounded-2xl border border-emerald-500/40 bg-emerald-950/30 space-y-3" style="grid-column:1/-1">
+                <h4 class="text-xs font-black text-emerald-300">🟩 RATE ROBUX (đ / 1 Robux) · số lẻ luôn làm tròn LÊN tới nghìn</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-200">⭐ Rate chung</label>
+                    <input id="set-robux-gift-rate" type="number" min="1" step="any" required value="${vndPerRobux(s.robuxGiftPer10k)}" oninput="AdminModule.robuxRatePreview()" class="w-full bg-[#0f1b31] border border-emerald-600/50 rounded-xl px-3 py-2.5 text-base font-black text-white" />
+                    <p class="text-[11px] text-slate-400">Dùng chung cho: Gift Game Pass & Robux 120H, Game Pass, Prem, Sự kiện. Lưu là cập nhật giá toàn bộ.</p>
+                  </div>
+                  <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-200">⚡ Robux 1S (rate riêng)</label>
+                    <input id="set-robux-rate" type="number" min="1" step="any" required value="${vndPerRobux(s.robuxPer10k)}" oninput="AdminModule.robuxRatePreview()" class="w-full bg-[#0f1b31] border border-emerald-600/50 rounded-xl px-3 py-2.5 text-base font-black text-white" />
+                    <p class="text-[11px] text-slate-400">Robux 1 giây thường đắt hơn nên để rate riêng.</p>
+                  </div>
+                </div>
+                <p id="robux-rate-preview" class="text-[11px] text-emerald-300"></p>
               </div>
             </div>
             <div class="p-4 rounded-2xl bg-gradient-to-r from-pink-950/50 to-purple-950/50 border border-pink-500/30 space-y-3">
@@ -6571,8 +6815,12 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         const tierRes = this.readCoinTiers();
         if (tierRes.error) { UIHelperModule.toast(tierRes.error, 'error'); return; }
         const coinTiers = tierRes.tiers;
-        const robuxPer10k = Number(document.getElementById('set-robux-rate').value);
-        const robuxGiftPer10k = Number(document.getElementById('set-robux-gift-rate').value);
+        // Admin nhập rate đ/1 Robux → máy chủ lưu số R$ / 10.000đ
+        const rate1s = Number(document.getElementById('set-robux-rate').value);
+        const rateCommon = Number(document.getElementById('set-robux-gift-rate').value);
+        if (!(rate1s > 0) || !(rateCommon > 0)) { UIHelperModule.toast('Nhập rate Robux (đ / 1 Robux) lớn hơn 0.', 'error'); return; }
+        const robuxPer10k = 10000 / rate1s;
+        const robuxGiftPer10k = 10000 / rateCommon;
         const coinPromoPct = Number(document.getElementById('set-coin-promo').value)||0;
         const robuxPromoPct = Number(document.getElementById('set-robux-promo').value)||0;
         const robuxGiftPromoPct = Number(document.getElementById('set-robux-gift-promo').value)||0;
@@ -6633,9 +6881,17 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
           return;
         }
 
+        // Rate chung → cũng là rate Game Pass / Prem / Sự kiện (máy chủ tự tính lại giá)
+        if (Number(SiteConfig.bf_robux_rate) !== rateCommon) {
+          try {
+            const { data: cur } = await supabaseClient.from('shop_settings').select('site_config').eq('id', 1).maybeSingle();
+            await supabaseClient.from('shop_settings').update({ site_config: { ...((cur && cur.site_config) || {}), bf_robux_rate: rateCommon } }).eq('id', 1);
+            SiteConfig.bf_robux_rate = rateCommon;
+          } catch (e) { console.warn(e); }
+        }
         await StorageModule.syncPublicData();
         CatalogModule.renderProducts();
-        UIHelperModule.toast('✅ Đã lưu cấu hình Tỷ giá, Thuế thẻ cào & QR!', 'success');
+        UIHelperModule.toast(`✅ Đã lưu! Rate chung ${rateCommon}đ (Gift/120H + Game Pass + Prem + Sự kiện), Robux 1S ${rate1s}đ.`, 'success');
       }
     };
 
@@ -7244,8 +7500,8 @@ const PromoModule = {
       return [
         { name: '🪙 Coin Dragon Adventures', price: 0, text: `10.000đ = ${UIHelperModule.formatRate(s.coinPer10k)} Coin` },
         ...normCoinTiers(s.coinTiers).map(t => ({ name: `🪙 Coin · đơn từ ${UIHelperModule.formatDots(t.min)}đ`, price: 0, text: `10.000đ = ${UIHelperModule.formatRate(t.per10k)} Coin` })),
-        { name: '🟩 Robux 1S (Quốc tế)', price: 0, text: `10.000đ = ${UIHelperModule.formatRate(s.robuxPer10k)} R$` },
-        { name: '🎁 Gift Game Pass 120H', price: 0, text: `10.000đ = ${UIHelperModule.formatRate(s.robuxGiftPer10k)} R$` },
+        { name: '🟩 Robux 1S (Quốc tế)', price: 0, text: `Rate ${UIHelperModule.formatDots(vndPerRobux(s.robuxPer10k))}đ / 1 R$` },
+        { name: '🎁 Gift Game Pass 120H', price: 0, text: `Rate ${UIHelperModule.formatDots(vndPerRobux(s.robuxGiftPer10k))}đ / 1 R$` },
         { name: '💎 Game Pass / Prem Blox Fruits', price: 0, text: `1 Robux = ${UIHelperModule.formatRate(SiteConfig.bf_robux_rate)}đ` }
       ];
     }
@@ -7774,6 +8030,55 @@ document.addEventListener('DOMContentLoaded', () => ThemeModule.init());
 #admin-modal .st-col:nth-child(even) .st-l{visibility:hidden}
 }
 #admin-tabbar .admin-tab-btn{touch-action:manipulation}
+.arx{border-radius:22px;background:linear-gradient(160deg,#0b1424,#081020);border:1px solid rgba(56,189,248,.25);padding:14px;margin-bottom:6px}
+.arx-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.arx-head h3{font-size:18px;font-weight:900;color:#fff}
+.arx-head p{font-size:12px;color:#94a3b8;margin-top:2px}
+.arx-head>span{flex-shrink:0;padding:5px 10px;border-radius:999px;background:rgba(34,197,94,.12);color:#4ade80;font-size:12px;font-weight:800}
+.arx-rates{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.arx-rates button{min-width:56px;padding:8px 12px;border-radius:12px;border:1.5px solid rgba(56,189,248,.45);color:#cbd5e1;font-weight:800;font-size:14px;background:#0b1424;touch-action:manipulation}
+.arx-rates button.on{border-color:#38bdf8;color:#38bdf8;background:rgba(56,189,248,.12);box-shadow:0 0 0 2px rgba(56,189,248,.18)}
+.arx-table{border-radius:16px;border:1px solid rgba(148,163,184,.18);overflow:hidden}
+.arx-tr{display:grid;grid-template-columns:1.15fr .95fr 1.1fr 72px;align-items:center;gap:6px;padding:13px 12px;border-top:1px solid rgba(148,163,184,.12)}
+.arx-tr:first-child{border-top:0}
+.arx-th{background:#0f1a2c}
+.arx-th button,.arx-th span{text-align:left;font-size:12px;font-weight:800;color:#94a3b8;display:flex;align-items:center;gap:4px}
+.arx-th i{font-style:normal;font-size:10px;padding:1px 4px;border-radius:5px;background:rgba(148,163,184,.18);color:#e2e8f0}
+.arx-rx{font-size:15px;font-weight:900;color:#fff;white-space:nowrap}
+.arx-rx b{color:#38bdf8}
+.arx-rate{font-size:15px;font-weight:900;color:#38bdf8;line-height:1.15}
+.arx-rate small{display:block;font-size:10px;font-weight:600;color:#64748b}
+.arx-price{font-size:14px;font-weight:900;color:#67e8f9;white-space:nowrap}
+.arx-buy{width:100%;padding:9px 0;border-radius:12px;background:#38bdf8;color:#04121f;font-weight:900;font-size:14px;touch-action:manipulation}
+.arx-buy:active{transform:scale(.96)}
+.arx-held{display:block;text-align:center;font-size:11px;font-weight:800;color:#67e8f9}
+.arx-tr.held{opacity:.6}
+.arx-empty{padding:18px;text-align:center;font-size:13px;color:#94a3b8}
+#arx-modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,15,.72);backdrop-filter:blur(8px)}
+#arx-modal.on{display:flex}
+.arx-box{width:100%;max-width:440px;border-radius:24px;background:#0f1626;border:1px solid rgba(148,163,184,.2);box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;animation:arxIn .18s ease-out}
+@keyframes arxIn{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.arx-mh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid rgba(148,163,184,.14)}
+.arx-mh h3{font-size:18px;font-weight:900;color:#fff}
+.arx-mh button{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.06);color:#cbd5e1;font-size:16px}
+.arx-prod{display:flex;gap:12px;align-items:center;margin:16px 18px 12px;padding:14px;border-radius:16px;background:#151e31;border:1px solid rgba(148,163,184,.16)}
+.arx-ic{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;background:linear-gradient(135deg,#38bdf8,#0e7490)}
+.arx-prod b{display:block;font-size:19px;font-weight:900;color:#fff}
+.arx-prod small{font-size:12px;color:#94a3b8}
+.arx-rows{margin:0 18px;border-radius:16px;border:1px solid rgba(148,163,184,.16);overflow:hidden}
+.arx-mrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid rgba(148,163,184,.1);font-size:14px}
+.arx-mrow:first-child{border-top:0}
+.arx-mrow>span{color:#94a3b8}
+.arx-mrow>b{color:#fff;font-weight:800;text-align:right}
+.arx-mrow small{color:#64748b;font-weight:600}
+.arx-ok{color:#4ade80}
+.arx-no{color:#64748b}
+.arx-total b{font-size:22px;font-weight:900;color:#38bdf8}
+.arx-note{margin:10px 18px 0;font-size:11.5px;color:#fbbf24}
+.arx-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 18px 18px}
+.arx-cancel{padding:13px;border-radius:14px;border:1px solid rgba(148,163,184,.3);color:#cbd5e1;font-weight:800}
+.arx-confirm{padding:13px;border-radius:14px;background:#38bdf8;color:#04121f;font-weight:900}
+.arx-confirm:disabled{opacity:.6}
 #admin-modal .st-val{white-space:nowrap;font-size:clamp(15px,4.6vw,20px)}
 #admin-modal .st-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(min-width:900px){#admin-modal .st-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
