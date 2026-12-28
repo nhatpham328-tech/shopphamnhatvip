@@ -1937,6 +1937,9 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
     };
     const isAccCat = c => c === 'acc_robux' || c === 'bf_account';
     // Quy đổi giữa "số R$ / 10.000đ" (lưu trên máy chủ) và rate "đ / 1 Robux" (dễ nhìn)
+    // Bảo hành dịch vụ mạng xã hội: Facebook & TikTok bảo hành 3 ngày, nền tảng khác không bảo hành
+    const socialWarranty = platform => /facebook|tik\s*tok/i.test(String(platform || '')) ? { days: 3, label: '🛡️ Bảo hành 3 ngày', text: 'Nếu số lượng bị tụt trong 3 ngày kể từ khi shop hoàn thành đơn, shop bù lại miễn phí. Nhắn shop kèm mã đơn để được bảo hành.' } : { days: 0, label: 'Không bảo hành', text: 'Dịch vụ này không bảo hành. Nếu tụt sau khi hoàn thành, shop không bù lại.' };
+    window.socialWarranty = socialWarranty;
     const vndPerRobux = per10k => per10k > 0 ? Math.round(10000 / per10k * 100) / 100 : 0;
     window.vndPerRobux = vndPerRobux;
     // Dòng nổi bật "acc này có gì" trên thẻ túi mù
@@ -2298,7 +2301,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           if (!socialErr && socialOrders) {
             const mapped = socialOrders.map(o => ({
               id: o.order_code, userId: o.user_id, userName: this.state.profile.name || '', robloxUser: '',
-              items: [{ id: o.service_id, name: `${o.platform} — ${o.service_name}`, category: 'social', qty: Number(o.quantity), price: Number(o.unit_price), targetUrl: o.target_url }],
+              items: [{ id: o.service_id, name: `${o.platform} — ${o.service_name}`, category: 'social', platform: o.platform, qty: Number(o.quantity), price: Number(o.unit_price), targetUrl: o.target_url }],
               totalPaid: Number(o.total_paid), status: o.status === 'completed' ? 'done' : o.status === 'cancelled' || o.status === 'refunded' ? 'cancelled' : o.status === 'processing' ? 'processing' : 'pending',
               createdAt: new Date(o.created_at).toLocaleString('vi-VN'),
               createdAtSort: new Date(o.created_at).getTime(),
@@ -3441,7 +3444,7 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
           <div class="arx-table">
             <div class="arx-tr arx-th"><button type="button" onclick="CatalogModule.setArxSort('robux')">Robux <i>${arrow('robux')}</i></button><button type="button" onclick="CatalogModule.setArxSort('rate')">Rate <i>${arrow('rate')}</i></button><button type="button" onclick="CatalogModule.setArxSort('price')">Giá <i>${arrow('price')}</i></button><span></span></div>
             ${rows.map(p => { const d = p.details || {}, held = isHeld(p), r = this.arxRateOf(p); return `<div class="arx-tr ${held ? 'held' : ''}">
-              <div class="arx-rx">${d.robux ? UIHelperModule.formatDots(d.robux) : '—'} <b>R$</b></div>
+              <div class="arx-rx">${d.robux ? UIHelperModule.formatDots(d.robux) : '—'} <b>R$</b>${d.plus_on ? '<span class="arx-plus">⭐ PLUS</span>' : ''}</div>
               <div class="arx-rate">${r || '—'}${r ? `<small>${UIHelperModule.formatDots(r * 1000)}đ/1k</small>` : ''}</div>
               <div class="arx-price">${UIHelperModule.formatMoney(p.price)}</div>
               <div>${held ? '<span class="arx-held">🔒 Đã đặt</span>' : `<button type="button" class="arx-buy" onclick="CatalogModule.openArxBuy('${escHtml(p.id)}')">Mua</button>`}</div>
@@ -3459,13 +3462,13 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
         if (!m) { m = document.createElement('div'); m.id = 'arx-modal'; m.onclick = e => { if (e.target === m) this.closeArxBuy(); }; document.body.appendChild(m); }
         m.innerHTML = `<div class="arx-box" role="dialog" aria-modal="true">
           <div class="arx-mh"><h3>Xác nhận mua</h3><button type="button" onclick="CatalogModule.closeArxBuy()" aria-label="Đóng">✕</button></div>
-          <div class="arx-prod"><span class="arx-ic">R$</span><div><b>${d.robux ? UIHelperModule.formatDots(d.robux) : '—'} Robux</b><small>⚡ Giao ngay sau khi thanh toán</small></div></div>
+          <div class="arx-prod"><span class="arx-ic">R$</span><div><b>${d.robux ? UIHelperModule.formatDots(d.robux) : '—'} Robux</b><small>⚡ Giao ngay sau khi thanh toán</small>${d.plus_on ? '<span class="arx-plusbox" style="margin-top:6px">⭐ Acc có Plus</span>' : ''}</div></div>
           <div class="arx-rows">
             ${row('Robux', `${d.robux ? UIHelperModule.formatDots(d.robux) : '—'} R$`)}
             ${row('Quốc gia', escHtml(d.country || '—'))}
             ${row('Rate', `${r || '—'} <small>(${UIHelperModule.formatDots(r * 1000)}đ / 1.000 R$)</small>`)}
             ${row('Bảo hành', `<span style="color:#67e8f9">${escHtml(d.warranty || 'Không')}</span>`)}
-            ${row('Plus', d.plus_on ? `<span class="arx-ok">● Có${d.plus ? ' · ' + escHtml(d.plus) : ''}</span>` : '<span class="arx-no">—</span>')}
+            ${row('Plus', d.plus_on ? `<span class="arx-plusbox">⭐ Có Plus${d.plus ? ' · ' + escHtml(d.plus) : ''}</span>` : '<span class="arx-no">Không</span>')}
             ${row('2FA', yn(d.twofa, 'Có (web tự hiện mã 6 số)', 'Không'))}
             <div class="arx-mrow arx-total"><span>Tổng</span><b>${UIHelperModule.formatMoney(p.price)}</b></div>
           </div>
@@ -4161,8 +4164,10 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
             </div>`).join('');
         const isSocialOnly = items.length > 0 && items.every(i => String(i.category || '') === 'social');
         const statusBox = isSocialOnly ? `<div class="text-left rounded-xl p-3 text-sm font-bold ${order.status === 'done' ? 'bg-emerald-900/40 border border-emerald-500/40 text-emerald-200' : order.status === 'cancelled' ? 'bg-rose-900/40 border border-rose-500/40 text-rose-200' : 'bg-amber-900/30 border border-amber-500/40 text-amber-200'}">${order.status === 'done' ? '✅ Đơn đã hoàn tất.' : order.status === 'cancelled' ? '✕ Đơn đã hủy, tiền đã hoàn vào số dư.' : '⏳ Đơn đang chờ xử lý. Vui lòng đợi, bạn không cần nhắn shop.'}</div>` : '';
+        const socW = isSocialOnly ? socialWarranty(items[0].platform || String(items[0].name || '').split('—')[0]) : null;
+        const warrantyBox = socW ? `<div class="soc-wbox ${socW.days ? 'on' : ''}"><b>${socW.label}</b><p>${socW.text}</p></div>` : '';
         panel.innerHTML = `
-          ${statusBox}${deliveryHtml}${sections || (deliveryHtml ? '' : '<p class="text-sm text-slate-300">Đơn hàng chưa có hướng dẫn riêng. Vui lòng liên hệ Shop.</p>')}
+          ${statusBox}${warrantyBox}${deliveryHtml}${sections || (deliveryHtml ? '' : '<p class="text-sm text-slate-300">Đơn hàng chưa có hướng dẫn riêng. Vui lòng liên hệ Shop.</p>')}
           <div class="grid grid-cols-2 gap-2 pt-2">
             <a data-vietnam-only="true" href="https://zalo.me/0559309990" target="_blank" rel="noopener" class="min-w-0 flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-300 font-bold text-sm">💬 Nhắn Zalo</a>
             <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="min-w-0 flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl bg-[#00b2ff]/15 border border-[#00b2ff]/40 text-[#39c5ff] font-bold text-sm">Nhắn Messenger</a>
@@ -6091,7 +6096,7 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
             <div class="text-xs font-black text-emerald-300">⚡ Thêm hàng loạt</div>
             <div class="grid grid-cols-2 gap-2">
               <label class="text-[11px] text-slate-300">Rate (đ / 1 Robux)<input id="arx-rate" type="number" min="1" step="1" value="${def}" oninput="AdminModule.arxPreview()" class="${inp} mt-1"></label>
-              <label class="text-[11px] text-slate-300">Bảo hành<input id="arx-warranty" maxlength="30" value="${esc(SiteConfig.acc_robux_warranty || '3 tháng')}" placeholder="vd: 3 tháng" class="${inp} mt-1"></label>
+              <label class="text-[11px] text-slate-300">Bảo hành<select id="arx-warranty" class="${inp} mt-1">${['Không', '1 ngày', '3 ngày', '7 ngày', '1 tháng', '3 tháng'].map(o => `<option value="${o}">${o}</option>`).join('')}</select></label>
               <label class="text-[11px] text-slate-300">Quốc gia<input id="arx-country" maxlength="40" value="${esc(SiteConfig.acc_robux_country || 'United States')}" class="${inp} mt-1"></label>
               <label class="text-[11px] text-slate-300">Plus<select id="arx-plus" class="${inp} mt-1"><option value="0">Không</option><option value="1">Có</option></select></label>
             </div>
@@ -7313,7 +7318,7 @@ let platforms=[...new Set(list.map(x=>x.platform))],platformBtns=platforms.map(p
 show(`<div class="xs-hero"><h2>📱 Dịch vụ mạng xã hội</h2><p>Chọn nền tảng, chọn dịch vụ, dán link và nhập số lượng. Giá tự tính theo bảng giá shop, thanh toán bằng số dư.</p></div>
 <div class="xs-steps">
 <section class="xs-step"><header><b>1</b><span>Chọn nền tảng</span></header><div class="xs-plats">${platformBtns||'<div class="xs-empty">Chưa có dịch vụ nào.</div>'}</div><select id="spn-social-platform" onchange="SPNExtras.updateSocialServices()" class="xs-hidden">${platforms.map(p=>`<option>${esc(p)}</option>`).join('')}</select></section>
-<section class="xs-step"><header><b>2</b><span>Chọn dịch vụ</span></header><select id="spn-social-service" onchange="SPNExtras.updateSocialPrice()" class="xs-field"></select></section>
+<section class="xs-step"><header><b>2</b><span>Chọn dịch vụ</span></header><select id="spn-social-service" onchange="SPNExtras.updateSocialPrice()" class="xs-field"></select><div id="spn-social-info"></div></section>
 <section class="xs-step"><header><b>3</b><span>Nhập link & số lượng</span></header>
 <label class="xs-lab">Link bài viết / tài khoản<input id="spn-social-link" type="url" placeholder="https://..." class="xs-field"></label>
 <label class="xs-lab">Số lượng<input id="spn-social-qty" type="number" min="1" value="100" oninput="SPNExtras.updateSocialPrice()" class="xs-field"><span id="spn-social-range" class="xs-sub">Nhập số lượng cần đặt</span></label></section>
@@ -7325,8 +7330,10 @@ updateSocialServices();if(platforms[0])pickPlatform(platforms[0]);
 function admin(area){let d=data();area.innerHTML=`<div class="space-y-5 text-white"><section class="rounded-xl border border-red-500/40 p-4"><h3 class="font-black text-red-200 mb-3">🔥 Quản lý acc Free Fire</h3><p class="text-xs text-slate-400 mb-3">Acc được lưu lên Supabase để khách ở thiết bị khác cũng xem được. Bán acc và thuê acc tách biệt.</p><div class="grid sm:grid-cols-2 gap-2"><select id="ff-type" class="bg-[#0f1b31] p-2 rounded"><option value="sale">Bán acc — mua đứt</option><option value="rent">Thuê acc</option></select><input id="ff-name" placeholder="Tên acc / tiêu đề" class="bg-[#0f1b31] p-2 rounded"><input id="ff-desc" placeholder="Mô tả acc" class="bg-[#0f1b31] p-2 rounded sm:col-span-2"><textarea id="ff-images" placeholder="URL ảnh, mỗi dòng một ảnh" class="bg-[#0f1b31] p-2 rounded sm:col-span-2"></textarea><input id="ff-price" type="number" min="0" placeholder="Giá bán mua đứt (đ)" class="bg-[#0f1b31] p-2 rounded"><input id="ff-hour" type="number" min="0" placeholder="Giá thuê theo giờ (đ)" class="bg-[#0f1b31] p-2 rounded"><input id="ff-day" type="number" min="0" placeholder="Giá thuê cả ngày (đ)" class="bg-[#0f1b31] p-2 rounded"><button onclick="SPNExtras.saveFF()" class="bg-purple-700 rounded-lg p-2 font-bold">＋ Lưu acc lên Supabase</button></div><div class="mt-3 space-y-2">${d.ff.map((x,i)=>`<div class="bg-[#0f1b31] rounded p-2 flex justify-between"><span>${esc(x.name)} (${x.type==='sale'?'Bán':'Thuê'}) — ${x.images.length} ảnh • ${Number(x.price||x.hour||0).toLocaleString()}đ</span><button onclick="SPNExtras.deleteFF(${i})" class="text-red-300">Xóa</button></div>`).join('')}</div></section><section class="rounded-xl border border-cyan-500/40 p-4"><h3 class="font-black text-cyan-200 mb-3">📱 Quản lý dịch vụ mạng xã hội</h3><p class="text-xs text-slate-400 mb-3">Bảng giá lưu trên Supabase và dùng chung cho khách.</p><div class="grid sm:grid-cols-2 gap-2"><select id="soc-platform" class="bg-[#0f1b31] p-2 rounded"><option>TikTok</option><option>Facebook</option><option>Instagram</option><option>YouTube</option><option>Telegram</option><option>Threads</option><option value="__custom">Nền tảng khác…</option></select><input id="soc-platform-custom" placeholder="Tên nền tảng mới" class="hidden bg-[#0f1b31] p-2 rounded"><input id="soc-service" placeholder="Tên dịch vụ (Follow, Like, View...)" class="bg-[#0f1b31] p-2 rounded"><input id="soc-price" type="number" min="0" placeholder="Giá / 1.000 lượt (đ)" class="bg-[#0f1b31] p-2 rounded"><input id="soc-desc" placeholder="Mô tả / số lượng / ghi chú" class="bg-[#0f1b31] p-2 rounded"><button onclick="SPNExtras.toggleCustomPlatform()" class="bg-slate-700 rounded-lg p-2 font-bold">Chọn/nhập nền tảng</button><button onclick="SPNExtras.addSocial()" class="bg-cyan-700 rounded-lg p-2 font-bold">＋ Thêm dịch vụ lên Supabase</button></div><div class="mt-3 space-y-2">${d.social.map((x,i)=>`<div class="bg-[#0f1b31] rounded p-2 flex flex-wrap justify-between gap-2"><span>${esc(x.platform)} — ${esc(x.service)}: ${Number(x.price||0).toLocaleString()}đ / 1.000</span><div><button onclick="SPNExtras.editSocial(${i})" class="text-cyan-200 mr-2">Sửa giá</button><button onclick="SPNExtras.deleteSocial(${i})" class="text-red-300">Xóa</button></div></div>`).join('')}</div></section><p class="text-xs text-amber-200">Lưu ý: bảng Supabase cần có đúng các cột được module sử dụng và RLS cho phép Admin ghi, khách đọc dữ liệu đang bật.</p></div>`}
 function selectedSocial(){let p=document.getElementById('spn-social-platform'),s=document.getElementById('spn-social-service');if(!p||!s||s.value==='')return null;let items=data().social.filter(x=>x.enabled!==false&&x.platform===p.value);return items[Number(s.value)]||null}
 function updateSocialServices(){let p=document.getElementById('spn-social-platform'),s=document.getElementById('spn-social-service');if(!p||!s)return;let items=data().social.filter(x=>x.enabled!==false&&x.platform===p.value);s.innerHTML='<option value="">-- Chọn dịch vụ --</option>'+items.map((x,i)=>`<option value="${i}">${esc(x.service)}</option>`).join('');if(items.length)s.value='0';updateSocialPrice()}
-function updateSocialPrice(){let s=document.getElementById('spn-social-service'),q=document.getElementById('spn-social-qty'),totalEl=document.getElementById('spn-social-total'),range=document.getElementById('spn-social-range');if(!s||!q||!totalEl||!range)return;let x=selectedSocial(),qty=Math.max(0,Number(q.value)||0),rate=Number(x?.price||0),total=Math.round(rate*qty/1000);totalEl.textContent=total.toLocaleString()+'đ';range.textContent=x?'Giá dịch vụ: '+rate.toLocaleString()+'đ / 1.000 đơn vị':'Vui lòng chọn dịch vụ';}
+function updateSocialPrice(){let s=document.getElementById('spn-social-service'),q=document.getElementById('spn-social-qty'),totalEl=document.getElementById('spn-social-total'),range=document.getElementById('spn-social-range');if(!s||!q||!totalEl||!range)return;let x=selectedSocial(),qty=Math.max(0,Number(q.value)||0),rate=Number(x?.price||0),total=Math.round(rate*qty/1000);totalEl.textContent=total.toLocaleString()+'đ';range.textContent=x?`Giá ${rate.toLocaleString('vi-VN')}đ / 1.000 · đặt từ ${Number(x.min_quantity||1).toLocaleString('vi-VN')} đến ${Number(x.max_quantity||1000000).toLocaleString('vi-VN')}`:'Vui lòng chọn dịch vụ';
+const info=document.getElementById('spn-social-info');if(info){if(!x){info.innerHTML='';}else{const w=socialWarranty(x.platform);info.innerHTML=`<div class="soc-info"><div class="soc-info-h"><b>${esc(x.service)}</b><span class="soc-wtag ${w.days?'on':''}">${w.label}</span></div>${x.description?`<p class="soc-desc">${esc(x.description)}</p>`:''}<div class="soc-grid"><div><small>Giá / 1.000</small><b>${rate.toLocaleString('vi-VN')}đ</b></div><div><small>Tối thiểu</small><b>${Number(x.min_quantity||1).toLocaleString('vi-VN')}</b></div><div><small>Tối đa</small><b>${Number(x.max_quantity||1000000).toLocaleString('vi-VN')}</b></div></div><p class="soc-wnote">${w.days?'🛡️ ':'ℹ️ '}${w.text}</p>${x.sold_out?'<p class="soc-out">⛔ Dịch vụ đang tạm hết</p>':''}</div>`;}}}
 function pickPlatform(p){let s=document.getElementById('spn-social-platform');if(s){s.value=p;updateSocialServices();document.querySelectorAll('.spn-platform').forEach(b=>b.classList.toggle('is-active',b.dataset.plat===p))}}
+function socialConfirm(x,link,qty,total){return new Promise(res=>{const w=socialWarranty(x.platform);document.getElementById('soc-confirm')?.remove();const m=document.createElement('div');m.id='soc-confirm';const row=(k,v)=>`<div class="arx-mrow"><span>${k}</span><b>${v}</b></div>`;m.innerHTML=`<div class="arx-box" role="dialog" aria-modal="true"><div class="arx-mh"><h3>Xác nhận đặt dịch vụ</h3><button type="button" data-x="0" aria-label="Đóng">✕</button></div><div class="arx-rows" style="margin-top:16px">${row('Nền tảng',esc(x.platform))}${row('Dịch vụ',esc(x.service))}${row('Link',`<span style="word-break:break-all;font-weight:600;font-size:12px">${esc(link)}</span>`)}${row('Số lượng',qty.toLocaleString('vi-VN'))}${row('Đơn giá',Number(x.price||0).toLocaleString('vi-VN')+'đ / 1.000')}${row('Bảo hành',`<span class="soc-wtag ${w.days?'on':''}">${w.label}</span>`)}<div class="arx-mrow arx-total"><span>Tổng</span><b>${total.toLocaleString('vi-VN')}đ</b></div></div><div class="soc-wbox ${w.days?'on':''}" style="margin:12px 18px 0"><p>${w.text}</p></div><p class="arx-note">Thanh toán bằng số dư ví. Đơn chuyển sang "Chờ xử lý", shop sẽ chạy dịch vụ cho bạn. Kiểm tra kỹ link trước khi xác nhận.</p><div class="arx-acts"><button type="button" class="arx-cancel" data-x="0">Huỷ</button><button type="button" class="arx-confirm" data-x="1">Xác nhận đặt</button></div></div>`;m.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b||e.target===m){const ok=b&&b.dataset.x==='1';m.remove();document.body.style.overflow='';res(ok)}});document.body.appendChild(m);document.body.style.overflow='hidden'})}
 async function submitSocialOrder(){
  const btn=document.querySelector('#spn-extra-content .social-order-cta');
  const link=document.getElementById('spn-social-link')?.value.trim(),qty=Number(document.getElementById('spn-social-qty')?.value),x=selectedSocial();
@@ -7339,7 +7346,7 @@ async function submitSocialOrder(){
  const user=AuthModule.getCurrentUser();if(!user){UIHelperModule.toast('Vui lòng đăng nhập để đặt dịch vụ mạng xã hội.','error');AuthModule.openAuthModal('login');return;}
  if(!supabaseClient||String(user.id).startsWith('local_')){UIHelperModule.toast('Thanh toán đang khóa: cần đăng nhập Supabase và triển khai SQL bảo mật trước.','error');return;}
  const total=Math.round(Number(x.price||0)*qty/1000);if(total<1){UIHelperModule.toast('Giá dịch vụ chưa được shop cấu hình.','error');return;}
- if(!confirm(`Xác nhận đặt dịch vụ?\\n${x.platform} — ${x.service}\\nLink: ${link}\\nSố lượng: ${qty.toLocaleString()}\\nTạm tính: ${total.toLocaleString()}đ\\n\\nMáy chủ sẽ xác thực lại giá và số dư trước khi tạo đơn.`))return;
+ if(!(await socialConfirm(x,link,qty,total)))return;
  if(btn){btn.disabled=true;btn.textContent='⏳ Đang tạo đơn & thanh toán...';}
  try{
   const {data:order,error}=await supabaseClient.rpc('rpc_social_checkout',{p_service_id:x.id,p_target_url:link,p_quantity:qty,p_idempotency_key:crypto.randomUUID()});
@@ -8053,6 +8060,26 @@ document.addEventListener('DOMContentLoaded', () => ThemeModule.init());
 .arx-buy:active{transform:scale(.96)}
 .arx-held{display:block;text-align:center;font-size:11px;font-weight:800;color:#67e8f9}
 .arx-tr.held{opacity:.6}
+.arx-plus{display:inline-flex;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:900;color:#fff;background:linear-gradient(135deg,#0ea5e9,#2563eb);box-shadow:0 0 0 1px rgba(125,211,252,.5),0 0 10px rgba(56,189,248,.45);vertical-align:2px}
+.arx-plusbox{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(135deg,#0ea5e9,#2563eb);box-shadow:0 0 0 1px rgba(125,211,252,.55),0 4px 14px rgba(37,99,235,.45)}
+#soc-confirm{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,15,.72);backdrop-filter:blur(8px)}
+.soc-info{margin-top:10px;padding:12px;border-radius:16px;background:linear-gradient(160deg,#101b30,#0b1424);border:1px solid rgba(99,102,241,.35)}
+.soc-info-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.soc-info-h b{color:#fff;font-size:14px;font-weight:900}
+.soc-desc{margin-top:6px;font-size:12.5px;color:#cbd5e1;white-space:pre-line;line-height:1.5}
+.soc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.soc-grid div{padding:7px 8px;border-radius:10px;background:rgba(255,255,255,.04);text-align:center}
+.soc-grid small{display:block;font-size:10px;color:#94a3b8;font-weight:700}
+.soc-grid b{font-size:13px;color:#fff;font-weight:900}
+.soc-wtag{flex-shrink:0;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900;background:rgba(148,163,184,.15);color:#cbd5e1;white-space:nowrap}
+.soc-wtag.on{background:linear-gradient(135deg,#059669,#10b981);color:#fff;box-shadow:0 0 0 1px rgba(110,231,183,.5)}
+.soc-wnote{margin-top:8px;font-size:11.5px;color:#94a3b8;line-height:1.45}
+.soc-out{margin-top:6px;font-size:12px;font-weight:800;color:#fda4af}
+.soc-wbox{border-radius:14px;padding:10px 12px;background:rgba(148,163,184,.08);border:1px solid rgba(148,163,184,.25);text-align:left}
+.soc-wbox.on{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.45)}
+.soc-wbox b{display:block;font-size:13px;font-weight:900;color:#fff}
+.soc-wbox.on b{color:#6ee7b7}
+.soc-wbox p{font-size:12px;color:#cbd5e1;margin-top:2px;line-height:1.45}
 .arx-empty{padding:18px;text-align:center;font-size:13px;color:#94a3b8}
 #arx-modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,15,.72);backdrop-filter:blur(8px)}
 #arx-modal.on{display:flex}
