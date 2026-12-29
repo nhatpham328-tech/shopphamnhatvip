@@ -853,6 +853,7 @@ document.addEventListener('focusout', function (e) {
         </a>
         <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="text-[#00b2ff] hover:text-sky-300 transition flex items-center gap-1 font-semibold"><svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4 fill-current"><path d="M12 2C6.48 2 2 6.18 2 11.34c0 2.94 1.47 5.56 3.77 7.28V22l3.45-1.9c.9.25 1.83.38 2.78.38 5.52 0 10-4.18 10-9.34S17.52 2 12 2Zm1.08 12.58-2.55-2.72-4.98 2.72 5.48-5.82 2.62 2.72 4.91-2.72-5.48 5.82Z"/></svg><span>Messenger</span></a>
         <button type="button" onclick="PromoModule.open()" class="promo-entry items-center px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-200 font-bold">📸 Ảnh tổng kết</button>
+        <button type="button" onclick="AgentModule.open()" class="agent-entry items-center px-3 py-1.5 rounded-xl bg-orange-500/15 border border-orange-400/50 text-orange-200 font-bold">🏷️ Kênh Đại lý</button>
         <button id="nav-admin-btn" onclick="AdminModule.openAdminModal()" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/50 text-amber-300 font-bold hover:bg-amber-500/30 transition">
           ⚡ Admin Panel
         </button>
@@ -922,6 +923,7 @@ document.addEventListener('focusout', function (e) {
       <button onclick="FulongMascotModule.toggle()" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 text-amber-300 font-semibold" data-market-label data-vi-label="🐉 Bật / Tắt Rồng Fulong Bay" data-en-label="🐉 Toggle Fulong Dragon">🐉 Bật / Tắt Rồng Fulong Bay</button>
       <a data-vietnam-only="true" href="https://zalo.me/0559309990" target="_blank" rel="noopener" class="block py-2 px-3 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold">💬 Hỗ Trợ Zalo: 0559309990</a>
       <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="flex items-center gap-2 py-2 px-3 rounded-xl bg-[#00b2ff]/10 border border-[#00b2ff]/30 text-[#39c5ff] font-bold"><svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4 fill-current"><path d="M12 2C6.48 2 2 6.18 2 11.34c0 2.94 1.47 5.56 3.77 7.28V22l3.45-1.9c.9.25 1.83.38 2.78.38 5.52 0 10-4.18 10-9.34S17.52 2 12 2Zm1.08 12.58-2.55-2.72-4.98 2.72 5.48-5.82 2.62 2.72 4.91-2.72-5.48 5.82Z"/></svg><span data-market-label data-vi-label="Messenger Chủ Shop" data-en-label="Contact Admin on Messenger">Messenger Chủ Shop</span></a>
+      <button type="button" onclick="UIHelperModule.toggleMobileMenu(); AgentModule.open()" class="agent-entry w-full items-center gap-2 py-2 px-3 rounded-xl bg-gradient-to-r from-orange-500/25 to-amber-500/20 border border-orange-400/50 text-orange-200 font-black">🏷️ Kênh Đại lý · đăng hàng ký gửi</button>
       <button type="button" onclick="UIHelperModule.toggleMobileMenu(); PromoModule.open()" class="promo-entry w-full items-center gap-2 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500/25 to-pink-500/20 border border-amber-400/50 text-amber-200 font-black">📸 Ảnh tổng kết (Shop / Đại lý)</button>
       <button id="mobile-admin-btn" onclick="UIHelperModule.toggleMobileMenu(); AdminModule.openAdminModal()" class="hidden w-full text-left py-2 px-3 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold">
         <span data-market-label data-vi-label="⚡ Mở Bảng Điều Khiển Admin" data-en-label="⚡ Open Admin Panel">⚡ Mở Bảng Điều Khiển Admin</span>
@@ -2020,6 +2022,8 @@ document.addEventListener('focusout', function (e) {
             const t = Array.isArray(data.agent_config.tiers) ? data.agent_config.tiers.slice(0, 3).map(x => Math.max(0, Math.min(50, Number(x) || 0))) : null;
             if (t && t.length === 3) AgentConfig.tiers = t;
             if (Array.isArray(data.agent_config.groups)) AgentConfig.groups = data.agent_config.groups.filter(g => AGENT_GROUP_CATS[g]);
+            const lf = Array.isArray(data.agent_config.listing_fees) ? data.agent_config.listing_fees.slice(0, 3).map(x => Math.max(0, Math.min(90, Number(x) || 0))) : null;
+            if (lf && lf.length === 3) AgentConfig.listing_fees = lf;
           }
           if (data && data.site_config && typeof data.site_config === 'object') {
             const bi = String(data.site_config.buyback_image || '').trim();
@@ -2046,7 +2050,7 @@ document.addEventListener('focusout', function (e) {
     };
     document.addEventListener('DOMContentLoaded', () => setTimeout(() => HomeCards.init(), 0));
     // Đại lý nhiều cấp: % giảm theo cấp (1-3) và nhóm hàng do Admin cấu hình. Lấy giá thấp hơn giữa giá đại lý và giá SALE/VIP (không cộng dồn).
-    const AgentConfig = { tiers: [5, 10, 15], groups: ['dragon'] };
+    const AgentConfig = { tiers: [5, 10, 15], groups: ['dragon'], listing_fees: [20, 15, 10] };
     const AGENT_GROUP_CATS = { dragon: ['dragon', 'pot', 'coin'], bloxfruits: ['bf_fruit', 'bf_skin', 'bf_gamepass'] };
     const BUYBACK_DEFAULT = 'https://i.postimg.cc/bNyKmHWS/084911B0-F034-49AE-B9B0-EECAFD42089A.png';
     const SiteConfig = { bf_price_image: 'https://i.postimg.cc/13J0XS2G/297068C5-7044-4A9F-A7E8-00FE6C003FE5.png', bf_event_image: 'https://i.postimg.cc/vZ37Tyk5/96432B30-E308-4930-ADE6-4974DC4C765F.png', buyback_image: BUYBACK_DEFAULT, buyback_note: '', bag_templates: [], bf_robux_rate: (() => { try { return Number(localStorage.getItem('spn_bf_rate')) || 135; } catch (_) { return 135; } })() };
@@ -2159,6 +2163,7 @@ document.addEventListener('focusout', function (e) {
               promoPercent: Number(p.promo_percent) || 0,
               stock: p.stock == null ? null : Number(p.stock),
               reserved: Number(p.reserved) || 0,
+              isAgent: !!p.owner_id, ownerId: p.owner_id || null, agentPromo: p.agent_promo !== false, reviewStatus: p.review_status || '', reviewNote: p.review_note || '', agentFee: Number(p.agent_fee_pct) || 0,
               robuxPrice: p.robux_price == null ? null : Number(p.robux_price),
               details: (p.details && typeof p.details === 'object') ? p.details : {}
             }));
@@ -3410,7 +3415,7 @@ document.addEventListener('focusout', function (e) {
             : `<div class="text-lg font-black text-cyan-300">${displayOriginalPrice}</div>`;
 
           return `${groupHeader(p)}${bagTierHeader(p)}
-            <div class="spn-card ${held ? 'is-held ' : ''}w-full min-w-0 rounded-2xl sm:rounded-3xl bg-[#0b162a] border border-purple-700/35 hover:border-purple-500/70 transition overflow-hidden flex flex-col justify-between shadow-xl group">
+            <div class="spn-card ${held ? 'is-held ' : ''}${p.isAgent ? 'is-agent-item ' : ''}w-full min-w-0 rounded-2xl sm:rounded-3xl bg-[#0b162a] border border-purple-700/35 hover:border-purple-500/70 transition overflow-hidden flex flex-col justify-between shadow-xl group">
               <div>
                 <div class="relative w-full aspect-square bg-gradient-to-br from-[#142a4f] via-[#0f1f3b] to-[#091428] p-1.5 sm:p-2 flex items-center justify-center">
                   ${p.imageUrl ? `<img src="${escHtml(imgOpt(p.imageUrl, 420))}" data-orig="${escHtml(p.imageUrl)}" alt="${escHtml(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-contain p-1.5 sm:p-2" onerror="imgFallback(this, el => el.parentElement.querySelector('.product-image-fallback')?.classList.remove('hidden'))">` : ''}
@@ -3422,6 +3427,7 @@ document.addEventListener('focusout', function (e) {
                 </div>
                 <div class="p-2.5 sm:p-4 space-y-1.5">
                   <h3 class="font-extrabold text-sm sm:text-base text-white line-clamp-2">${productName}</h3>
+                  ${p.isAgent ? '<span class="ag-pill">🏷️ Hàng đại lý</span>' : ''}
                   ${p.category === 'bf_bag' ? bagHighlights(p) : ''}
                   ${p.robuxPrice ? `<div class="text-[11px] sm:text-xs font-extrabold text-sky-300">💎 ${Number(p.robuxPrice).toLocaleString('vi-VN')} Robux</div>` : ''}<p class="text-[11px] sm:text-xs text-slate-400 line-clamp-2">${productDesc}</p>
                 </div>
@@ -3470,9 +3476,9 @@ document.addEventListener('focusout', function (e) {
           <div class="arx-table">
             <div class="arx-tr arx-th"><button type="button" onclick="CatalogModule.setArxSort('robux')">Robux <i>${arrow('robux')}</i></button><button type="button" onclick="CatalogModule.setArxSort('rate')">Rate <i>${arrow('rate')}</i></button><button type="button" onclick="CatalogModule.setArxSort('price')">Giá <i>${arrow('price')}</i></button><span></span></div>
             ${rows.map(p => { const d = p.details || {}, held = isHeld(p), r = this.arxRateOf(p); return `<div class="arx-tr ${held ? 'held' : ''}">
-              <div class="arx-rx">${d.robux ? UIHelperModule.formatDots(d.robux) : '—'} <b>R$</b><span class="arx-tags"><i class="arx-pill ${d.plus_on ? 'plus' : 'norm'}">${d.plus_on ? '⭐ Plus' : 'Thường'}</i><small class="arx-reg ${accRegion(d) === 'VNG' ? 'vng' : ''}">${accRegion(d) === 'VNG' ? '🇻🇳 VNG' : '🌍 Quốc tế'}</small></span></div>
+              <div class="arx-rx">${d.robux ? UIHelperModule.formatDots(d.robux) : '—'} <b>R$</b><span class="arx-tags">${p.isAgent ? '<i class="arx-pill ag">Đại lý</i>' : ''}<i class="arx-pill ${d.plus_on ? 'plus' : 'norm'}">${d.plus_on ? '⭐ Plus' : 'Thường'}</i><small class="arx-reg ${accRegion(d) === 'VNG' ? 'vng' : ''}">${accRegion(d) === 'VNG' ? '🇻🇳 VNG' : '🌍 Quốc tế'}</small></span></div>
               <div class="arx-rate">${r || '—'}${r ? `<small>${UIHelperModule.formatDots(r * 1000)}đ/1k</small>` : ''}</div>
-              <div class="arx-price">${UIHelperModule.formatMoney(p.price)}</div>
+              <div class="arx-price ${p.isAgent ? 'ag' : ''}">${UIHelperModule.formatMoney(p.price)}</div>
               <div>${held ? '<span class="arx-held">🔒 Đã đặt</span>' : `<button type="button" class="arx-buy" onclick="CatalogModule.openArxBuy('${escHtml(p.id)}')">Mua</button>`}</div>
             </div>`; }).join('') || '<div class="arx-empty">Chưa có acc ở rate này.</div>'}
           </div></div>`;
@@ -3492,8 +3498,9 @@ document.addEventListener('focusout', function (e) {
           <div class="arx-rows">
             ${row('Robux', `${d.robux ? UIHelperModule.formatDots(d.robux) : '—'} R$`)}
             ${row('Loại acc', accRegionHtml(d))}
+            ${p.isAgent ? row('Người bán', '<span class="ag-pill" style="margin:0">🏷️ Đại lý ký gửi · shop bảo đảm giao</span>') : ''}
             ${row('Rate', `${r || '—'} <small>(${UIHelperModule.formatDots(r * 1000)}đ / 1.000 R$)</small>`)}
-            ${row('Bảo hành', `<span style="color:#67e8f9">${escHtml(d.warranty || 'Không')}</span>`)}
+            ${row('Bảo hành', `<span class="arx-war">${escHtml(d.warranty || 'Không')}</span>`)}
             ${row('Plus', d.plus_on ? `<span class="arx-plusbox">⭐ Có Plus${d.plus ? ' · ' + escHtml(d.plus) : ''}</span>` : '<span class="arx-no">Không</span>')}
             ${row('2FA', yn(d.twofa, 'Có (web tự hiện mã 6 số)', 'Không'))}
             <div class="arx-mrow arx-total"><span>Tổng</span><b>${UIHelperModule.formatMoney(p.price)}</b></div>
@@ -5056,15 +5063,22 @@ document.addEventListener('focusout', function (e) {
         let products = [], ff = [], orders = [], pendTopups = 0;
         if (supabaseClient) {
           const since = new Date(Date.now() - 30 * 864e5).toISOString();
-          const [r, f, o, t] = await Promise.all([
+          const [r, f, o, t, a] = await Promise.all([
             supabaseClient.from('products').select('id,name,category,price,stock,active,reserved,promo_active,promo_percent'),
             supabaseClient.from('spn_free_fire_accounts').select('type,price,enabled').then(x => x, () => ({ data: [] })),
-            supabaseClient.from('orders').select('total_paid,status,created_at,items').gte('created_at', since).limit(5000),
-            supabaseClient.from('topups').select('id', { count: 'exact', head: true }).eq('status', 'pending')
+            supabaseClient.from('orders').select('user_id,total_paid,status,created_at,items').gte('created_at', since).limit(5000),
+            supabaseClient.from('topups').select('user_id').eq('status', 'pending'),
+            supabaseClient.from('profiles').select('id').eq('role', 'admin')
           ]);
           if (stale()) return;
           if (r.error) { area.innerHTML = `<div class="p-5 text-rose-300 text-sm">${this.inventoryEsc(r.error.message)}</div>`; return; }
-          products = r.data || []; ff = (f && f.data) || []; orders = (o && o.data) || []; pendTopups = (t && t.count) || 0;
+          // Bỏ đơn / nạp tiền của tài khoản admin (mua thử) khỏi thống kê
+          const adminIds = new Set(((a && a.data) || []).map(x => x.id));
+          const me = AuthModule.getCurrentUser(); if (me && me.role === 'admin' && me.id) adminIds.add(me.id);
+          products = r.data || []; ff = (f && f.data) || [];
+          orders = ((o && o.data) || []).filter(x => !adminIds.has(x.user_id));
+          pendTopups = ((t && t.data) || []).filter(x => !adminIds.has(x.user_id)).length;
+          this._statAdminExcluded = ((o && o.data) || []).length - orders.length;
         }
         const fmt = n => UIHelperModule.formatMoney(Number(n) || 0);
         const groups = [
@@ -5133,6 +5147,7 @@ document.addEventListener('focusout', function (e) {
             ${K('⏳', 'Đơn chờ duyệt', pendingOrders, pendingOrders ? 'Vào 📦 Đơn hàng để xử lý' : 'Không có đơn tồn', pendingOrders ? 'text-rose-300' : 'text-white')}
             ${K('💳', 'Nạp tiền chờ duyệt', pendTopups, '', pendTopups ? 'text-rose-300' : 'text-white')}
           </div>
+          <p class="text-[11px] text-slate-400">ℹ️ Doanh thu & đơn hàng <b>không tính</b> đơn của tài khoản admin (mua thử)${this._statAdminExcluded ? ` · đã bỏ ${this._statAdminExcluded} đơn admin trong 30 ngày` : ''}.</p>
           <section class="st-card"><div class="st-h"><h3>📊 Doanh thu 14 ngày gần nhất</h3><span>đơn đã duyệt</span></div>${chart}</section>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
             <section class="st-card"><div class="st-h"><h3>🏆 Bán chạy theo loại (30 ngày)</h3></div>${soldHtml}</section>
@@ -6049,7 +6064,7 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
         let products = Array.from(StorageModule.getProducts() || []);
         if (supabaseClient && StorageModule.state.profile?.role === 'admin') {
           const { data, error } = await supabaseClient.from('products').select('*').order('created_at', { ascending: false });
-          if (!error && data) products = data.map(p => ({ id:p.id, name:p.name||'(Chưa có tên)', category:p.category, price:Number(p.price)||0, desc:p.description||'', badge:p.badge, dragonCode:p.category === 'dragon' && /^#\d+$/.test(String(p.badge||'')) ? p.badge : '', color:p.color, imageUrl:p.image_url||p.imageUrl||p.image||p.imageURL||p.photo_url||'', active:p.active !== false, promoActive:p.promo_active === true, promoPercent:Number(p.promo_percent)||0, stock:p.stock == null ? null : Number(p.stock), reserved:Number(p.reserved)||0, robuxPrice:p.robux_price == null ? null : Number(p.robux_price), details:(p.details && typeof p.details === 'object') ? p.details : {} }));
+          if (!error && data) products = data.map(p => ({ id:p.id, name:p.name||'(Chưa có tên)', category:p.category, price:Number(p.price)||0, desc:p.description||'', badge:p.badge, dragonCode:p.category === 'dragon' && /^#\d+$/.test(String(p.badge||'')) ? p.badge : '', color:p.color, imageUrl:p.image_url||p.imageUrl||p.image||p.imageURL||p.photo_url||'', active:p.active !== false, promoActive:p.promo_active === true, promoPercent:Number(p.promo_percent)||0, stock:p.stock == null ? null : Number(p.stock), reserved:Number(p.reserved)||0, isAgent:!!p.owner_id, ownerId:p.owner_id||null, agentPromo:p.agent_promo !== false, reviewStatus:p.review_status||'', reviewNote:p.review_note||'', agentFee:Number(p.agent_fee_pct)||0, robuxPrice:p.robux_price == null ? null : Number(p.robux_price), details:(p.details && typeof p.details === 'object') ? p.details : {} }));
           else if (error) UIHelperModule.toast('Không tải được toàn bộ sản phẩm Admin: '+error.message, 'error');
         }
         if (stale()) return;
@@ -6066,13 +6081,15 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
         ['pass', '🎟️', 'Game Pass · Prem · Sự kiện', 'Blox Fruits · rate Robux, pack, gacha'],
         ['accbag', '🎁', 'Acc & Túi mù Blox Fruits', 'Acc chơi, phôi túi mù, TK/MK'],
         ['accrobux', '👑', 'Acc sẵn Robux', 'Kho ảnh acc Roblox + TK/MK giao khách'],
+        ['agent', '🏷️', 'Hàng đại lý', 'Duyệt hàng đại lý gửi lên · sổ trả tiền đại lý'],
         ['all', '📋', 'Tất cả sản phẩm & SALE', 'Tìm, xoá, giảm giá từng món / cả loạt']
       ],
       prodGo(sec) { this.prodSec = sec || ''; if (sec === 'dragon' || sec === 'accrobux') this.invDefault = sec === 'dragon' ? 'dragon' : 'acc_robux'; this.renderProdSection(); const a = document.getElementById('admin-content-area'); if (a) a.scrollTop = 0; document.getElementById('admin-modal')?.querySelector('.overflow-y-auto')?.scrollTo?.(0, 0); },
       prodCounts(products) {
         const c = x => products.filter(p => x.includes(String(p.category || ''))).length;
         const held = products.filter(p => Number(p.reserved) > 0).length;
-        return { dragon: c(['dragon', 'pot']), fruit: c(['bf_fruit', 'bf_skin']), pass: c(['bf_gamepass', 'bf_event']), accbag: c(['bf_account', 'bf_bag']), accrobux: c(['acc_robux']), all: products.length, held };
+        const agentPending = products.filter(p => p.isAgent && p.reviewStatus === 'pending').length;
+        return { agent: agentPending, dragon: c(['dragon', 'pot']), fruit: c(['bf_fruit', 'bf_skin']), pass: c(['bf_gamepass', 'bf_event']), accbag: c(['bf_account', 'bf_bag']), accrobux: c(['acc_robux']), all: products.length, held };
       },
       renderProdSection() {
         const area = document.getElementById('admin-content-area');
@@ -6093,6 +6110,7 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
         else if (sec === 'accbag') body = this.accBagAdminHtml(products.filter(p => BF_CATS.includes(String(p.category || ''))));
         else if (sec === 'accrobux') body = this.accRobuxAdminHtml(products) + `<details class="rounded-2xl border border-slate-600/40 bg-[#08152a] p-3"><summary class="cursor-pointer text-xs font-black text-slate-300">🖼️ Cách cũ: acc có ảnh (kho ảnh + TK/MK) · bấm để mở</summary><div class="mt-3 space-y-3">${this.invHtml()}${this.accSecretsAdminHtml(products)}</div></details>`;
         else if (sec === 'all') body = this.saleHtml(products) + this.dbListHtml(products);
+        else if (sec === 'agent') { body = '<div id="agent-admin-box" class="space-y-3"><div class="p-4 text-center text-sm text-slate-400">⏳ Đang tải…</div></div>'; setTimeout(() => this.renderAgentAdmin(), 0); }
         area.innerHTML = nav + `<div class="prod-body space-y-4">${body}</div>`;
         if (document.getElementById('inv-category')) {
           const sel = document.getElementById('inv-category');
@@ -6228,6 +6246,90 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
         } catch (e) { UIHelperModule.toast('Không đổi được: ' + (e.message || e), 'error'); }
         finally { this.isBusy = false; }
         this.renderProductsAdmin(document.getElementById('admin-content-area'));
+      },
+      /* ---------- Admin: hàng đại lý chờ duyệt + sổ trả tiền đại lý ---------- */
+      agentAdminFilter: 'pending',
+      async renderAgentAdmin() {
+        const box = document.getElementById('agent-admin-box'); if (!box || !supabaseClient) return;
+        const esc = v => this.inventoryEsc(v);
+        const all = (this._adminProducts || []).filter(p => p.isAgent);
+        const users = new Map((StorageModule.getUsers() || []).map(u => [u.id, u]));
+        const nameOf = id => (users.get(id) || {}).name || 'Đại lý';
+        let sales = [];
+        try { const { data } = await supabaseClient.from('spn_agent_sales').select('*').order('created_at', { ascending: false }).limit(500); sales = data || []; } catch (_) {}
+        if (!document.getElementById('agent-admin-box')) return;
+        const f = this.agentAdminFilter;
+        const ST = { pending: ['⏳ Chờ duyệt', 'bg-amber-500 text-slate-950'], approved: ['✅ Đang bán', 'bg-emerald-600 text-white'], rejected: ['⛔ Từ chối', 'bg-rose-600 text-white'] };
+        const list = all.filter(p => f === 'all' ? true : (p.reviewStatus || 'approved') === f);
+        const chip = (k, l, n) => `<button type="button" onclick="AdminModule.agentAdminFilter='${k}';AdminModule.renderAgentAdmin()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${f === k ? 'bg-orange-500 text-white' : 'bg-[#13233e] text-slate-300'}">${l} <span class="opacity-75">${n}</span></button>`;
+        const row = p => {
+          const d = p.details || {}, st = ST[p.reviewStatus] || ST.approved;
+          const payout = Math.round(Number(p.price) * (1 - (p.agentFee || 0) / 100));
+          return `<div class="flex gap-2 p-2.5 rounded-xl bg-[#071121] border border-orange-500/30 text-[11px]">
+            ${p.imageUrl ? `<img src="${esc(imgOpt(p.imageUrl, 160))}" class="w-14 h-14 rounded-lg object-cover bg-black/30 shrink-0" loading="lazy" referrerpolicy="no-referrer" onclick="ImgZoom.open('${esc(p.imageUrl)}','${esc(p.name)}')">` : `<span class="w-14 h-14 rounded-lg bg-sky-700 text-white font-black flex items-center justify-center shrink-0">R$</span>`}
+            <div class="flex-1 min-w-0 space-y-0.5">
+              <div class="flex flex-wrap items-center gap-1.5"><b class="text-white text-xs">${esc(p.name)}</b>${p.badge && p.category === 'dragon' ? `<span class="text-amber-300 font-bold">${esc(p.badge)}</span>` : ''}<span class="rounded px-1.5 py-0.5 font-bold ${st[1]}">${st[0]}</span></div>
+              <div class="text-slate-400">👤 ${esc(nameOf(p.ownerId))} · Giá <b class="text-cyan-300">${UIHelperModule.formatMoney(p.price)}</b>${p.category === 'acc_robux' ? ` · rate ${esc(d.rate || '')} · ${esc(d.region || 'Quốc tế')}${d.plus_on ? ' · Plus' : ''}` : ''}</div>
+              <div class="text-slate-400">Phí ${p.agentFee || 0}% · ĐL nhận ≈ <b class="text-emerald-300">${UIHelperModule.formatMoney(payout)}</b> · SALE shop: ${p.agentPromo ? 'có' : 'không'}${p.promoActive ? ` · giảm riêng ${p.promoPercent}%` : ''}</div>
+              ${p.reviewNote ? `<div class="text-rose-300">Lý do: ${esc(p.reviewNote)}</div>` : ''}
+            </div>
+            <div class="flex flex-col gap-1 shrink-0">
+              ${p.reviewStatus !== 'approved' ? `<button type="button" onclick="AdminModule.agentReview('${esc(p.id)}',true)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-black">Duyệt</button>` : ''}
+              ${p.reviewStatus !== 'rejected' && !(Number(p.reserved) > 0) ? `<button type="button" onclick="AdminModule.agentReview('${esc(p.id)}',false)" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white font-black">${p.reviewStatus === 'approved' ? 'Gỡ' : 'Từ chối'}</button>` : ''}
+            </div></div>`;
+        };
+        // sổ trả tiền theo đại lý
+        const byAgent = {}; sales.forEach(x => { (byAgent[x.agent_id] = byAgent[x.agent_id] || { owed: 0, paid: 0, owedIds: [], rows: [] }); const g = byAgent[x.agent_id]; g.rows.push(x); if (x.status === 'owed') { g.owed += Number(x.payout) || 0; g.owedIds.push(x.id); } else g.paid += Number(x.payout) || 0; });
+        const payHtml = Object.entries(byAgent).sort((a, b) => b[1].owed - a[1].owed).map(([aid, g]) => `<details class="rounded-xl bg-[#071121] border border-emerald-500/30 p-2.5">
+            <summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2 text-xs"><b class="text-white">👤 ${esc(nameOf(aid))}</b><span class="text-slate-400">Cần trả <b class="text-amber-300 text-sm">${UIHelperModule.formatMoney(g.owed)}</b> · đã trả ${UIHelperModule.formatMoney(g.paid)}</span></summary>
+            <div class="mt-2 space-y-1">${g.rows.slice(0, 60).map(x => `<div class="grid gap-1 text-[11px] p-1.5 rounded-lg bg-black/20" style="grid-template-columns:1fr auto"><span class="text-slate-300 truncate">${esc(x.item_name || x.product_id)} · <span class="text-slate-500">${esc(x.order_id)} · ${new Date(x.created_at).toLocaleDateString('vi-VN')}</span></span><span class="text-right"><span class="text-slate-400">${UIHelperModule.formatMoney(x.sale_amount)} − ${x.fee_pct}% =</span> <b class="${x.status === 'owed' ? 'text-amber-300' : 'text-emerald-300'}">${UIHelperModule.formatMoney(x.payout)}</b> ${x.status === 'owed' ? '⏳' : '✅'}</span></div>`).join('')}</div>
+            ${g.owed > 0 ? `<button type="button" onclick="AdminModule.agentMarkPaid([${g.owedIds.join(',')}], ${g.owed})" class="mt-2 w-full rounded-xl bg-emerald-600 text-white font-black text-xs py-2.5">✅ Tôi đã chuyển ${UIHelperModule.formatMoney(g.owed)} cho đại lý này</button>` : ''}
+          </details>`).join('');
+        box.innerHTML = `<div class="rounded-2xl border border-orange-500/50 bg-[#08152a] p-3 space-y-3">
+            <h4 class="text-sm font-black text-orange-300">🏷️ HÀNG ĐẠI LÝ KÝ GỬI</h4>
+            <p class="text-[11px] text-slate-400">Phí ký gửi hiện tại: Cấp 1 ${AgentConfig.listing_fees[0]}% · Cấp 2 ${AgentConfig.listing_fees[1]}% · Cấp 3 ${AgentConfig.listing_fees[2]}% (chỉnh ở tab Thành viên → Cài đặt các cấp Đại lý). Hàng chỉ lên shop sau khi bạn bấm Duyệt.</p>
+            <div class="flex flex-wrap gap-1.5">${chip('pending', '⏳ Chờ duyệt', all.filter(p => p.reviewStatus === 'pending').length)}${chip('approved', '✅ Đang bán', all.filter(p => p.reviewStatus === 'approved').length)}${chip('rejected', '⛔ Từ chối', all.filter(p => p.reviewStatus === 'rejected').length)}${chip('all', 'Tất cả', all.length)}</div>
+            ${f === 'pending' && list.length > 1 ? `<button type="button" onclick="AdminModule.agentApproveAll()" class="w-full rounded-xl bg-emerald-700 text-white font-black text-xs py-2">✅ Duyệt tất cả ${list.length} món đang chờ</button>` : ''}
+            <div class="space-y-1.5 max-h-[560px] overflow-y-auto">${list.map(row).join('') || '<div class="text-xs text-slate-500 p-2">Không có món nào.</div>'}</div>
+          </div>
+          <div class="rounded-2xl border border-emerald-500/50 bg-[#08152a] p-3 space-y-2">
+            <h4 class="text-sm font-black text-emerald-300">💰 SỔ TRẢ TIỀN ĐẠI LÝ</h4>
+            <p class="text-[11px] text-slate-400">Mỗi đơn có hàng đại lý, khi bạn duyệt đơn sẽ tự ghi vào đây. Bạn chuyển khoản tay cho đại lý rồi bấm "Tôi đã chuyển" để đánh dấu. Đại lý cũng thấy sổ của mình.</p>
+            ${payHtml || '<div class="text-xs text-slate-500">Chưa có món đại lý nào bán được.</div>'}
+          </div>`;
+      },
+      async agentReview(id, ok) {
+        if (!supabaseClient || this.isBusy) return;
+        let note = null;
+        if (!ok) { note = prompt('Lý do từ chối / gỡ (đại lý sẽ thấy):', 'Giá chưa hợp lý') ; if (note === null) return; }
+        this.isBusy = true;
+        try {
+          const { error } = await supabaseClient.rpc('rpc_admin_review_item', { p_id: id, p_ok: ok, p_note: note });
+          if (error) throw error;
+          const p = (this._adminProducts || []).find(x => x.id === id); if (p) { p.reviewStatus = ok ? 'approved' : 'rejected'; p.active = ok; p.reviewNote = note || ''; }
+          UIHelperModule.toast(ok ? 'Đã duyệt, hàng đã lên shop.' : 'Đã từ chối.', 'success');
+          StorageModule.syncPublicData().then(() => CatalogModule.scheduleRender()).catch(() => {});
+        } catch (e) { UIHelperModule.toast('Không được: ' + (e.message || e), 'error'); }
+        finally { this.isBusy = false; }
+        this.renderAgentAdmin();
+      },
+      async agentApproveAll() {
+        const ids = (this._adminProducts || []).filter(p => p.isAgent && p.reviewStatus === 'pending').map(p => p.id);
+        if (!ids.length || !confirm(`Duyệt và đăng lên shop ${ids.length} món của đại lý?`)) return;
+        this.isBusy = true; let ok = 0;
+        try { for (const id of ids) { const { error } = await supabaseClient.rpc('rpc_admin_review_item', { p_id: id, p_ok: true }); if (!error) { ok++; const p = this._adminProducts.find(x => x.id === id); if (p) { p.reviewStatus = 'approved'; p.active = true; } } } }
+        finally { this.isBusy = false; }
+        UIHelperModule.toast(`Đã duyệt ${ok}/${ids.length} món.`, 'success');
+        StorageModule.syncPublicData().then(() => CatalogModule.scheduleRender()).catch(() => {});
+        this.renderAgentAdmin();
+      },
+      async agentMarkPaid(ids, amount) {
+        if (!supabaseClient || !ids.length) return;
+        if (!confirm(`Xác nhận bạn ĐÃ chuyển ${UIHelperModule.formatMoney(amount)} cho đại lý? (Web chỉ ghi sổ, không tự chuyển tiền)`)) return;
+        const { error } = await supabaseClient.rpc('rpc_admin_mark_agent_paid', { p_ids: ids });
+        if (error) { UIHelperModule.toast('Không ghi được: ' + error.message, 'error'); return; }
+        UIHelperModule.toast('Đã đánh dấu đã trả.', 'success');
+        this.renderAgentAdmin();
       },
       invHtml() {
         return `<section class="p-4 rounded-2xl bg-[#071121] border border-amber-500/30 space-y-3">
@@ -6431,7 +6533,8 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
             local.forEach(p => { if (String(p.category || '').toLowerCase() === 'dragon') { p.promoActive = active; p.promoPercent = active ? percent : 0; } });
             localStorage.setItem('spn_local_products', JSON.stringify(local));
           } else {
-            const { error } = await supabaseClient.from('products').update({ promo_active: active, promo_percent: active ? percent : 0 }).eq('category', 'dragon');
+            // Hàng đại lý chọn KHÔNG tham gia khuyến mãi thì giữ nguyên
+            const { error } = await supabaseClient.from('products').update({ promo_active: active, promo_percent: active ? percent : 0 }).eq('category', 'dragon').or('owner_id.is.null,agent_promo.eq.true');
             if (error) throw error;
             await StorageModule.syncPublicData();
           }
@@ -6497,7 +6600,7 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
           let ids = [];
           if (supabaseClient) {
             const { data, error } = await supabaseClient.from('products').select('id, category')
-              .eq('active', false).in('category', ['dragon', 'acc_robux']);
+              .eq('active', false).in('category', ['dragon', 'acc_robux']).is('owner_id', null);
             if (error) throw error;
             ids = (data || []).map(x => x.id);
             if (ids.length) {
@@ -6591,8 +6694,8 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             ${kpi('Thành viên', users.length.toLocaleString('vi-VN'), 'text-white')}
             ${kpi('Đại lý', users.filter(u => u.agentLevel > 0).length, 'text-orange-300')}
-            ${kpi('Tổng tiền trong ví khách', UIHelperModule.formatMoney(sum(users, 'balance')), 'text-emerald-300')}
-            ${kpi('Tổng khách đã chi', UIHelperModule.formatMoney(sum(users, 'totalSpent')), 'text-amber-300')}
+            ${kpi('Tổng tiền trong ví khách', UIHelperModule.formatMoney(sum(users.filter(u => u.role !== 'admin'), 'balance')), 'text-emerald-300')}
+            ${kpi('Tổng khách đã chi', UIHelperModule.formatMoney(sum(users.filter(u => u.role !== 'admin'), 'totalSpent')), 'text-amber-300')}
           </div>
           <details class="rounded-2xl border border-orange-500/30 bg-[#08152a] p-3"><summary class="cursor-pointer text-xs font-black text-orange-200">🏷️ Cài đặt % giảm giá Đại lý (bấm để mở)</summary><div class="mt-3">${this.agentConfigHtml()}</div></details>
           <div class="flex flex-wrap gap-2">
@@ -6708,6 +6811,9 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
             <div class="flex flex-wrap items-center gap-3">
               ${[1, 2, 3].map(i => `<label>Cấp ${i}: giảm <input id="ac-t${i}" type="number" min="0" max="50" step="1" value="${AgentConfig.tiers[i - 1]}" class="${inp} mx-1">%</label>`).join('')}
             </div>
+            <div class="flex flex-wrap items-center gap-3"><span class="font-bold text-slate-400">Phí ký gửi (shop thu khi bán được hàng đại lý):</span>
+              ${[1, 2, 3].map(i => `<label>Cấp ${i}: <input id="ac-f${i}" type="number" min="0" max="90" step="1" value="${AgentConfig.listing_fees[i - 1]}" class="${inp} mx-1">%</label>`).join('')}
+            </div>
             <div class="flex flex-wrap items-center gap-4"><span class="font-bold text-slate-400">Áp dụng cho:</span>${gchk('dragon', '🐉 Dragon Adventures (rồng, pot, coin)')}${gchk('bloxfruits', '🍎 Blox Fruits (trái, game pass — không gồm acc)')}</div>
             <p class="text-[11px] text-slate-500">Giá đại lý lấy theo giá gốc, không cộng dồn với SALE/VIP (khách được giá thấp hơn). Server tự tính lại khi thanh toán nên không thể sửa giá từ trình duyệt.</p>
             <button type="button" onclick="AdminModule.saveAgentConfig()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black">💾 Lưu cài đặt đại lý</button>
@@ -6718,10 +6824,13 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
         const tiers = [1, 2, 3].map(i => Number(document.getElementById('ac-t' + i)?.value));
         if (tiers.some(t => !Number.isFinite(t) || t < 0 || t > 50)) { UIHelperModule.toast('Mỗi cấp phải từ 0 đến 50%.', 'error'); return; }
         const groups = Object.keys(AGENT_GROUP_CATS).filter(k => document.getElementById('ac-g-' + k)?.checked);
-        const cfg = { tiers: tiers.map(Math.round), groups };
+        const fees = [1, 2, 3].map(i => Number(document.getElementById('ac-f' + i)?.value));
+        if (fees.some(t => !Number.isFinite(t) || t < 0 || t > 90)) { UIHelperModule.toast('Phí ký gửi mỗi cấp từ 0 đến 90%.', 'error'); return; }
+        const { data: curCfg } = await supabaseClient.from('shop_settings').select('agent_config').eq('id', 1).maybeSingle();
+        const cfg = { ...((curCfg && curCfg.agent_config) || {}), tiers: tiers.map(Math.round), groups, listing_fees: fees.map(Math.round) };
         const { error } = await supabaseClient.from('shop_settings').update({ agent_config: cfg }).eq('id', 1);
         if (error) { UIHelperModule.toast('Không lưu được: ' + error.message, 'error'); return; }
-        AgentConfig.tiers = cfg.tiers; AgentConfig.groups = cfg.groups;
+        AgentConfig.tiers = cfg.tiers; AgentConfig.groups = cfg.groups; AgentConfig.listing_fees = cfg.listing_fees;
         CatalogModule.scheduleRender();
         UIHelperModule.toast('Đã lưu cài đặt đại lý.', 'success');
         this.renderUsersAdmin(document.getElementById('admin-content-area'));
@@ -8144,6 +8253,14 @@ document.addEventListener('DOMContentLoaded', () => ThemeModule.init());
 .arx-pill.plus{color:#fff;background:linear-gradient(135deg,#0ea5e9,#2563eb);box-shadow:0 0 0 1px rgba(125,211,252,.45)}
 .arx-pill.norm{color:#1f2937;background:linear-gradient(135deg,#e5e7eb,#9ca3af);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 .arx-reg.vng{color:#fda4af}
+.ag-pill{display:inline-flex;align-items:center;gap:3px;width:max-content;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:900;color:#fff;background:linear-gradient(135deg,#f97316,#ea580c);box-shadow:0 0 0 1px rgba(253,186,116,.45)}
+.spn-card.is-agent-item{border-color:rgba(249,115,22,.55)!important}
+.spn-card.is-agent-item .text-cyan-300,.spn-card.is-agent-item .text-emerald-300{color:#fdba74!important}
+.arx-pill.ag{color:#fff;background:linear-gradient(135deg,#f97316,#ea580c);box-shadow:0 0 0 1px rgba(253,186,116,.45)}
+.arx-price.ag{color:#fdba74}
+html[data-theme="light"] .arx-price.ag,html[data-theme="light"] .spn-card.is-agent-item .text-cyan-300,html[data-theme="light"] .spn-card.is-agent-item .text-emerald-300{color:#c2410c!important}
+.agent-entry{display:none!important}
+body.is-agent .agent-entry{display:inline-flex!important}
 .arx-empty{padding:18px;text-align:center;font-size:13px;color:#94a3b8}
 #arx-modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,15,.72);backdrop-filter:blur(8px)}
 #arx-modal.on{display:flex}
@@ -8196,6 +8313,106 @@ document.addEventListener('DOMContentLoaded', () => ThemeModule.init());
 #admin-modal .st-warn{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#e2e8f0}
 #admin-modal .st-warn li{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04)}
 #admin-modal .prod-tip{font-size:12px;color:#94a3b8;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+
+/* ====== CHẾ ĐỘ SÁNG: sửa chữ khó đọc ở các phần làm thêm ====== */
+html[data-theme="light"] .bag-tier{background:linear-gradient(120deg,#f3e8ff,#fce7f3)!important;border-color:#d8b4fe!important}
+html[data-theme="light"] .bag-tier span{color:#581c87}
+html[data-theme="light"] .bag-tier small{color:#7e22ce}
+html[data-theme="light"] .bag-hl-line{color:#047857!important}
+html[data-theme="light"] .bg-black\/80[class*="text-"]{color:#fde68a!important}
+html[data-theme="light"] .ex-q{color:#1e293b}
+html[data-theme="light"] .ex-lab,html[data-theme="light"] .ex-presets-lab{color:#475569}
+html[data-theme="light"] #exchange-mode-units-title,html[data-theme="light"] #exchange-mode-money-title{color:#334155}
+html[data-theme="light"] .ex-unit{background:#e0e7ff;color:#3730a3}
+html[data-theme="light"] .ex-unit-out{background:#d1fae5;color:#065f46}
+html[data-theme="light"] #spn-social-total{color:#b45309!important}
+html[data-theme="light"] [class*="from-emerald-900"],html[data-theme="light"] [class*="from-pink-900"],html[data-theme="light"] [class*="from-purple-900"],html[data-theme="light"] [class*="from-indigo-900"],html[data-theme="light"] [class*="from-cyan-900"],html[data-theme="light"] [class*="from-amber-900"],html[data-theme="light"] [class*="from-orange-900"],html[data-theme="light"] [class*="from-rose-900"],html[data-theme="light"] [class*="from-sky-900"],html[data-theme="light"] [class*="from-slate-900"]{background:#f8fafc!important}
+/* Xem acc / Xem túi */
+html[data-theme="light"] #acc-detail-modal .ad-box{background:#fff;border-color:#e2e8f0;color:#0f172a;box-shadow:0 30px 80px rgba(15,23,42,.25)}
+html[data-theme="light"] #acc-detail-modal .ad-top{border-color:#e2e8f0}
+html[data-theme="light"] #acc-detail-modal .ad-top h3,html[data-theme="light"] #acc-detail-modal .ad-name,html[data-theme="light"] #acc-detail-modal .text-white{color:#0f172a}
+html[data-theme="light"] #acc-detail-modal .ad-top button{background:#f1f5f9;color:#334155}
+html[data-theme="light"] #acc-detail-modal .ad-head{background:#f8fafc;border-color:#e2e8f0}
+html[data-theme="light"] #acc-detail-modal .ad-sub,html[data-theme="light"] #acc-detail-modal .ad-row span{color:#64748b}
+html[data-theme="light"] #acc-detail-modal .ad-desc{color:#334155}
+html[data-theme="light"] #acc-detail-modal .ad-table{border-color:#e2e8f0}
+html[data-theme="light"] #acc-detail-modal .ad-row{border-color:#e2e8f0}
+html[data-theme="light"] #acc-detail-modal .bag-hero{background:#f1f5f9;border-color:#e2e8f0}
+html[data-theme="light"] #acc-detail-modal .bag-chip{background:#f1f5f9;color:#334155}
+html[data-theme="light"] #acc-detail-modal .bag-chip.ok{background:#d1fae5;color:#047857}
+html[data-theme="light"] #acc-detail-modal .bag-chip.no{background:#ffe4e6;color:#be123c}
+html[data-theme="light"] #acc-detail-modal .bag-guar h4{color:#047857}
+html[data-theme="light"] #acc-detail-modal .bag-guar li{color:#1e293b}
+html[data-theme="light"] #acc-detail-modal .bag-poss h4{color:#7e22ce}
+html[data-theme="light"] #acc-detail-modal .ad-warn{color:#92400e;background:#fef3c7}
+html[data-theme="light"] #acc-detail-modal .ad-cancel{color:#334155;border-color:#cbd5e1}
+/* Bảng Acc Robux + bảng xác nhận mua */
+html[data-theme="light"] .arx{background:#fff;border-color:#bae6fd;box-shadow:0 8px 24px rgba(14,116,144,.08)}
+html[data-theme="light"] .arx-head h3,html[data-theme="light"] .arx-rx{color:#0f172a}
+html[data-theme="light"] .arx-head p{color:#64748b}
+html[data-theme="light"] .arx-rates button{background:#fff;color:#334155;border-color:#bae6fd}
+html[data-theme="light"] .arx-rates button.on{background:#e0f2fe;color:#0369a1;border-color:#0284c7}
+html[data-theme="light"] .arx-table{border-color:#e2e8f0}
+html[data-theme="light"] .arx-tr{border-color:#eef2f7}
+html[data-theme="light"] .arx-th{background:#f8fafc}
+html[data-theme="light"] .arx-th button,html[data-theme="light"] .arx-th span{color:#475569}
+html[data-theme="light"] .arx-th i{background:#e2e8f0;color:#334155}
+html[data-theme="light"] .arx-rx b,html[data-theme="light"] .arx-rate{color:#0284c7}
+html[data-theme="light"] .arx-rate small{color:#64748b}
+html[data-theme="light"] .arx-price{color:#0e7490}
+html[data-theme="light"] .arx-reg{color:#0369a1}
+html[data-theme="light"] .arx-reg.vng{color:#be123c}
+html[data-theme="light"] .arx-held{color:#0e7490}
+html[data-theme="light"] .arx-box{background:#fff;border-color:#e2e8f0;box-shadow:0 30px 80px rgba(15,23,42,.25)}
+html[data-theme="light"] .arx-mh{border-color:#e2e8f0}
+html[data-theme="light"] .arx-mh h3,html[data-theme="light"] .arx-prod b,html[data-theme="light"] .arx-mrow>b{color:#0f172a}
+html[data-theme="light"] .arx-mh button{background:#f1f5f9;color:#334155}
+html[data-theme="light"] .arx-prod{background:#f8fafc;border-color:#e2e8f0}
+html[data-theme="light"] .arx-prod small,html[data-theme="light"] .arx-mrow>span,html[data-theme="light"] .arx-mrow small{color:#64748b}
+html[data-theme="light"] .arx-rows{border-color:#e2e8f0}
+html[data-theme="light"] .arx-mrow{border-color:#eef2f7}
+html[data-theme="light"] .arx-total b{color:#0284c7}
+html[data-theme="light"] .arx-ok{color:#059669}
+html[data-theme="light"] .arx-note{color:#92400e}
+html[data-theme="light"] .arx-cancel{color:#334155;border-color:#cbd5e1}
+html[data-theme="light"] .acc-reg{color:#0369a1;background:#e0f2fe;border-color:#7dd3fc}
+html[data-theme="light"] .acc-reg.vng{color:#be123c;background:#ffe4e6;border-color:#fda4af}
+/* Dịch vụ mạng xã hội */
+html[data-theme="light"] .soc-info{background:#fff;border-color:#c7d2fe}
+html[data-theme="light"] .soc-info-h b,html[data-theme="light"] .soc-grid b{color:#0f172a}
+html[data-theme="light"] .soc-desc{color:#334155}
+html[data-theme="light"] .soc-grid div{background:#f1f5f9}
+html[data-theme="light"] .soc-grid small,html[data-theme="light"] .soc-wnote{color:#64748b}
+html[data-theme="light"] .soc-wtag{background:#e2e8f0;color:#334155}
+html[data-theme="light"] .soc-wbox{background:#f8fafc;border-color:#e2e8f0}
+html[data-theme="light"] .soc-wbox.on{background:#ecfdf5;border-color:#6ee7b7}
+html[data-theme="light"] .soc-wbox b{color:#0f172a}
+html[data-theme="light"] .soc-wbox.on b{color:#047857}
+html[data-theme="light"] .soc-wbox p{color:#334155}
+/* Admin: mục Sản phẩm + Thống kê */
+html[data-theme="light"] #admin-modal .prod-nav{background:#fff}
+html[data-theme="light"] #admin-modal .prod-nav button{background:#f1f5f9;color:#334155}
+html[data-theme="light"] #admin-modal .prod-nav button.on{background:#f59e0b;color:#0f172a}
+html[data-theme="light"] #admin-modal .prod-hub button{background:#fff;border-color:#e2e8f0;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+html[data-theme="light"] #admin-modal .prod-hub b{color:#0f172a}
+html[data-theme="light"] #admin-modal .prod-hub small{color:#64748b}
+html[data-theme="light"] #admin-modal .prod-hub .ph-n{color:#b45309}
+html[data-theme="light"] #admin-modal .prod-tip{color:#475569;background:#f8fafc;border-color:#e2e8f0}
+html[data-theme="light"] #admin-modal .st-kpi,html[data-theme="light"] #admin-modal .st-card{background:#fff;border-color:#e2e8f0;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+html[data-theme="light"] #admin-modal .st-ic{background:#f1f5f9}
+html[data-theme="light"] #admin-modal .st-lab,html[data-theme="light"] #admin-modal .st-sub,html[data-theme="light"] #admin-modal .st-l,html[data-theme="light"] #admin-modal .st-h span{color:#64748b}
+html[data-theme="light"] #admin-modal .st-val,html[data-theme="light"] #admin-modal .st-bar b{color:#0f172a}
+html[data-theme="light"] #admin-modal .st-h h3{color:#b45309}
+html[data-theme="light"] #admin-modal .st-v{color:#92400e}
+html[data-theme="light"] #admin-modal .st-bar span,html[data-theme="light"] #admin-modal .st-warn{color:#1e293b}
+html[data-theme="light"] #admin-modal .st-bar div{background:#e2e8f0}
+html[data-theme="light"] #admin-modal .st-warn li{background:#f8fafc}
+html[data-theme="light"] .arx-head>span{color:#15803d;background:#dcfce7}
+.arx-war{color:#67e8f9}
+html[data-theme="light"] .arx-war{color:#0e7490}
+html[data-theme="light"] #acc-detail-modal .ad-total strong{color:#0284c7}
+html[data-theme="light"] #exchange-mode-units-sub,html[data-theme="light"] #exchange-mode-money-sub{color:inherit;opacity:.78}
+html[data-theme="light"] [class*="from-pink-950"],html[data-theme="light"] [class*="from-purple-950"],html[data-theme="light"] [class*="from-indigo-950"],html[data-theme="light"] [class*="from-emerald-950"],html[data-theme="light"] [class*="from-slate-950"],html[data-theme="light"] [class*="from-amber-950"],html[data-theme="light"] [class*="from-sky-950"],html[data-theme="light"] [class*="from-cyan-950"],html[data-theme="light"] [class*="from-orange-950"],html[data-theme="light"] [class*="from-rose-950"]{background:#f8fafc!important}
 </style>
 <script>
 const WheelModule = {
@@ -8259,7 +8476,7 @@ const WheelModule = {
     $('wm-avail').textContent = s.logged_in ? s.available : '–';
     $('wm-spent').textContent = s.logged_in ? this.money(s.spent) : 'Chưa đăng nhập';
     const pct = Math.max(0, Math.min(100, 100 - s.next_need / s.per_spend * 100));
-    $('wm-prog').innerHTML = s.logged_in ? `Chi thêm <b style="color:#fde68a">${this.money(s.next_need)}</b> nữa để nhận thêm 1 lượt<div class="bar"><i style="width:${pct}%"></i></div>` : '🔑 Đăng nhập để xem lượt quay của bạn.';
+    $('wm-prog').innerHTML = s.logged_in ? `Chi thêm <b style="color:#fde68a">${this.money(s.next_need)}</b> nữa để nhận thêm 1 lượt<div class="bar"><i style="width:${pct}%"></i></div><div style="margin-top:6px;font-size:11.5px;opacity:.85">Đã tính ${this.money(s.spent)} (đơn đã duyệt) · đã quay ${s.used}/${s.earned} lượt</div>${Number(s.pending) > 0 ? `<div style="margin-top:4px;font-size:11.5px;color:#7dd3fc">⏳ ${this.money(s.pending)} đang chờ shop duyệt, duyệt xong sẽ tự cộng lượt.</div>` : ''}` : '🔑 Đăng nhập để xem lượt quay của bạn.';
     $('wm-rule').innerHTML = `• Cứ mỗi <b>${this.money(s.per_spend)}</b> tiền đơn hàng <b>đã được shop duyệt</b> (tính từ ${d.toLocaleDateString('vi-VN')}) bạn nhận <b>1 lượt quay miễn phí</b>.<br>• Tiền trúng được <b>cộng thẳng vào số dư</b> để mua hàng trên web.<br>• Đơn bị huỷ / hoàn tiền không tính lượt.${s.enabled ? '' : '<br><b style="color:#fca5a5">⏸ Vòng quay đang tạm dừng.</b>'}`;
     $('wm-odds').innerHTML = (s.prizes || []).filter(p => Number(p.amount) > 0).sort((a, b) => b.amount - a.amount).map(p => `<li><span>💰 ${this.money(p.amount)}</span><b style="color:#fde68a">vào số dư</b></li>`).join('') + '<li><span>🍀 Chúc bạn may mắn lần sau</span><b></b></li>';
     $('wm-win').innerHTML = (s.winners || []).length ? s.winners.map(w => `<li><span>${escHtml(w.name)}</span><b style="color:#fde68a">+${this.money(w.amount)}</b></li>`).join('') : '<li><span>Chưa có ai trúng, bạn có thể là người đầu tiên!</span></li>';
@@ -8340,6 +8557,241 @@ document.addEventListener('DOMContentLoaded', () => {
   try { const o = AuthModule.syncHeaderUI.bind(AuthModule); AuthModule.syncHeaderUI = function () { o(); setTimeout(() => WheelModule.refreshEntry(), 300); }; } catch (_) {}
 });
 </script>
+<script>
+/* ===================== KÊNH ĐẠI LÝ: đăng Acc Robux / Rồng, theo dõi hàng, đơn cần giao, doanh thu ===================== */
+const AgentModule = {
+  tab: 'post', kind: 'acc_robux', items: [], filter: 'all',
+  level() { const u = AuthModule.getCurrentUser(); return Math.max(0, Math.min(3, Number(u && u.agentLevel) || 0)); },
+  fee() { const l = this.level(); return l ? (AgentConfig.listing_fees || [20, 15, 10])[l - 1] : 0; },
+  canUse() { return this.level() > 0; },
+  syncEntry() { document.body.classList.toggle('is-agent', this.canUse()); },
+  esc(v) { return escHtml(v == null ? '' : v); },
+  money(n) { return UIHelperModule.formatMoney(Number(n) || 0); },
+  open(tab) {
+    if (!this.canUse()) { UIHelperModule.toast('Kênh Đại lý chỉ dành cho tài khoản Đại lý. Liên hệ shop để được nâng cấp.', 'error'); return; }
+    if (tab) this.tab = tab;
+    let m = document.getElementById('agent-modal');
+    if (!m) { m = document.createElement('div'); m.id = 'agent-modal'; document.body.appendChild(m); }
+    m.innerHTML = `<div class="agm-box">
+      <div class="agm-top"><div><h3>🏷️ Kênh Đại lý</h3><p>Đại lý cấp ${this.level()} · shop thu phí <b>${this.fee()}%</b> mỗi món bán được</p></div><button type="button" onclick="AgentModule.close()" aria-label="Đóng">✕</button></div>
+      <div class="agm-tabs">${[['post', '📤 Đăng hàng'], ['mine', '📦 Hàng của tôi'], ['orders', '🚚 Đơn cần giao'], ['money', '💰 Doanh thu']].map(t => `<button type="button" class="${this.tab === t[0] ? 'on' : ''}" onclick="AgentModule.go('${t[0]}')">${t[1]}</button>`).join('')}</div>
+      <div id="agm-body" class="agm-body"></div></div>`;
+    m.classList.add('on'); document.body.style.overflow = 'hidden';
+    this.render();
+  },
+  close() { const m = document.getElementById('agent-modal'); if (m) m.classList.remove('on'); document.body.style.overflow = ''; },
+  go(t) { this.tab = t; this.open(); },
+  render() {
+    const b = document.getElementById('agm-body'); if (!b) return;
+    if (this.tab === 'post') b.innerHTML = this.postHtml();
+    else { b.innerHTML = '<div class="agm-empty">⏳ Đang tải…</div>'; (this.tab === 'mine' ? this.loadMine() : this.tab === 'orders' ? this.loadOrders() : this.loadMoney()).catch(e => { b.innerHTML = `<div class="agm-empty">⚠️ ${this.esc(e.message || e)}</div>`; }); }
+  },
+  /* ----- Đăng hàng ----- */
+  postHtml() {
+    const k = this.kind, f = this.fee();
+    const seg = (v, l) => `<button type="button" class="${k === v ? 'on' : ''}" onclick="AgentModule.kind='${v}';AgentModule.render()">${l}</button>`;
+    const common = `<label class="agm-chk"><input id="agp-promo" type="checkbox" checked> Cho phép shop áp dụng khuyến mãi (SALE) lên hàng của tôi</label>
+      <p id="agp-preview" class="agm-prev"></p>
+      <button type="button" id="agp-send" class="agm-main" onclick="AgentModule.submit()">📤 Gửi shop duyệt</button>
+      <p class="agm-note">Hàng chỉ lên shop sau khi admin duyệt, kèm nhãn <span class="ag-pill" style="margin:0">🏷️ Hàng đại lý</span>. Bán được món nào, shop giữ ${f}% và trả bạn phần còn lại (shop chuyển khoản, xem ở tab 💰 Doanh thu).</p>`;
+    if (k === 'acc_robux') return `<div class="agm-seg">${seg('acc_robux', '👑 Acc sẵn Robux')}${seg('dragon', '🐉 Rồng')}</div>
+      <div class="agm-grid">
+        <label>Rate (đ / 1 Robux)<input id="agp-rate" type="number" min="1" step="1" value="130" oninput="AgentModule.preview()"></label>
+        <label>Loại acc<select id="agp-region"><option value="Quốc tế">🌍 Acc Quốc tế</option><option value="VNG">🇻🇳 Acc VNG</option></select></label>
+        <label>Plus<select id="agp-plus"><option value="0">Không</option><option value="1">Có</option></select></label>
+        <label>Bảo hành<select id="agp-war">${['Không', '1 ngày', '3 ngày', '7 ngày', '1 tháng'].map(o => `<option>${o}</option>`).join('')}</select></label>
+      </div>
+      <textarea id="agp-lines" oninput="AgentModule.preview()" placeholder="Mỗi dòng 1 acc:&#10;Robux | Tài khoản | Mật khẩu | Khoá 2FA (nếu có)&#10;1000 | acc1 | mk1&#10;20140 | acc2 | mk2 | JBSWY3DPEHPK3PXP"></textarea>
+      ${common}`;
+    return `<div class="agm-seg">${seg('acc_robux', '👑 Acc sẵn Robux')}${seg('dragon', '🐉 Rồng')}</div>
+      <p class="agm-note">Mỗi dòng 1 con rồng: <b>Tên | Mã | Giá | Link ảnh</b>. Link ảnh dán từ postimg (https://…). Khi có khách mua, đơn hiện ở tab 🚚 Đơn cần giao kèm tên Roblox của khách để bạn trade.</p>
+      <textarea id="agp-lines" oninput="AgentModule.preview()" placeholder="Rồng Lửa | 123 | 250000 | https://i.postimg.cc/abc/rong.png&#10;Rồng Băng | 124 | 180000 | https://i.postimg.cc/xyz/bang.png"></textarea>
+      ${common}`;
+  },
+  parse() {
+    const lines = String(document.getElementById('agp-lines')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => l.split('|').map(x => x.trim()));
+    if (this.kind === 'acc_robux') {
+      const rate = Number(document.getElementById('agp-rate')?.value) || 0;
+      return lines.map(f => ({ robux: parseInt(String(f[0] || '').replace(/[.,\s]/g, ''), 10), username: f[1] || '', password: f[2] || '', twofa: f[3] || '', rate, region: document.getElementById('agp-region')?.value, plus_on: document.getElementById('agp-plus')?.value === '1', warranty: document.getElementById('agp-war')?.value || 'Không' }))
+        .map(x => ({ ...x, ok: x.robux > 0 && x.username && x.password && rate > 0, price: Math.ceil(Math.round(x.robux * rate) / 1000) * 1000 }));
+    }
+    return lines.map(f => ({ name: f[0] || '', code: f[1] || '', price: parseInt(String(f[2] || '').replace(/[.,\s]/g, ''), 10), image: f[3] || '' }))
+      .map(x => ({ ...x, ok: !!x.name && x.price >= 1000 && /^https:\/\//i.test(x.image) }));
+  },
+  preview() {
+    const el = document.getElementById('agp-preview'); if (!el) return;
+    const L = this.parse(), ok = L.filter(x => x.ok), sum = ok.reduce((a, x) => a + x.price, 0);
+    el.innerHTML = L.length ? `${ok.length}/${L.length} dòng hợp lệ · tổng giá bán <b>${this.money(sum)}</b> · bạn nhận ≈ <b style="color:#4ade80">${this.money(Math.round(sum * (1 - this.fee() / 100)))}</b> (sau phí ${this.fee()}%)${L.length > ok.length ? `<br><span style="color:#fda4af">Dòng lỗi: ${L.map((x, i) => x.ok ? null : i + 1).filter(Boolean).join(', ')}</span>` : ''}` : '';
+  },
+  async submit() {
+    if (!supabaseClient) return;
+    const L = this.parse();
+    if (!L.length) { UIHelperModule.toast('Dán ít nhất 1 dòng.', 'error'); return; }
+    const bad = L.findIndex(x => !x.ok); if (bad >= 0) { UIHelperModule.toast(`Dòng ${bad + 1} chưa đúng định dạng.`, 'error'); return; }
+    if (L.length > 50) { UIHelperModule.toast('Tối đa 50 món mỗi lần.', 'error'); return; }
+    if (!confirm(`Gửi ${L.length} món cho shop duyệt?`)) return;
+    const btn = document.getElementById('agp-send'); if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spn-spin"></span> Đang gửi…'; }
+    try {
+      const items = L.map(({ ok, price, ...x }) => this.kind === 'dragon' ? { ...x, price } : x);
+      const { data, error } = await supabaseClient.rpc('rpc_agent_submit', { p_kind: this.kind, p_items: items, p_promo: !!document.getElementById('agp-promo')?.checked });
+      if (error) throw error;
+      UIHelperModule.toast(`Đã gửi ${data.created} món. Shop sẽ duyệt sớm!`, 'success');
+      this.go('mine');
+    } catch (e) { UIHelperModule.toast('Không gửi được: ' + (e.message || e), 'error'); }
+    finally { if (btn && document.body.contains(btn)) { btn.disabled = false; btn.innerHTML = '📤 Gửi shop duyệt'; } }
+  },
+  /* ----- Hàng của tôi ----- */
+  async loadMine() {
+    const { data, error } = await supabaseClient.rpc('rpc_agent_my_items'); if (error) throw error;
+    this.items = Array.isArray(data) ? data : []; this.renderMine();
+  },
+  statusOf(p) { if (p.review_status === 'pending') return ['pending', '⏳ Chờ duyệt']; if (p.review_status === 'rejected') return ['rejected', '⛔ Bị từ chối']; if (Number(p.reserved) > 0) return ['held', '🔒 Có người đặt']; if (p.active) return ['live', '✅ Đang bán']; return ['sold', '✔️ Đã bán / ẩn']; },
+  renderMine() {
+    const b = document.getElementById('agm-body'); if (!b) return;
+    const f = this.filter, L = this.items;
+    const cnt = k => L.filter(p => this.statusOf(p)[0] === k).length;
+    const chip = (k, l, n) => `<button type="button" class="${f === k ? 'on' : ''}" onclick="AgentModule.filter='${k}';AgentModule.renderMine()">${l} ${n}</button>`;
+    const shown = L.filter(p => f === 'all' || this.statusOf(p)[0] === f);
+    b.innerHTML = `<div class="agm-chips">${chip('all', 'Tất cả', L.length)}${chip('pending', '⏳ Chờ duyệt', cnt('pending'))}${chip('live', '✅ Đang bán', cnt('live'))}${chip('held', '🔒 Có người đặt', cnt('held'))}${chip('rejected', '⛔ Từ chối', cnt('rejected'))}${chip('sold', '✔️ Đã bán', cnt('sold'))}</div>
+      ${shown.map(p => {
+        const st = this.statusOf(p), d = p.details || {}, isR = p.category === 'acc_robux', fee = Number(p.agent_fee_pct) || this.fee();
+        const editable = st[0] !== 'held' && st[0] !== 'sold';
+        return `<div class="agm-item ${st[0]}">
+          ${p.image_url ? `<img src="${this.esc(imgOpt(p.image_url, 160))}" loading="lazy" referrerpolicy="no-referrer" alt="">` : '<span class="agm-rx">R$</span>'}
+          <div class="agm-info">
+            <div class="agm-name">${this.esc(p.name)} ${p.badge && !isR ? `<small>${this.esc(p.badge)}</small>` : ''}<span class="agm-st ${st[0]}">${st[1]}</span></div>
+            <div class="agm-meta">Giá ${this.money(p.price)} · bạn nhận ≈ <b>${this.money(Math.round(p.price * (1 - fee / 100)))}</b>${isR ? ` · rate ${this.esc(d.rate)} · ${this.esc(d.region || 'Quốc tế')}` : ''}</div>
+            ${p.review_note ? `<div class="agm-rej">Lý do: ${this.esc(p.review_note)}</div>` : ''}
+            ${editable ? `<div class="agm-edit">
+              ${isR ? `<label>Rate<input id="age-v-${p.id}" type="number" min="1" value="${this.esc(d.rate)}"></label>` : `<label>Giá<input id="age-v-${p.id}" type="number" min="1000" step="1000" value="${Number(p.price)}"></label>`}
+              <label>Giảm riêng %<input id="age-pct-${p.id}" type="number" min="0" max="50" value="${p.promo_active ? Number(p.promo_percent) : 0}"></label>
+              <label class="agm-chk"><input id="age-promo-${p.id}" type="checkbox" ${p.agent_promo ? 'checked' : ''}> SALE shop</label>
+              <button type="button" onclick="AgentModule.save('${p.id}')">💾 Lưu</button>
+              <button type="button" class="del" onclick="AgentModule.del('${p.id}')">🗑</button>
+            </div>` : ''}
+          </div></div>`;
+      }).join('') || '<div class="agm-empty">Chưa có món nào. Vào tab 📤 Đăng hàng để gửi hàng.</div>'}
+      <p class="agm-note">Đổi giá / rate thì món sẽ quay về "Chờ duyệt" cho shop xem lại. Đổi giảm riêng % hoặc SALE shop thì áp dụng ngay.</p>`;
+  },
+  async save(id) {
+    const p = this.items.find(x => x.id === id); if (!p) return;
+    const v = Number(document.getElementById('age-v-' + id)?.value);
+    const pct = Number(document.getElementById('age-pct-' + id)?.value) || 0;
+    const promo = !!document.getElementById('age-promo-' + id)?.checked;
+    const args = { p_id: id, p_promo: promo, p_promo_pct: pct };
+    if (p.category === 'acc_robux') args.p_rate = v; else args.p_price = v;
+    const { data, error } = await supabaseClient.rpc('rpc_agent_update_item', args);
+    if (error) { UIHelperModule.toast('Không lưu được: ' + error.message, 'error'); return; }
+    UIHelperModule.toast(data && data.repending ? 'Đã lưu. Giá mới chờ shop duyệt lại.' : 'Đã lưu.', 'success');
+    StorageModule.syncPublicData().then(() => CatalogModule.scheduleRender()).catch(() => {});
+    this.loadMine();
+  },
+  async del(id) {
+    if (!confirm('Xoá món này khỏi shop? TK/MK (nếu có) cũng bị xoá.')) return;
+    const { error } = await supabaseClient.rpc('rpc_agent_delete_item', { p_id: id });
+    if (error) { UIHelperModule.toast('Không xoá được: ' + error.message, 'error'); return; }
+    UIHelperModule.toast('Đã xoá.', 'success');
+    StorageModule.syncPublicData().then(() => CatalogModule.scheduleRender()).catch(() => {});
+    this.loadMine();
+  },
+  /* ----- Đơn cần giao ----- */
+  async loadOrders() {
+    const { data, error } = await supabaseClient.rpc('rpc_agent_my_orders'); if (error) throw error;
+    const L = Array.isArray(data) ? data : [];
+    const b = document.getElementById('agm-body'); if (!b) return;
+    const ST = { pending: ['⏳ Chờ giao', 'pending'], done: ['✅ Hoàn tất', 'live'], cancelled: ['⛔ Đã huỷ', 'rejected'] };
+    b.innerHTML = `<p class="agm-note">Đơn có hàng của bạn. Với <b>Rồng</b>: vào game trade đúng con rồng cho <b>tên Roblox của khách</b>, rồi báo shop để shop duyệt đơn. Acc Robux được giao TK/MK tự động, bạn không cần làm gì.</p>
+      ${L.map(o => { const st = ST[o.status] || [o.status, 'sold']; const hasDragon = (o.items || []).some(i => i.category === 'dragon'); return `<div class="agm-order ${st[1]}">
+        <div class="agm-name">${this.esc(o.id)} <span class="agm-st ${st[1]}">${st[0]}</span></div>
+        <div class="agm-meta">${new Date(o.created_at).toLocaleString('vi-VN')}${hasDragon && o.roblox_user ? ` · Trade cho: <b class="agm-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('${this.esc(o.roblox_user)}');UIHelperModule.toast('Đã chép tên Roblox','success')">${this.esc(o.roblox_user)} 📋</b>` : ''}</div>
+        <ul>${(o.items || []).map(i => `<li>${i.category === 'dragon' ? '🐉' : '👑'} ${this.esc(i.name)} ${i.code ? `<small>${this.esc(i.code)}</small>` : ''} · ${this.money(Number(i.price) * (Number(i.qty) || 1))}</li>`).join('')}</ul>
+      </div>`; }).join('') || '<div class="agm-empty">Chưa có đơn nào có hàng của bạn.</div>'}`;
+  },
+  /* ----- Doanh thu ----- */
+  async loadMoney() {
+    const { data, error } = await supabaseClient.from('spn_agent_sales').select('*').order('created_at', { ascending: false }).limit(300);
+    if (error) throw error;
+    const L = data || [], b = document.getElementById('agm-body'); if (!b) return;
+    const sum = (k, st) => L.filter(x => !st || x.status === st).reduce((a, x) => a + (Number(x[k]) || 0), 0);
+    b.innerHTML = `<div class="agm-kpis"><div><small>Đã bán</small><b>${this.money(sum('sale_amount'))}</b></div><div><small>Phí shop</small><b>${this.money(sum('fee_amount'))}</b></div><div class="owed"><small>Shop còn nợ bạn</small><b>${this.money(sum('payout', 'owed'))}</b></div><div class="paid"><small>Đã nhận</small><b>${this.money(sum('payout', 'paid'))}</b></div></div>
+      <p class="agm-note">Shop chuyển khoản tay cho bạn. Món nào shop đã chuyển sẽ hiện ✅. Có thắc mắc, nhắn Zalo shop kèm mã đơn.</p>
+      ${L.map(x => `<div class="agm-sale"><div><b>${this.esc(x.item_name || '')}</b><small>${this.esc(x.order_id)} · ${new Date(x.created_at).toLocaleDateString('vi-VN')}</small></div><div class="r"><small>${this.money(x.sale_amount)} − ${x.fee_pct}%</small><b class="${x.status}">${this.money(x.payout)} ${x.status === 'paid' ? '✅' : '⏳'}</b></div></div>`).join('') || '<div class="agm-empty">Chưa bán được món nào.</div>'}`;
+  }
+};
+(function () {
+  const orig = AuthModule.syncHeaderUI;
+  AuthModule.syncHeaderUI = function () { orig.apply(this, arguments); try { AgentModule.syncEntry(); } catch (_) {} };
+  try { AgentModule.syncEntry(); } catch (_) {}
+})();
+</script>
+<style>
+#agent-modal{position:fixed;inset:0;z-index:2147480000;display:none;align-items:flex-end;justify-content:center;background:rgba(2,6,15,.72);backdrop-filter:blur(6px)}
+#agent-modal.on{display:flex}
+@media(min-width:640px){#agent-modal{align-items:center;padding:16px}}
+.agm-box{width:100%;max-width:640px;max-height:94dvh;display:flex;flex-direction:column;background:#0f1626;border:1px solid rgba(249,115,22,.35);border-radius:24px 24px 0 0;overflow:hidden}
+@media(min-width:640px){.agm-box{border-radius:24px}}
+.agm-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid rgba(148,163,184,.14);background:linear-gradient(120deg,rgba(249,115,22,.18),transparent)}
+.agm-top h3{font-size:18px;font-weight:900;color:#fff}
+.agm-top p{font-size:12px;color:#fdba74;margin-top:2px}
+.agm-top button{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.07);color:#cbd5e1}
+.agm-tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;scrollbar-width:none;border-bottom:1px solid rgba(148,163,184,.1)}
+.agm-tabs::-webkit-scrollbar{display:none}
+.agm-tabs button,.agm-seg button,.agm-chips button{flex:0 0 auto;padding:8px 12px;border-radius:12px;background:#151e31;color:#cbd5e1;font-size:12.5px;font-weight:800;white-space:nowrap;touch-action:manipulation}
+.agm-tabs button.on,.agm-seg button.on,.agm-chips button.on{background:#f97316;color:#fff}
+.agm-body{overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.agm-seg,.agm-chips{display:flex;gap:6px;flex-wrap:wrap}
+.agm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.agm-grid label,.agm-edit label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:700;color:#94a3b8}
+.agm-body input,.agm-body select,.agm-body textarea{width:100%;background:#0b1425;border:1px solid #25395f;border-radius:12px;padding:10px;color:#eaf0fb;font-size:14px}
+.agm-body textarea{min-height:130px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.agm-chk{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#cbd5e1}
+.agm-chk input{width:auto!important}
+.agm-prev{font-size:12px;color:#cbd5e1;min-height:1em}
+.agm-main{padding:13px;border-radius:14px;background:linear-gradient(120deg,#f97316,#ea580c);color:#fff;font-weight:900;font-size:15px}
+.agm-main:disabled{opacity:.6}
+.agm-note{font-size:11.5px;color:#94a3b8;line-height:1.5}
+.agm-empty{padding:24px;text-align:center;color:#94a3b8;font-size:13px}
+.agm-item,.agm-order,.agm-sale{display:flex;gap:10px;padding:10px;border-radius:16px;background:#121b2d;border:1px solid rgba(148,163,184,.16)}
+.agm-item img,.agm-rx{width:56px;height:56px;border-radius:12px;object-fit:cover;flex-shrink:0;background:#0b1220}
+.agm-rx{display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;background:linear-gradient(135deg,#38bdf8,#0e7490)}
+.agm-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.agm-name{font-size:13.5px;font-weight:900;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.agm-name small{color:#fcd34d;font-weight:800}
+.agm-meta{font-size:11.5px;color:#94a3b8}
+.agm-meta b{color:#4ade80}
+.agm-rej{font-size:11.5px;color:#fda4af}
+.agm-st{font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;background:#334155;color:#e2e8f0}
+.agm-st.pending{background:#f59e0b;color:#1f2937}.agm-st.live{background:#059669;color:#fff}.agm-st.held{background:#0891b2;color:#fff}.agm-st.rejected{background:#e11d48;color:#fff}
+.agm-edit{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;align-items:end}
+.agm-edit button{padding:9px;border-radius:10px;background:#0ea5e9;color:#04121f;font-weight:900;font-size:12px}
+.agm-edit button.del{background:#e11d48;color:#fff}
+.agm-order{flex-direction:column;gap:4px}
+.agm-order ul{font-size:12px;color:#cbd5e1;display:flex;flex-direction:column;gap:2px}
+.agm-order small{color:#fcd34d}
+.agm-copy{color:#fdba74!important;cursor:pointer}
+.agm-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.agm-kpis div{padding:10px;border-radius:14px;background:#121b2d;border:1px solid rgba(148,163,184,.16)}
+.agm-kpis small{display:block;font-size:10.5px;color:#94a3b8;font-weight:800;text-transform:uppercase}
+.agm-kpis b{font-size:16px;color:#fff;font-weight:900}
+.agm-kpis .owed b{color:#fbbf24}.agm-kpis .paid b{color:#4ade80}
+.agm-sale{justify-content:space-between;align-items:center}
+.agm-sale small{display:block;font-size:11px;color:#64748b}
+.agm-sale b{font-size:13px;color:#fff}
+.agm-sale .r{text-align:right}
+.agm-sale b.owed{color:#fbbf24}.agm-sale b.paid{color:#4ade80}
+html[data-theme="light"] .agm-box{background:#fff;border-color:#fed7aa}
+html[data-theme="light"] .agm-top h3,html[data-theme="light"] .agm-name,html[data-theme="light"] .agm-kpis b,html[data-theme="light"] .agm-sale b{color:#0f172a}
+html[data-theme="light"] .agm-top p{color:#c2410c}
+html[data-theme="light"] .agm-tabs button,html[data-theme="light"] .agm-seg button,html[data-theme="light"] .agm-chips button{background:#f1f5f9;color:#334155}
+html[data-theme="light"] .agm-tabs button.on,html[data-theme="light"] .agm-seg button.on,html[data-theme="light"] .agm-chips button.on{background:#f97316;color:#fff}
+html[data-theme="light"] .agm-body input,html[data-theme="light"] .agm-body select,html[data-theme="light"] .agm-body textarea{background:#f8fafc;border-color:#cbd5e1;color:#0f172a}
+html[data-theme="light"] .agm-item,html[data-theme="light"] .agm-order,html[data-theme="light"] .agm-sale,html[data-theme="light"] .agm-kpis div{background:#f8fafc;border-color:#e2e8f0}
+html[data-theme="light"] .agm-meta,html[data-theme="light"] .agm-note,html[data-theme="light"] .agm-grid label,html[data-theme="light"] .agm-edit label{color:#475569}
+html[data-theme="light"] .agm-meta b,html[data-theme="light"] .agm-kpis .paid b,html[data-theme="light"] .agm-sale b.paid{color:#15803d}
+html[data-theme="light"] .agm-kpis .owed b,html[data-theme="light"] .agm-sale b.owed,html[data-theme="light"] .agm-name small,html[data-theme="light"] .agm-order small{color:#b45309}
+html[data-theme="light"] .agm-chk,html[data-theme="light"] .agm-prev,html[data-theme="light"] .agm-order ul{color:#334155}
+html[data-theme="light"] .ag-pill{color:#fff}
+</style>
 </body>
 </html>
 <style id="spn-extra-sticky-title-clearance-fix">
