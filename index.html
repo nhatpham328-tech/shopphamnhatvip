@@ -1955,6 +1955,36 @@ document.addEventListener('focusout', function (e) {
     // Loại acc Roblox: Quốc tế hay VNG (mặc định Quốc tế)
     const accRegion = d => /vng/i.test(String((d && d.region) || '')) ? 'VNG' : 'Quốc tế';
     const accRegionHtml = d => accRegion(d) === 'VNG' ? '<span class="acc-reg vng">🇻🇳 Acc VNG</span>' : '<span class="acc-reg">🌍 Acc Quốc tế</span>';
+    // Bỏ dấu cách / ký tự vô hình ở đầu và cuối TK, MK (dấu cách ở giữa giữ nguyên)
+    const cleanCred = v => String(v ?? '').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').trim();
+    window.cleanCred = cleanCred;
+    // Chép chắc chắn: thử cách cũ ngay trong lúc bấm (chạy được trong Zalo/Messenger), rồi cách mới. Trả về đúng/sai thật.
+    async function copyTextSafe(text) {
+      let ok = false;
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.readOnly = true; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta);
+      try { ta.focus({ preventScroll: true }); ta.select(); ta.setSelectionRange(0, text.length); ok = document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+      if (navigator.clipboard && window.isSecureContext) { try { await navigator.clipboard.writeText(text); ok = true; } catch (_) {} }
+      return ok;
+    }
+    window.copyTextSafe = copyTextSafe;
+    // Cột 2FA lạ thường do mật khẩu có dấu | nên bị cắt đôi → hỏi lại trước khi lưu
+    function confirmOdd2fa(lines) {
+      const odd = lines.map((l, i) => l.twofa && !(window.SPNTotp && SPNTotp.secret(l.twofa)) && !/^[\d\s-]{6,}$/.test(l.twofa) ? i + 1 : 0).filter(Boolean);
+      return !odd.length || confirm(`Dòng ${odd.slice(0, 10).join(', ')}: phần 2FA không giống khoá 2FA.\n\nNếu mật khẩu có dấu | thì nó đang bị cắt mất phần sau. Hãy nhập acc đó bằng ô riêng từng acc.\n\nVẫn lưu như đang nhập?`);
+    }
+    const p2 = n => String(n).padStart(2, '0');
+    const postDate = (t, full) => { const x = new Date(t); return `${p2(x.getDate())}/${p2(x.getMonth() + 1)}${full ? `/${x.getFullYear()} · ${p2(x.getHours())}:${p2(x.getMinutes())}` : ''}`; };
+    const clockTime = t => { const x = new Date(t); return `${p2(x.getHours())}:${p2(x.getMinutes())}:${p2(x.getSeconds())}`; };
+    // Bảo hành đăng nhập acc: 5 phút tính từ lúc mua, cần video quay từ trước khi mua
+    const LOGIN_WARRANTY_MIN = 5;
+    const loginWarrantyHtml = (style = '', orderId = '') => {
+      const mail = SiteConfig.support_email || 'nhatpham328@gmail.com';
+      const href = `mailto:${mail}?subject=${encodeURIComponent('Bảo hành acc - đơn ' + orderId)}`;
+      return `<p class="lw-red" style="${style}">(Yêu cầu quay video trước khi mua · BH đăng nhập ${LOGIN_WARRANTY_MIN} phút)${orderId ? `<br>Acc lỗi: gửi video + mã đơn tới <a href="${escHtml(href)}">${escHtml(mail)}</a>` : ''}</p>`;
+    };
     const vndPerRobux = per10k => per10k > 0 ? Math.round(10000 / per10k * 100) / 100 : 0;
     window.vndPerRobux = vndPerRobux;
     // Dòng nổi bật "acc này có gì" trên thẻ túi mù
@@ -2030,6 +2060,8 @@ document.addEventListener('focusout', function (e) {
             if (/^https:\/\//i.test(bi)) SiteConfig.buyback_image = bi;
             SiteConfig.buyback_note = String(data.site_config.buyback_note || '').slice(0, 500);
             ['bf_price_image', 'bf_event_image'].forEach(k => { const v = String(data.site_config[k] || '').trim(); SiteConfig[k] = /^https:\/\//i.test(v) ? v : ''; });
+            const sm = String(data.site_config.support_email || '').trim();
+            if (/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(sm)) SiteConfig.support_email = sm;
             ['acc_robux_rate', 'acc_robux_warranty', 'acc_robux_country'].forEach(k => { if (data.site_config[k] != null) SiteConfig[k] = data.site_config[k]; });
             SiteConfig.bag_templates = Array.isArray(data.site_config.bag_templates) ? data.site_config.bag_templates.filter(t => t && t.id) : [];
             try { CatalogModule.renderProducts(); } catch (_) {}
@@ -2154,6 +2186,7 @@ document.addEventListener('focusout', function (e) {
               name: p.name,
               category: p.category,
               price: Number(p.price),
+              postedAt: p.created_at ? Date.parse(p.created_at) || 0 : 0,
               desc: p.description || '',
               badge: p.badge,
               dragonCode: p.category === 'dragon' && /^#\d+$/.test(String(p.badge || '')) ? p.badge : '',
@@ -2900,6 +2933,7 @@ document.addEventListener('focusout', function (e) {
           ${p.desc ? `<p class="ad-desc">${escHtml(p.desc)}</p>` : ''}
           <div class="ad-table">${rows}</div>
           <p class="ad-warn">📸 Sau khi mua, <b>tài khoản & mật khẩu hiện ngay trong mục Đơn hàng</b>. Hãy <b>chụp màn hình lưu lại</b>: vì bảo mật, web tự xoá thông tin acc sau <b>${ACC_WIPE_DAYS} ngày</b> kể từ lúc mua.</p>
+          ${loginWarrantyHtml('margin:6px 20px 0')}
           <div class="ad-acts"><button type="button" class="ad-cancel" onclick="document.getElementById('acc-detail-modal').remove()">Hủy</button><button type="button" class="ad-buy" onclick="CatalogModule.confirmAccBuy('${escHtml(p.id)}')">${inCart ? '🛒 Đã có trong giỏ · Thanh toán' : '✅ Xác nhận mua'}</button></div>
         </div>`;
         document.body.appendChild(el);
@@ -3476,7 +3510,7 @@ document.addEventListener('focusout', function (e) {
           <div class="arx-table">
             <div class="arx-tr arx-th"><button type="button" onclick="CatalogModule.setArxSort('robux')">Robux <i>${arrow('robux')}</i></button><button type="button" onclick="CatalogModule.setArxSort('rate')">Rate <i>${arrow('rate')}</i></button><button type="button" onclick="CatalogModule.setArxSort('price')">Giá <i>${arrow('price')}</i></button><span></span></div>
             ${rows.map(p => { const d = p.details || {}, held = isHeld(p), r = this.arxRateOf(p); return `<div class="arx-tr ${held ? 'held' : ''}">
-              <div class="arx-rx">${d.robux ? UIHelperModule.formatDots(d.robux) : '—'} <b>R$</b><span class="arx-tags">${p.isAgent ? '<i class="arx-pill ag">Đại lý</i>' : ''}<i class="arx-pill ${d.plus_on ? 'plus' : 'norm'}">${d.plus_on ? '⭐ Plus' : 'Thường'}</i><small class="arx-reg ${accRegion(d) === 'VNG' ? 'vng' : ''}">${accRegion(d) === 'VNG' ? '🇻🇳 VNG' : '🌍 Quốc tế'}</small></span></div>
+              <div class="arx-rx">${d.robux ? UIHelperModule.formatDots(d.robux) : '—'} <b>R$</b><span class="arx-tags">${p.isAgent ? '<i class="arx-pill ag">Đại lý</i>' : ''}<i class="arx-pill ${d.plus_on ? 'plus' : 'norm'}">${d.plus_on ? '⭐ Plus' : 'Thường'}</i><small class="arx-reg ${accRegion(d) === 'VNG' ? 'vng' : ''}">${accRegion(d) === 'VNG' ? '🇻🇳 VNG' : '🌍 Quốc tế'}</small></span>${p.postedAt ? `<small class="arx-date">Đăng ${postDate(p.postedAt)}</small>` : ''}</div>
               <div class="arx-rate">${r || '—'}${r ? `<small>${UIHelperModule.formatDots(r * 1000)}đ/1k</small>` : ''}</div>
               <div class="arx-price ${p.isAgent ? 'ag' : ''}">${UIHelperModule.formatMoney(p.price)}</div>
               <div>${held ? '<span class="arx-held">🔒 Đã đặt</span>' : `<button type="button" class="arx-buy" onclick="CatalogModule.openArxBuy('${escHtml(p.id)}')">Mua</button>`}</div>
@@ -3497,6 +3531,7 @@ document.addEventListener('focusout', function (e) {
           <div class="arx-prod"><span class="arx-ic">R$</span><div><b>${d.robux ? UIHelperModule.formatDots(d.robux) : '—'} Robux</b><small>⚡ Giao ngay sau khi thanh toán</small></div></div>
           <div class="arx-rows">
             ${row('Robux', `${d.robux ? UIHelperModule.formatDots(d.robux) : '—'} R$`)}
+            ${p.postedAt ? row('Ngày đăng', postDate(p.postedAt, true)) : ''}
             ${row('Loại acc', accRegionHtml(d))}
             ${p.isAgent ? row('Người bán', '<span class="ag-pill" style="margin:0">🏷️ Đại lý ký gửi · shop bảo đảm giao</span>') : ''}
             ${row('Rate', `${r || '—'} <small>(${UIHelperModule.formatDots(r * 1000)}đ / 1.000 R$)</small>`)}
@@ -3506,6 +3541,7 @@ document.addEventListener('focusout', function (e) {
             <div class="arx-mrow arx-total"><span>Tổng</span><b>${UIHelperModule.formatMoney(p.price)}</b></div>
           </div>
           <p class="arx-note">Thanh toán bằng số dư ví. Mua xong TK/MK hiện ngay trong đơn hàng, nhớ chụp màn hình lại.</p>
+          ${loginWarrantyHtml('margin:6px 18px 0')}
           <div class="arx-acts"><button type="button" class="arx-cancel" onclick="CatalogModule.closeArxBuy()">Huỷ</button><button type="button" class="arx-confirm" id="arx-confirm" onclick="CatalogModule.confirmArxBuy('${escHtml(p.id)}')">Xác nhận mua</button></div>
         </div>`;
         m.classList.add('on'); document.body.style.overflow = 'hidden';
@@ -4053,6 +4089,13 @@ document.addEventListener('focusout', function (e) {
     /* ============================================================
      * MODULE 7: OrderModule - Xem đơn hàng & Chat riêng từng đơn
      * ============================================================ */
+    // Khách tự bôi đen rồi chép (không bấm nút) cũng được ghi lại
+    document.addEventListener('copy', () => {
+      const n = window.getSelection && window.getSelection().anchorNode;
+      const el = n && (n.nodeType === 1 ? n : n.parentElement);
+      const t = el && el.closest('[data-evtext]'), box = t && t.closest('[data-dlv]');
+      if (box) OrderModule.logEvent(box.dataset.dlv, t.dataset.evtext);
+    });
     const OrderModule = {
       activeOrderId: null,
       deliveries: {},
@@ -4060,17 +4103,24 @@ document.addEventListener('focusout', function (e) {
       async loadDeliveries() {
         if (!supabaseClient) return;
         try {
-          const { data } = await supabaseClient.from('order_deliveries').select('order_id,title,username,password,note,twofa,created_at');
+          const { data } = await supabaseClient.from('order_deliveries').select('id,order_id,title,username,password,note,twofa,created_at');
           const map = {};
-          (data || []).forEach(d => { (map[d.order_id] = map[d.order_id] || []).push(d); });
+          (data || []).forEach(d => { (map[d.order_id] = map[d.order_id] || []).push({ ...d, username: cleanCred(d.username), password: cleanCred(d.password), twofa: cleanCred(d.twofa) }); });
           this.deliveries = map;
         } catch (_) {}
       },
+      // Ghi giờ khách mở / sao chép thông tin acc để shop đối soát (không gửi mật khẩu hay mã)
+      logEvent(deliveryId, event) {
+        if (!deliveryId || !supabaseClient) return;
+        try { Promise.resolve(supabaseClient.rpc('rpc_log_order_event', { p_delivery: deliveryId, p_event: event })).catch(() => {}); } catch (_) {}
+      },
       copyFrom(btn) {
         const text = btn?.dataset?.copy || '';
-        const done = () => UIHelperModule.toast('Đã sao chép!', 'success');
-        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => {});
-        else { const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (_) {} ta.remove(); }
+        const dlv = btn?.closest?.('[data-dlv]')?.dataset.dlv;
+        const what = { copy_user: 'tài khoản', copy_pass: 'mật khẩu', copy_2fakey: 'khoá 2FA' }[btn?.dataset?.ev] || '';
+        copyTextSafe(text).then(ok => { if (ok && dlv && btn.dataset.ev) this.logEvent(dlv, btn.dataset.ev); return ok; }).then(ok => ok
+          ? UIHelperModule.toast(what ? `Đã chép đủ ${what} (${text.length} ký tự)` : 'Đã sao chép!', 'success')
+          : UIHelperModule.toast('Trình duyệt chặn sao chép. Hãy nhấn giữ vào chữ để chọn hết rồi chép, hoặc mở web bằng Safari/Chrome.', 'error'));
       },
 
       async openOrdersModal(preselectOrderId = null) {
@@ -4187,21 +4237,25 @@ document.addEventListener('focusout', function (e) {
         const wipeBox = deliveries.length ? `<div class="dl-warn">📸 <b>Chụp màn hình lưu lại thông tin acc ngay!</b><br>Vì lý do bảo mật, web sẽ <b>tự xoá tài khoản & mật khẩu sau ${ACC_WIPE_DAYS} ngày</b> kể từ lúc mua${deliveries[0].created_at ? ` (còn khoảng <b>${leftTxt(deliveries[0])}</b>)` : ''}. Sau đó shop không xem lại được.</div>` : '';
         const wipedBox = !deliveries.length && hasAccItem && order.createdAtSort && Date.now() - order.createdAtSort >= wipeMs ? `<div class="dl-warn">🔒 Thông tin tài khoản của đơn này đã được <b>tự xoá sau ${ACC_WIPE_DAYS} ngày</b> vì bảo mật. Cần hỗ trợ, nhắn shop kèm mã đơn.</div>` : '';
         const deliveryHtml = wipeBox + wipedBox + deliveries.map(d => `
-            <div class="text-left rounded-xl bg-emerald-950/40 border border-emerald-500/40 p-4 space-y-2">
+            <div data-dlv="${esc(d.id || '')}" class="text-left rounded-xl bg-emerald-950/40 border border-emerald-500/40 p-4 space-y-2">
               <div class="text-sm font-bold text-emerald-300">👤 Thông tin acc đã mua: ${esc(d.title || '')}</div>
-              <div class="flex items-center justify-between gap-2 text-sm"><span class="text-slate-300">Tài khoản: <strong class="text-white break-all">${esc(d.username)}</strong></span><button type="button" data-copy="${esc(d.username)}" onclick="OrderModule.copyFrom(this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">Sao chép</button></div>
-              <div class="flex items-center justify-between gap-2 text-sm"><span class="text-slate-300">Mật khẩu: <strong class="text-white break-all">${esc(d.password)}</strong></span><button type="button" data-copy="${esc(d.password)}" onclick="OrderModule.copyFrom(this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">Sao chép</button></div>
+              <div class="flex items-center justify-between gap-2 text-sm"><span class="text-slate-300">Tài khoản: <strong data-evtext="copy_user" class="cred-txt text-white break-all">${esc(d.username)}</strong></span><button type="button" data-ev="copy_user" data-copy="${esc(d.username)}" onclick="OrderModule.copyFrom(this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">Sao chép</button></div>
+              <div class="flex items-center justify-between gap-2 text-sm"><span class="text-slate-300">Mật khẩu: <strong data-evtext="copy_pass" class="cred-txt text-white break-all">${esc(d.password)}</strong></span><button type="button" data-ev="copy_pass" data-copy="${esc(d.password)}" onclick="OrderModule.copyFrom(this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">Sao chép</button></div>
               ${d.twofa && window.SPNTotp && SPNTotp.secret(d.twofa) ? SPNTotp.html(d.twofa, esc) : ''}
-              ${d.twofa ? `<div class="flex items-center justify-between gap-2 text-sm"><span class="text-slate-300">${window.SPNTotp && SPNTotp.secret(d.twofa) ? 'Khoá 2FA' : 'Mã 2FA'}: <strong class="text-white break-all">${esc(d.twofa)}</strong></span><button type="button" data-copy="${esc(d.twofa)}" onclick="OrderModule.copyFrom(this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">Sao chép</button></div>` : ''}
+              ${d.twofa ? `<div class="flex items-center justify-between gap-2 text-sm"><span class="text-slate-300">${window.SPNTotp && SPNTotp.secret(d.twofa) ? 'Khoá 2FA' : 'Mã 2FA'}: <strong data-evtext="copy_2fakey" class="cred-txt text-white break-all">${esc(d.twofa)}</strong></span><button type="button" data-ev="copy_2fakey" data-copy="${esc(d.twofa)}" onclick="OrderModule.copyFrom(this)" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">Sao chép</button></div>` : ''}
               ${d.note ? `<p class="text-xs text-slate-300 whitespace-pre-line">Ghi chú: ${esc(d.note)}</p>` : ''}
               <p class="text-[11px] text-amber-300">Hãy đăng nhập và đổi mật khẩu, bật bảo mật ngay sau khi nhận acc. Không chia sẻ thông tin này cho người khác.</p>
             </div>`).join('');
+        const curU = AuthModule.getCurrentUser();
+        if (curU && String(order.userId) === String(curU.id)) deliveries.forEach(d => this.logEvent(d.id, 'view'));
+        const boughtBox = order.createdAt ? `<div class="ord-when">🕒 Mua lúc <b>${esc(order.createdAt)}</b>${deliveries.length ? '<br><small>Shop có ghi lại giờ mua, giờ xem và số lần sao chép TK/MK, mã 2FA để đối soát khi bảo hành.</small>' : ''}</div>` : '';
+        const loginW = deliveries.length && items.some(i => isAccCat(String(i.category || ''))) ? loginWarrantyHtml('', order.id) : '';
         const isSocialOnly = items.length > 0 && items.every(i => String(i.category || '') === 'social');
         const statusBox = isSocialOnly ? `<div class="text-left rounded-xl p-3 text-sm font-bold ${order.status === 'done' ? 'bg-emerald-900/40 border border-emerald-500/40 text-emerald-200' : order.status === 'cancelled' ? 'bg-rose-900/40 border border-rose-500/40 text-rose-200' : 'bg-amber-900/30 border border-amber-500/40 text-amber-200'}">${order.status === 'done' ? '✅ Đơn đã hoàn tất.' : order.status === 'cancelled' ? '✕ Đơn đã hủy, tiền đã hoàn vào số dư.' : '⏳ Đơn đang chờ xử lý. Vui lòng đợi, bạn không cần nhắn shop.'}</div>` : '';
         const socW = isSocialOnly ? socialWarranty(items[0].platform || String(items[0].name || '').split('—')[0]) : null;
         const warrantyBox = socW ? `<div class="soc-wbox ${socW.days ? 'on' : ''}"><b>${socW.label}</b><p>${socW.text}</p></div>` : '';
         panel.innerHTML = `
-          ${statusBox}${warrantyBox}${deliveryHtml}${sections || (deliveryHtml ? '' : '<p class="text-sm text-slate-300">Đơn hàng chưa có hướng dẫn riêng. Vui lòng liên hệ Shop.</p>')}
+          ${boughtBox}${statusBox}${warrantyBox}${loginW}${deliveryHtml}${sections || (deliveryHtml ? '' : '<p class="text-sm text-slate-300">Đơn hàng chưa có hướng dẫn riêng. Vui lòng liên hệ Shop.</p>')}
           <div class="grid grid-cols-2 gap-2 pt-2">
             <a data-vietnam-only="true" href="https://zalo.me/0559309990" target="_blank" rel="noopener" class="min-w-0 flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-300 font-bold text-sm">💬 Nhắn Zalo</a>
             <a href="https://m.me/61591895926227" target="_blank" rel="noopener" class="min-w-0 flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl bg-[#00b2ff]/15 border border-[#00b2ff]/40 text-[#39c5ff] font-bold text-sm">Nhắn Messenger</a>
@@ -4354,12 +4408,49 @@ document.addEventListener('focusout', function (e) {
           return `<button type="button" onclick="ImgZoom.open(this.dataset.src, this.dataset.cap)" data-src="${escHtml(img)}" data-cap="${escHtml(cap)}"><img src="${escHtml(window.imgOpt ? imgOpt(img, 360) : img)}" data-orig="${escHtml(img)}" onerror="imgFallback(this)" loading="lazy" referrerpolicy="no-referrer" alt=""><span>${escHtml(cap)}</span></button>`;
         }).join('')}</div>`;
       },
+      /* ---------- Đối soát: giờ mua, giờ sao chép, cảnh báo rủi ro ---------- */
+      ordEvents: {}, ordAccs: {}, RISK_PASS: 3, RISK_CODE: 2,
+      hasLoginItem(o) { return (o.items || []).some(i => deliversLogin(String(i.category || ''))); },
+      agoText(t) { const m = Math.max(0, Math.floor((Date.now() - t) / 6e4)); return m < 1 ? 'vừa xong' : m < 60 ? `${m} phút trước` : m < 1440 ? `${Math.floor(m / 60)} giờ ${m % 60} phút trước` : `${Math.floor(m / 1440)} ngày trước`; },
+      async loadOrderEvents(ids) {
+        if (!supabaseClient || !ids.length) return false;
+        const [{ data, error }, acc] = await Promise.all([
+          supabaseClient.rpc('rpc_admin_order_events', { p_orders: ids }),
+          supabaseClient.rpc('rpc_admin_order_accounts', { p_orders: ids })
+        ]);
+        if (error) throw error;
+        ids.forEach(id => { this.ordEvents[id] = []; if (!acc.error) this.ordAccs[id] = []; });
+        (acc.data || []).forEach(a => { (this.ordAccs[a.o] = this.ordAccs[a.o] || []).push(a); });
+        (data || []).forEach(e => { (this.ordEvents[e.o] = this.ordEvents[e.o] || []).push(e); });
+        return true;
+      },
+      // Đếm riêng từng acc: đơn mua 2 acc, chép mỗi mật khẩu 1 lần thì không bị tính là 2 lần
+      auditOf(o) {
+        const ev = this.ordEvents[o.id]; if (!ev) return null;
+        const by = {}; (this.ordAccs[o.id] || []).forEach(x => { by[x.d] = []; }); ev.forEach(e => { (by[e.d] = by[e.d] || []).push(e); });
+        const accs = Object.entries(by).map(([id, L]) => { const n = k => L.filter(e => e.e === k).length; const ac = (this.ordAccs[o.id] || []).find(x => x.d === id); return { name: ac ? ac.u : '', title: (ac && ac.t) || (L.find(e => e.t) || {}).t || '', list: L, user: n('copy_user'), pass: n('copy_pass'), code: n('copy_2fa'), key: n('copy_2fakey'), risk: n('copy_pass') >= this.RISK_PASS && n('copy_2fa') >= this.RISK_CODE }; });
+        return { accs, risk: accs.some(a => a.risk), seen: ev.length > 0 };
+      },
+      riskIcon(o) {
+        if (!this.hasLoginItem(o)) return '';
+        const a = this.auditOf(o); if (!a || !a.seen) return '';
+        return a.risk ? '<span class="aud-ic bad">! Có rủi ro</span>' : '<span class="aud-ic">✓ Chưa thấy rủi ro</span>';
+      },
+      auditHtml(o) {
+        if (!this.hasLoginItem(o)) return '';
+        const a = this.auditOf(o);
+        if (!a) return '<div class="aud">Đang tải…</div>';
+        if (!a.accs.length) return '<div class="aud">Tên tài khoản đã xoá (quá 3 ngày hoặc đơn đã huỷ), không có nhật ký sao chép.</div>';
+        const N = { view: 'Mở đơn', copy_user: 'Chép tài khoản', copy_pass: 'Chép mật khẩu', copy_2fa: 'Chép mã 6 số', copy_2fakey: 'Chép khoá 2FA' };
+        return `<div class="aud">${a.accs.map(x => `<div class="aud-acc">👤 Tài khoản: ${x.name ? `<b class="aud-u">${escHtml(x.name)}</b> <button type="button" data-copy="${escHtml(x.name)}" onclick="OrderModule.copyFrom(this)">Chép</button>` : '<i>đã xoá</i>'}
+          ${x.list.length ? `<details><summary>Chép mật khẩu <b class="${x.pass >= this.RISK_PASS ? 'hot' : ''}">${x.pass}</b> lần · mã 2FA <b class="${x.code >= this.RISK_CODE ? 'hot' : ''}">${x.code}</b> lần · xem giờ</summary><ul>${x.list.map(e => { const t = Date.parse(e.at); return `<li><b>${clockTime(t)}</b> ${postDate(t)} · ${N[e.e] || escHtml(e.e)}</li>`; }).join('')}</ul></details>` : '<div>Chưa ghi nhận lượt sao chép nào.</div>'}</div>`).join('')}</div>`;
+      },
       orderCardHtml(o) {
         return `
           <div class="spn-ord p-4 rounded-2xl bg-[#071121] border border-purple-700/40 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span class="text-xs font-black text-amber-400">${o.id}</span> •
+                <span class="text-xs font-black text-amber-400">${o.id}</span> ${this.riskIcon(o)} •
                 <span class="text-xs font-bold text-white">${escHtml(o.userName)}</span> •
                 <span class="text-xs text-cyan-300">Roblox: ${escHtml(o.robloxUser)}</span>
               </div>
@@ -4374,6 +4465,8 @@ document.addEventListener('focusout', function (e) {
                 ${o.status !== 'pending' ? `<button onclick="AdminModule.deleteOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold">🗑 Xóa đơn</button>` : ''}
               </div>
             </div>
+            <div class="text-xs text-slate-300">🕒 Mua lúc <b class="text-white">${escHtml(o.createdAt || '—')}</b>${o.createdAtSort ? ` <span class="text-slate-400">(${this.agoText(o.createdAtSort)})</span>` : ''}</div>
+            ${this.auditHtml(o)}
             <div class="text-xs text-slate-300">Sản phẩm: ${escHtml(o.items.map(i => this.getOrderItemLabel(i)).join(', '))}</div>
             ${this.orderThumbsHtml(o)}
             <div class="flex flex-wrap gap-2 rounded-xl bg-purple-950/40 border border-purple-700/30 p-3">
@@ -4422,6 +4515,13 @@ document.addEventListener('focusout', function (e) {
         if (q) list = list.filter(o => (String(o.id) + ' ' + (o.userName || '') + ' ' + (o.robloxUser || '') + ' ' + (o.items || []).map(i => this.getOrderItemLabel(i)).join(' ')).toLowerCase().includes(q));
         if (!list.length) { host.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">${all.length ? 'Không có đơn nào trong mục này.' : 'Chưa có đơn hàng nào trong hệ thống.'}</div>`; return; }
         const shown = list.slice(0, this.ordLimit);
+        // Tải nhật ký cho đơn acc đang hiện (tối đa 30 giây một lần cho mỗi đơn)
+        this._evAt = this._evAt || {};
+        const need = shown.filter(o => this.hasLoginItem(o) && !(Date.now() - (this._evAt[o.id] || 0) < 30000)).map(o => o.id);
+        if (need.length && supabaseClient) {
+          need.forEach(id => { this._evAt[id] = Date.now(); });
+          this.loadOrderEvents(need).then(ok => { if (ok) this.renderOrderList(); }).catch(e => console.warn('order events', e));
+        }
         host.innerHTML = shown.map(o => this.orderCardHtml(o)).join('') +
           (list.length > shown.length ? `<div class="text-center"><button type="button" onclick="AdminModule.ordMore()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs">Xem thêm (${list.length - shown.length} đơn nữa)</button></div>` : '');
       },
@@ -4574,6 +4674,16 @@ document.addEventListener('focusout', function (e) {
         if (this.isBusy) return;
         this.isBusy = true;
         try {
+          // Đơn acc: lấy nhật ký mới nhất, có dấu hiệu rủi ro thì hỏi lại trước khi duyệt
+          const ordNow = (StorageModule.getOrders() || []).find(x => String(x.id) === String(orderId));
+          if (ordNow && this.hasLoginItem(ordNow) && supabaseClient) {
+            try { await this.loadOrderEvents([ordNow.id]); this.renderOrderList(); } catch (_) {}
+            const au = this.auditOf(ordNow);
+            if (au && au.risk) {
+              const mx = k => Math.max(...au.accs.map(x => x[k]));
+              if (!confirm(`❗ Đơn ${orderId} có rủi ro\n\nMua lúc: ${ordNow.createdAt}\nChép mật khẩu: ${mx('pass')} lần\nChép mã 6 số: ${mx('code')} lần\n\nVẫn duyệt hoàn tất?`)) return;
+            }
+          }
           if (String(orderId).startsWith('SOC-')) {
             if (!confirm(`Xác nhận đánh dấu đơn mạng xã hội ${orderId} là hoàn tất?`)) return;
             const { data, error } = await supabaseClient.rpc('rpc_admin_process_social_order', { p_order_code: orderId, p_action: 'done' });
@@ -4954,9 +5064,9 @@ document.addEventListener('focusout', function (e) {
         return `<div class="rounded-xl border border-emerald-600/40 bg-[#07201a] p-2 space-y-1.5">
           <div class="text-[11px] font-black text-emerald-300">🔐 TK/MK của túi này ${n ? (n > 1 ? `· đang có ${n} acc (bán lần lượt)` : '· ✅ đã có (nhập để thay)') : '· ❌ chưa có (túi đang ẩn)'}</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-            <input id="ab-buser-${id}" autocomplete="off" placeholder="${n ? 'TK mới (trống = giữ)' : 'Tài khoản'}" class="${inp}">
-            <input id="ab-bpass-${id}" autocomplete="off" placeholder="${n ? 'MK mới (trống = giữ)' : 'Mật khẩu'}" class="${inp}">
-            <input id="ab-b2fa-${id}" autocomplete="off" placeholder="Mã 2FA" class="${inp}">
+            <input id="ab-buser-${id}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${n ? 'TK mới (trống = giữ)' : 'Tài khoản'}" class="${inp}">
+            <input id="ab-bpass-${id}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${n ? 'MK mới (trống = giữ)' : 'Mật khẩu'}" class="${inp}">
+            <input id="ab-b2fa-${id}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Mã 2FA" class="${inp}">
             <input id="ab-bnote-${id}" autocomplete="off" placeholder="Ghi chú" class="${inp}">
           </div>
           <p class="text-[10px] text-slate-400">Có TK/MK thì túi tự hiện lên shop. Khách thanh toán xong túi biến mất ngay và khách nhận TK/MK.</p>
@@ -4969,7 +5079,7 @@ document.addEventListener('focusout', function (e) {
         if (!this.bagPoolOn) return `<div class="text-[11px] text-amber-300">⚠️ Kho TK/MK cho túi mù chưa bật trên Supabase.</div>`;
         return `<div class="rounded-xl border border-emerald-600/40 bg-[#07201a] p-2 space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-2"><span class="text-[11px] font-black text-emerald-300">🔐 Kho acc trong túi: ${n} acc ${n ? '(= số túi còn bán)' : '(trống)'}</span></div>
-          <textarea id="ab-pool-${id}" rows="3" placeholder="Dán acc vào túi, mỗi dòng: tài khoản | mật khẩu | 2FA | ghi chú&#10;tk1 | mk1&#10;tk2 | mk2 | 2fa2" class="${inp}"></textarea>
+          <textarea autocapitalize="none" autocorrect="off" spellcheck="false" id="ab-pool-${id}" rows="3" placeholder="Dán acc vào túi, mỗi dòng: tài khoản | mật khẩu | 2FA | ghi chú&#10;tk1 | mk1&#10;tk2 | mk2 | 2fa2" class="${inp}"></textarea>
           <button type="button" onclick="AdminModule.abAddPool('${id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">➕ Nạp acc vào túi</button>
           <p class="text-[10px] text-slate-400">Khách mua 1 túi = nhận ngay 1 acc ngẫu nhiên trong kho (hiện TK/MK trong Đơn hàng). Số lượng túi tự tính theo số acc còn lại.</p>
         </div>`;
@@ -4998,9 +5108,9 @@ document.addEventListener('focusout', function (e) {
           return `<div class="p-3 rounded-2xl bg-[#071121] border ${has ? 'border-emerald-700/40' : 'border-rose-600/50'} space-y-2 text-xs">
             <div class="flex flex-wrap items-center gap-2"><strong class="text-white">${esc(p.name)}</strong><span class="rounded bg-sky-500/15 text-sky-300 px-1.5 py-0.5 font-bold">${p.category === 'bf_account' ? 'Acc Blox Fruits' : 'Acc sẵn Robux'}</span><span class="rounded px-1.5 py-0.5 font-bold ${has ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${has ? 'Đã có thông tin đăng nhập' : 'Chưa có thông tin'}</span></div>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-              <input id="sec-user-${id}" autocomplete="off" placeholder="Tài khoản" class="${inp}">
-              <input id="sec-pass-${id}" autocomplete="off" placeholder="Mật khẩu" class="${inp}">
-              <input id="sec-2fa-${id}" autocomplete="off" placeholder="Mã 2FA" class="${inp}">
+              <input id="sec-user-${id}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Tài khoản" class="${inp}">
+              <input id="sec-pass-${id}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Mật khẩu" class="${inp}">
+              <input id="sec-2fa-${id}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Mã 2FA" class="${inp}">
               <input id="sec-note-${id}" autocomplete="off" placeholder="Ghi chú" class="${inp}">
             </div>
             <button type="button" onclick="AdminModule.saveAccSecret('${id}')" class="px-3 py-2 rounded-lg bg-sky-600 text-white font-bold">${has ? '🔄 Cập nhật TK/MK (ghi đè)' : '💾 Lưu TK/MK'}</button>
@@ -5017,7 +5127,7 @@ document.addEventListener('focusout', function (e) {
             <div class="mt-3 space-y-2">
               <p class="text-[11px] text-slate-400">Mỗi dòng: <code class="text-amber-300">tài khoản | mật khẩu | mã 2FA | ghi chú</code>. Gán lần lượt, theo đúng thứ tự các acc "Chưa có thông tin" ở danh sách bên dưới (từ trên xuống).</p>
               <input type="hidden" id="bulk-sec-cat-r" value="acc_robux">
-              <textarea id="bulk-sec-text-r" placeholder="tk1 | mk1 | 2fa1&#10;tk2 | mk2 | 2fa2" class="${inp} w-full font-mono min-h-[90px]"></textarea>
+              <textarea autocapitalize="none" autocorrect="off" spellcheck="false" id="bulk-sec-text-r" placeholder="tk1 | mk1 | 2fa1&#10;tk2 | mk2 | 2fa2" class="${inp} w-full font-mono min-h-[90px]"></textarea>
               <button type="button" onclick="AdminModule.bulkAssignSecrets('r')" class="w-full rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs py-2.5">💾 Gán hàng loạt</button>
             </div>
           </details>
@@ -5205,7 +5315,24 @@ document.addEventListener('focusout', function (e) {
                 <button type="button" onclick="document.getElementById('sc-buyback-image').value=BUYBACK_DEFAULT;document.getElementById('sc-buyback-preview').src=BUYBACK_DEFAULT" class="px-4 py-2 rounded-xl bg-slate-600 text-white font-bold text-xs">↩ Ảnh mặc định</button>
               </div>
             </div>
-          </div></div>`;
+          </div></div>
+          <div class="p-4 rounded-2xl bg-[#071121] border border-sky-500/40 space-y-2 mb-4">
+            <strong class="text-sky-300 text-sm">✉️ Email nhận yêu cầu bảo hành</strong>
+            <p class="text-[11px] text-slate-400">Khách thấy email này ở bảng xác nhận mua acc và trong đơn hàng.</p>
+            <input id="sc-support-email" type="email" value="${esc(SiteConfig.support_email || 'nhatpham328@gmail.com')}" class="${inp}">
+            <button type="button" onclick="AdminModule.saveSupportEmail()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs">💾 Lưu email</button>
+          </div>`;
+      },
+      async saveSupportEmail() {
+        if (!supabaseClient) return;
+        const mail = (document.getElementById('sc-support-email')?.value || '').trim();
+        if (!/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(mail)) { UIHelperModule.toast('Email chưa đúng.', 'error'); return; }
+        const { data: cur, error: e0 } = await supabaseClient.from('shop_settings').select('site_config').eq('id', 1).maybeSingle();
+        if (e0 || !cur) { UIHelperModule.toast('Không đọc được cài đặt, thử lại.', 'error'); return; }
+        const { error } = await supabaseClient.from('shop_settings').update({ site_config: { ...(cur.site_config || {}), support_email: mail } }).eq('id', 1);
+        if (error) { UIHelperModule.toast('Không lưu được: ' + error.message, 'error'); return; }
+        SiteConfig.support_email = mail;
+        UIHelperModule.toast('Đã lưu email bảo hành.', 'success');
       },
       async saveSiteConfig() {
         if (!supabaseClient) return;
@@ -5427,9 +5554,9 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
               </div>
               <input id="ab-image-${id}" value="${esc(p.imageUrl || '')}" placeholder="Link ảnh https://" class="${inp} w-full">
               ${acc ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                <input id="ab-user-${id}" autocomplete="off" placeholder="${has ? 'TK (để trống = giữ)' : 'Tài khoản'}" class="${inp}">
-                <input id="ab-pass-${id}" autocomplete="off" placeholder="${has ? 'MK (để trống = giữ)' : 'Mật khẩu'}" class="${inp}">
-                <input id="ab-2fa-${id}" autocomplete="off" placeholder="Mã 2FA" class="${inp}">
+                <input id="ab-user-${id}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${has ? 'TK (để trống = giữ)' : 'Tài khoản'}" class="${inp}">
+                <input id="ab-pass-${id}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${has ? 'MK (để trống = giữ)' : 'Mật khẩu'}" class="${inp}">
+                <input id="ab-2fa-${id}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Mã 2FA" class="${inp}">
                 <input id="ab-note-${id}" autocomplete="off" placeholder="Ghi chú" class="${inp}">
               </div>${this.accDetailsInputs(p, 'ab')}` : `${this.bagDetailsInputs(p)}${this.bagAccHtml(p)}`}
               <div class="flex flex-wrap gap-1.5">
@@ -5454,7 +5581,7 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
 
           <div class="pt-2 border-t border-sky-800/40 space-y-2">
             <div class="flex flex-wrap items-center gap-2"><strong class="text-xs text-white">Danh sách (${items.length})</strong>${chip('all', 'Tất cả')}${chip('missing', `Thiếu TK/MK (${missing})`)}${chip('bf_account', 'Acc')}${chip('bf_bag', 'Túi mù')}${shown.length ? `<button type="button" onclick="AdminModule.abSaveAll()" class="ml-auto px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-black">💾 Lưu tất cả</button>` : ''}</div>
-            ${missing ? `<details class="rounded-xl border border-sky-500/30 bg-[#0b1b30] p-2.5"><summary class="cursor-pointer text-[11px] font-black text-sky-200">⚡ Dán TK/MK hàng loạt cho ${missing} mục đang thiếu</summary><div class="mt-2 space-y-2"><select id="ab-bulk-type" class="${inp} w-full"><option value="bf_bag">🎁 Gán cho Túi mù đang thiếu (theo mã túi tăng dần)</option><option value="bf_account">👤 Gán cho Acc đang thiếu</option></select><p class="text-[11px] text-slate-400">Mỗi dòng: <code class="text-amber-300">tài khoản | mật khẩu | 2FA | ghi chú</code>, gán lần lượt từ trên xuống.</p><textarea id="ab-bulk-text" placeholder="tk1 | mk1&#10;tk2 | mk2 | 2fa2" class="${inp} w-full font-mono min-h-[80px]"></textarea><button type="button" onclick="AdminModule.bulkAssignAB()" class="w-full rounded-xl bg-sky-600 text-white font-black text-xs py-2.5">💾 Gán hàng loạt & hiện lên shop</button></div></details>` : ''}
+            ${missing ? `<details class="rounded-xl border border-sky-500/30 bg-[#0b1b30] p-2.5"><summary class="cursor-pointer text-[11px] font-black text-sky-200">⚡ Dán TK/MK hàng loạt cho ${missing} mục đang thiếu</summary><div class="mt-2 space-y-2"><select id="ab-bulk-type" class="${inp} w-full"><option value="bf_bag">🎁 Gán cho Túi mù đang thiếu (theo mã túi tăng dần)</option><option value="bf_account">👤 Gán cho Acc đang thiếu</option></select><p class="text-[11px] text-slate-400">Mỗi dòng: <code class="text-amber-300">tài khoản | mật khẩu | 2FA | ghi chú</code>, gán lần lượt từ trên xuống.</p><textarea autocapitalize="none" autocorrect="off" spellcheck="false" id="ab-bulk-text" placeholder="tk1 | mk1&#10;tk2 | mk2 | 2fa2" class="${inp} w-full font-mono min-h-[80px]"></textarea><button type="button" onclick="AdminModule.bulkAssignAB()" class="w-full rounded-xl bg-sky-600 text-white font-black text-xs py-2.5">💾 Gán hàng loạt & hiện lên shop</button></div></details>` : ''}
             <div class="space-y-2">${shown.length ? shown.map(row).join('') : '<div class="text-xs text-slate-400">Chưa có mục nào.</div>'}</div>
           </div>
         </div>`;
@@ -5493,14 +5620,14 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
               <summary class="cursor-pointer text-xs font-black text-emerald-300">＋ Thêm acc vào phôi này</summary>
               ${(() => { const src = this._copyFrom && list.find(x => x.id === this._copyFrom); return src ? `<div class="mt-2 rounded-lg bg-amber-500/15 border border-amber-400/50 p-2 text-[11px] text-amber-100">📄 Đang sao chép túi <b>${esc(src.badge)}</b>: túi mới dùng y hệt ảnh, giá, mô tả của túi này. Chỉ cần nhập TK/MK. <button type="button" onclick="AdminModule.tplCopyBag('')" class="underline font-bold">Bỏ sao chép</button></div>` : ''; })()}
               <div class="mt-2 grid grid-cols-2 gap-1.5">
-                <input id="ta-user-${tid}" autocomplete="off" placeholder="Tài khoản *" class="${inp}">
-                <input id="ta-pass-${tid}" autocomplete="off" placeholder="Mật khẩu *" class="${inp}">
-                <input id="ta-2fa-${tid}" autocomplete="off" placeholder="Mã 2FA (nếu có)" class="${inp}">
+                <input id="ta-user-${tid}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Tài khoản *" class="${inp}">
+                <input id="ta-pass-${tid}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Mật khẩu *" class="${inp}">
+                <input id="ta-2fa-${tid}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Mã 2FA (nếu có)" class="${inp}">
                 <input id="ta-note-${tid}" autocomplete="off" placeholder="Ghi chú cho khách" class="${inp}">
                 <textarea id="ta-extra-${tid}" maxlength="300" placeholder="Acc này có thêm gì? (không bắt buộc, vd: Có Kitsune)" class="${inp} min-h-[44px]" style="grid-column:1/-1"></textarea>
                 <button type="button" onclick="AdminModule.tplAddAcc('${tid}')" style="grid-column:1/-1" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs py-2.5">＋ Thêm acc (tự dùng ảnh phôi)</button>
               </div>
-              <details class="mt-2"><summary class="cursor-pointer text-[11px] font-bold text-sky-300">Dán nhiều acc 1 lần</summary><div class="mt-1.5 space-y-1.5"><textarea id="ta-bulk-${tid}" placeholder="tk1 | mk1&#10;tk2 | mk2 | 2fa | ghi chú" class="${inp} font-mono min-h-[70px]"></textarea><button type="button" onclick="AdminModule.tplAddBulk('${tid}')" class="w-full rounded-xl bg-sky-600 text-white font-black text-xs py-2">＋ Thêm tất cả</button></div></details>
+              <details class="mt-2"><summary class="cursor-pointer text-[11px] font-bold text-sky-300">Dán nhiều acc 1 lần</summary><div class="mt-1.5 space-y-1.5"><textarea autocapitalize="none" autocorrect="off" spellcheck="false" id="ta-bulk-${tid}" placeholder="tk1 | mk1&#10;tk2 | mk2 | 2fa | ghi chú" class="${inp} font-mono min-h-[70px]"></textarea><button type="button" onclick="AdminModule.tplAddBulk('${tid}')" class="w-full rounded-xl bg-sky-600 text-white font-black text-xs py-2">＋ Thêm tất cả</button></div></details>
             </details>
             <div class="space-y-1.5">${list.length ? list.map(accRow).join('') : '<div class="text-[11px] text-slate-500">Chưa có acc. Bấm ＋ để thêm.</div>'}</div>
             <details class="rounded-xl bg-[#0b1b30] p-2"><summary class="cursor-pointer text-[11px] font-bold text-slate-300">✏️ Sửa phôi (giá, ảnh, mô tả áp cho mọi acc chưa bán)</summary><div class="mt-2 space-y-2">${tplForm(t, 'te-' + tid)}<div class="flex gap-2"><button type="button" onclick="AdminModule.saveBagTpl('${tid}')" class="flex-1 rounded-xl bg-purple-600 text-white font-black text-xs py-2">💾 Lưu phôi</button><button type="button" onclick="AdminModule.dupBagTpl('${tid}')" class="px-3 rounded-xl bg-amber-500 text-slate-950 font-black text-xs">📄 Sao chép phôi</button><button type="button" onclick="AdminModule.delBagTpl('${tid}')" class="px-3 rounded-xl bg-rose-700 text-white font-black text-xs">🗑 Xoá phôi</button></div></div></details>
@@ -5635,6 +5762,7 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
         if (!lines.length) { UIHelperModule.toast('Dán ít nhất 1 dòng tài khoản | mật khẩu', 'error'); return; }
         const bad = lines.findIndex(l => !l.username || !l.password); if (bad >= 0) { UIHelperModule.toast(`Dòng ${bad + 1} thiếu tài khoản hoặc mật khẩu.`, 'error'); return; }
         if (lines.length > 100) { UIHelperModule.toast('Tối đa 100 acc mỗi lần.', 'error'); return; }
+        if (!confirmOdd2fa(lines)) return;
         this.isBusy = true;
         try {
           const n = await this.tplCreateBags(tplId, lines);
@@ -5656,6 +5784,7 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
           ? all.filter(p => p.category === 'bf_bag' && !(this.bagCounts?.get(p.id) > 0)).sort((a, b) => num(a) - num(b))
           : all.filter(p => p.category === 'bf_account' && !this.secretIds.has(p.id));
         if (!targets.length) { UIHelperModule.toast('Không còn mục nào thiếu TK/MK.', 'error'); return; }
+        if (!confirmOdd2fa(lines)) return;
         const pairs = targets.slice(0, lines.length).map((p, i) => ({ p, l: lines[i] }));
         if (!confirm(`Gán ${pairs.length} TK/MK cho ${type === 'bf_bag' ? 'túi mù' : 'acc'}${lines.length > targets.length ? ` (thừa ${lines.length - targets.length} dòng, bỏ qua)` : ''}?`)) return;
         this.isBusy = true;
@@ -5897,7 +6026,7 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
         } finally { this.isBusy = false; }
       },
       parseBulkLines(text) {
-        return String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => l.split(/\t|\|/).map(x => x.trim()));
+        return String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => l.split(/\t|\|/).map(x => cleanCred(x)));
       },
       async bfBulkAdd(category) {
         if (!supabaseClient) return;
@@ -6153,7 +6282,7 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
               <label class="text-[11px] text-slate-300">Loại acc<select id="arx-region" class="${inp} mt-1"><option value="Quốc tế">🌍 Acc Quốc tế</option><option value="VNG">🇻🇳 Acc VNG</option></select></label>
               <label class="text-[11px] text-slate-300">Plus<select id="arx-plus" class="${inp} mt-1"><option value="0">Không</option><option value="1">Có</option></select></label>
             </div>
-            <textarea id="arx-bulk" oninput="AdminModule.arxPreview()" placeholder="Mỗi dòng 1 acc:&#10;Robux | Tài khoản | Mật khẩu | Khoá 2FA (nếu có)&#10;20140 | acc1 | mk1 | RJO27ZND5DDE7BCRA4NRFJVM2Y&#10;2000 | acc2 | mk2" class="${inp} font-mono min-h-[120px]"></textarea>
+            <textarea autocapitalize="none" autocorrect="off" spellcheck="false" id="arx-bulk" oninput="AdminModule.arxPreview()" placeholder="Mỗi dòng 1 acc:&#10;Robux | Tài khoản | Mật khẩu | Khoá 2FA (nếu có)&#10;20140 | acc1 | mk1 | RJO27ZND5DDE7BCRA4NRFJVM2Y&#10;2000 | acc2 | mk2" class="${inp} font-mono min-h-[120px]"></textarea>
             <p id="arx-preview" class="text-[11px] text-emerald-300"></p>
             <button type="button" onclick="AdminModule.arxBulkAdd()" class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm py-2.5">＋ Thêm & đăng bán ngay</button>
           </div>
@@ -6207,6 +6336,7 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
         const bad = L.findIndex(l => !(l.robux > 0) || !l.username || !l.password);
         if (bad >= 0) { UIHelperModule.toast(`Dòng ${bad + 1} sai: cần Robux | Tài khoản | Mật khẩu`, 'error'); return; }
         if (L.length > 200) { UIHelperModule.toast('Tối đa 200 acc mỗi lần.', 'error'); return; }
+        if (!confirmOdd2fa(L)) return;
         if (!confirm(`Đăng bán ${L.length} acc Robux ở rate ${rate}?`)) return;
         this.isBusy = true;
         const rid = () => 'arx_' + (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 16) : Date.now().toString(16) + Math.random().toString(16).slice(2, 10));
@@ -8095,14 +8225,13 @@ document.addEventListener('DOMContentLoaded', () => ThemeModule.init());
     html(raw, esc) {
       const s = totpSecret(raw); if (!s) return '';
       return `<div class="totp-box"><div class="totp-top"><span>🔐 Mã 2FA 6 số <small>(tự đổi mỗi 30 giây)</small></span><span class="totp-left">30s</span></div>
-        <div class="totp-row"><b data-totp="${esc(s)}">--- ---</b><button type="button" onclick="SPNTotp.copy(this)">📋 Sao chép mã</button></div>
+        <div class="totp-row"><b data-evtext="copy_2fa" data-totp="${esc(s)}">--- ---</b><button type="button" onclick="SPNTotp.copy(this)">📋 Sao chép mã</button></div>
         <div class="totp-bar"><i></i></div></div>`;
     },
     async copy(btn) {
       const el = btn.closest('.totp-box')?.querySelector('[data-totp]'); if (!el) return;
       const c = el.dataset.code || await totp(el.dataset.totp);
-      try { await navigator.clipboard.writeText(c); } catch (_) { const t = document.createElement('textarea'); t.value = c; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); }
-      const o = btn.textContent; btn.textContent = '✅ Đã chép ' + c; setTimeout(() => { btn.textContent = o; }, 1500);
+      const ok = await copyTextSafe(c); if (ok) OrderModule.logEvent(btn.closest('[data-dlv]')?.dataset.dlv, 'copy_2fa'); const o = btn.dataset.lb || (btn.dataset.lb = btn.textContent); btn.textContent = ok ? '✅ Đã chép ' + c : '⚠️ Chưa chép được'; setTimeout(() => { btn.textContent = o; }, 1500);
     },
     tick, code: totp
   };
@@ -8261,6 +8390,31 @@ document.addEventListener('DOMContentLoaded', () => ThemeModule.init());
 html[data-theme="light"] .arx-price.ag,html[data-theme="light"] .spn-card.is-agent-item .text-cyan-300,html[data-theme="light"] .spn-card.is-agent-item .text-emerald-300{color:#c2410c!important}
 .agent-entry{display:none!important}
 body.is-agent .agent-entry{display:inline-flex!important}
+.totp-row b{white-space:nowrap;font-size:clamp(20px,6.4vw,28px)!important;letter-spacing:2px!important}
+html[data-theme="light"] .dl-warn{color:#78350f!important;background:#fef3c7!important;border-color:#f59e0b!important}
+html[data-theme="light"] .dl-warn b{color:#451a03!important}
+html[data-theme="light"] .totp-box{background:#ecfdf5!important;border-color:#34d399}
+html[data-theme="light"] .totp-top,html[data-theme="light"] .totp-top small{color:#065f46}
+html[data-theme="light"] .totp-row b{color:#064e3b}
+html[data-theme="light"] .totp-left{background:#065f46}
+html[data-theme="light"] .totp-bar{background:#bbf7d0}
+.arx-date{display:block;margin-top:3px;font-size:10px;font-weight:700;color:#94a3b8}
+.arx-box{max-height:calc(100dvh - 24px);overflow-y:auto}
+.cred-txt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;-webkit-user-select:all;user-select:all}
+.lw-red{font-size:10.5px;letter-spacing:-.1px;line-height:1.5;color:#f87171;font-weight:600;text-align:center}.lw-red a{color:inherit;text-decoration:underline}
+.ord-when{text-align:left;font-size:13px;color:#cbd5e1}.ord-when b{color:#fff}.ord-when small{font-size:11px;color:#94a3b8}
+.aud{font-size:12px;color:#cbd5e1;line-height:1.6}
+.aud-u{color:#fff;user-select:all}
+.aud button{margin-left:4px;padding:2px 9px;border-radius:8px;background:#334155;color:#fff;font-size:11px;font-weight:800}
+.aud summary{cursor:pointer;color:#94a3b8;padding:3px 0}.aud .hot{color:#fb7185}
+.aud li{padding:3px 0;font-size:11.5px}
+.aud-ic{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:900;background:rgba(16,185,129,.18);color:#6ee7b7;vertical-align:1px}
+.aud-ic.bad{background:#e11d48;color:#fff}
+html[data-theme="light"] .arx-date,html[data-theme="light"] .ord-when small,html[data-theme="light"] .aud small{color:#64748b}
+html[data-theme="light"] .ord-when b,html[data-theme="light"] .aud-u{color:#0f172a}
+html[data-theme="light"] .aud summary{color:#475569}html[data-theme="light"] .lw-red{color:#dc2626}
+html[data-theme="light"] .aud-ic{background:#d1fae5;color:#047857}html[data-theme="light"] .aud-ic.bad{background:#e11d48;color:#fff}html[data-theme="light"] .aud .hot{color:#e11d48}
+html[data-theme="light"] .ord-when,html[data-theme="light"] .aud{color:#334155}
 .arx-empty{padding:18px;text-align:center;font-size:13px;color:#94a3b8}
 #arx-modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,15,.72);backdrop-filter:blur(8px)}
 #arx-modal.on{display:flex}
@@ -8601,15 +8755,15 @@ const AgentModule = {
         <label>Plus<select id="agp-plus"><option value="0">Không</option><option value="1">Có</option></select></label>
         <label>Bảo hành<select id="agp-war">${['Không', '1 ngày', '3 ngày', '7 ngày', '1 tháng'].map(o => `<option>${o}</option>`).join('')}</select></label>
       </div>
-      <textarea id="agp-lines" oninput="AgentModule.preview()" placeholder="Mỗi dòng 1 acc:&#10;Robux | Tài khoản | Mật khẩu | Khoá 2FA (nếu có)&#10;1000 | acc1 | mk1&#10;20140 | acc2 | mk2 | JBSWY3DPEHPK3PXP"></textarea>
+      <textarea autocapitalize="none" autocorrect="off" spellcheck="false" id="agp-lines" oninput="AgentModule.preview()" placeholder="Mỗi dòng 1 acc:&#10;Robux | Tài khoản | Mật khẩu | Khoá 2FA (nếu có)&#10;1000 | acc1 | mk1&#10;20140 | acc2 | mk2 | JBSWY3DPEHPK3PXP"></textarea>
       ${common}`;
     return `<div class="agm-seg">${seg('acc_robux', '👑 Acc sẵn Robux')}${seg('dragon', '🐉 Rồng')}</div>
       <p class="agm-note">Mỗi dòng 1 con rồng: <b>Tên | Mã | Giá | Link ảnh</b>. Link ảnh dán từ postimg (https://…). Khi có khách mua, đơn hiện ở tab 🚚 Đơn cần giao kèm tên Roblox của khách để bạn trade.</p>
-      <textarea id="agp-lines" oninput="AgentModule.preview()" placeholder="Rồng Lửa | 123 | 250000 | https://i.postimg.cc/abc/rong.png&#10;Rồng Băng | 124 | 180000 | https://i.postimg.cc/xyz/bang.png"></textarea>
+      <textarea autocapitalize="none" autocorrect="off" spellcheck="false" id="agp-lines" oninput="AgentModule.preview()" placeholder="Rồng Lửa | 123 | 250000 | https://i.postimg.cc/abc/rong.png&#10;Rồng Băng | 124 | 180000 | https://i.postimg.cc/xyz/bang.png"></textarea>
       ${common}`;
   },
   parse() {
-    const lines = String(document.getElementById('agp-lines')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => l.split('|').map(x => x.trim()));
+    const lines = String(document.getElementById('agp-lines')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => l.split(/\t|\|/).map(x => cleanCred(x)));
     if (this.kind === 'acc_robux') {
       const rate = Number(document.getElementById('agp-rate')?.value) || 0;
       return lines.map(f => ({ robux: parseInt(String(f[0] || '').replace(/[.,\s]/g, ''), 10), username: f[1] || '', password: f[2] || '', twofa: f[3] || '', rate, region: document.getElementById('agp-region')?.value, plus_on: document.getElementById('agp-plus')?.value === '1', warranty: document.getElementById('agp-war')?.value || 'Không' }))
@@ -8629,6 +8783,7 @@ const AgentModule = {
     if (!L.length) { UIHelperModule.toast('Dán ít nhất 1 dòng.', 'error'); return; }
     const bad = L.findIndex(x => !x.ok); if (bad >= 0) { UIHelperModule.toast(`Dòng ${bad + 1} chưa đúng định dạng.`, 'error'); return; }
     if (L.length > 50) { UIHelperModule.toast('Tối đa 50 món mỗi lần.', 'error'); return; }
+    if (this.kind === 'acc_robux' && !confirmOdd2fa(L)) return;
     if (!confirm(`Gửi ${L.length} món cho shop duyệt?`)) return;
     const btn = document.getElementById('agp-send'); if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spn-spin"></span> Đang gửi…'; }
     try {
