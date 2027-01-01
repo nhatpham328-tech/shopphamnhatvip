@@ -890,7 +890,7 @@ document.addEventListener('focusout', function (e) {
 
         <!-- Trạng thái đã đăng nhập -->
         <div id="auth-user-box" class="hidden items-center gap-2 bg-[#0e1a2f] border border-purple-700/40 rounded-xl px-2.5 py-1.5">
-          <div class="text-right leading-tight">
+          <div class="text-right leading-tight" id="header-profile" role="button" tabindex="0" title="Hồ sơ của tôi" aria-label="Hồ sơ của tôi" onclick="ProfileModule.open()" onkeydown="if(event.key==='Enter')ProfileModule.open()">
             <div class="flex items-center justify-end gap-1.5">
               <span id="header-user-name" class="text-xs font-bold text-white max-w-[95px] truncate">Khách</span>
               <span id="header-user-rank" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-700 text-slate-200">Đồng</span>
@@ -914,6 +914,7 @@ document.addEventListener('focusout', function (e) {
 
     <!-- Menu Mobile xổ xuống -->
     <div id="mobile-menu" class="hidden lg:hidden bg-[#091325] border-b border-purple-800/50 px-4 py-3 space-y-2 text-sm">
+      <button type="button" id="menu-profile-btn" onclick="UIHelperModule.toggleMobileMenu(); ProfileModule.open()" class="pf-entry"><span class="pf-av" data-pf-av>👤</span><span class="pf-en"><b data-pf-name>Hồ sơ của tôi</b><small data-pf-sub>Đăng nhập để xem số dư và cấp bậc</small></span><i aria-hidden="true">›</i></button>
       <button onclick="InternationalModule.openMarketSettings()" class="w-full flex items-center justify-between gap-3 text-left rounded-2xl border border-cyan-400/50 bg-gradient-to-r from-purple-900/60 to-cyan-900/30 px-4 py-3 mb-2 text-white shadow-lg shadow-purple-950/30"><span class="flex items-center gap-2"><span class="text-xl">🌍</span><span><strong class="block text-sm" id="mobile-market-mode-label">🇻🇳 Việt Nam</strong><small id="mobile-market-change-hint" class="block text-[11px] text-cyan-200">Nhấn để đổi quốc gia / tiền tệ</small></span></span><span class="text-xs font-black text-cyan-200">CHANGE ›</span></button>
       <div class="pb-2"><select id="mobile-currency-select" aria-label="Currency" onchange="InternationalModule.setCurrency(this.value)" class="hidden w-full bg-[#101d34] border border-purple-700/40 rounded-lg px-2 py-2 text-xs text-white"><option value="USD">🇺🇸 USD</option><option value="PHP">🇵🇭 PHP</option><option value="IDR">🇮🇩 IDR</option><option value="THB">🇹🇭 THB</option></select></div>
       <button onclick="UIHelperModule.toggleMobileMenu(); UIHelperModule.openTopupModal('qr')" class="w-full text-left py-2 px-3 rounded-xl hover:bg-purple-900/30 font-medium" data-market-label data-vi-label="💳 Nạp Số Dư (QR / Thẻ Cào)" data-en-label="💳 Top Up Balance">💳 Nạp Số Dư (QR / Thẻ Cào)</button>
@@ -1215,13 +1216,19 @@ document.addEventListener('focusout', function (e) {
         <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm shadow-lg">
           Đăng Nhập Ngay
         </button>
-        <button type="button" id="forgot-password-btn" onclick="AuthModule.resetPassword()" class="w-full text-right text-xs font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-4">
+        <button type="button" id="forgot-password-btn" onclick="ProfileModule.forgot()" class="w-full text-right text-xs font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-4">
           Quên mật khẩu?
         </button>
       </form>
     </div>
   </div>
 
+
+  <!-- MODAL: QUÊN MẬT KHẨU -->
+  <div id="forgot-modal" class="modal-layer hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"><div class="pf-box" role="dialog" aria-modal="true" aria-label="Quên mật khẩu"><div class="pf-h"><h3>🔑 Quên mật khẩu</h3><button type="button" onclick="UIHelperModule.closeModal('forgot-modal')" aria-label="Đóng">✕</button></div><div id="forgot-body"></div></div></div>
+
+  <!-- MODAL: HỒ SƠ -->
+  <div id="profile-modal" class="modal-layer hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"><div class="pf-box" role="dialog" aria-modal="true" aria-label="Hồ sơ của tôi"><div class="pf-h"><h3>Hồ sơ của tôi</h3><button type="button" onclick="UIHelperModule.closeModal('profile-modal')" aria-label="Đóng">✕</button></div><div id="profile-body"></div></div></div>
 
   <!-- MODAL: ĐẶT LẠI MẬT KHẨU SAU EMAIL RECOVERY -->
   <div id="new-password-modal" style="z-index:10000" class="modal-layer hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -2322,7 +2329,8 @@ document.addEventListener('focusout', function (e) {
             agentLevel: Math.max(0, Math.min(3, Number(resolvedProfile.agent_level) || 0)),
             balance: Number(resolvedProfile.balance) || 0,
             totalSpent: Number(resolvedProfile.total_spent) || 0,
-            banned: Boolean(resolvedProfile.banned)
+            banned: Boolean(resolvedProfile.banned),
+            phone: resolvedProfile.phone || '', createdAt: resolvedProfile.created_at || null
           };
 
           const { data: cartRow } = await supabaseClient
@@ -2687,34 +2695,6 @@ document.addEventListener('focusout', function (e) {
           : 'py-2 rounded-xl text-xs font-bold text-slate-400';
       },
 
-      async resetPassword() {
-        const email = document.getElementById('auth-email-input').value.trim().toLowerCase();
-        if (!email) {
-          UIHelperModule.toast('Vui lòng nhập email đăng nhập trước để nhận link đặt lại mật khẩu.', 'error');
-          document.getElementById('auth-email-input').focus();
-          return;
-        }
-        if (!supabaseClient) {
-          UIHelperModule.toast('Chức năng đặt lại mật khẩu cần kết nối Supabase.', 'error');
-          return;
-        }
-        const btn = document.getElementById('forgot-password-btn');
-        btn.disabled = true;
-        btn.textContent = 'Đang gửi email...';
-        try {
-          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-            redirectTo: window.location.origin + window.location.pathname
-          });
-          if (error) throw error;
-          UIHelperModule.toast('Đã gửi link đặt lại mật khẩu. Hãy kiểm tra hộp thư và mục Spam.', 'success');
-        } catch (err) {
-          UIHelperModule.toast('Không gửi được email đặt lại mật khẩu: ' + (/rate limit|seconds/i.test(err.message || '') ? 'Bạn vừa yêu cầu quá nhiều lần, hãy chờ một lúc rồi thử lại.' : (err.message || 'Vui lòng thử lại.')), 'error');
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'Quên mật khẩu?';
-        }
-      },
-
       async handleSubmit(e) {
         e.preventDefault();
         const email = document.getElementById('auth-email-input').value.trim().toLowerCase();
@@ -2758,7 +2738,12 @@ document.addEventListener('focusout', function (e) {
                 }
                 success = true;
               } else {
-                const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                let { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                // Mật khẩu gửi qua Gmail: máy chủ kiểm tra rồi mới đổi, sau đó đăng nhập lại
+                if (error && password.trim().length === 10 && await ProfileModule.redeem(email, password.trim())) {
+                  ({ error } = await supabaseClient.auth.signInWithPassword({ email, password: password.trim() }));
+                  if (!error) ProfileModule.markTemp(true);
+                }
                 if (error) {
                   UIHelperModule.toast('Sai email hoặc mật khẩu!', 'error');
                   return;
@@ -2774,6 +2759,7 @@ document.addEventListener('focusout', function (e) {
                 }
                 UIHelperModule.toast('Đăng nhập thành công!', 'success');
                 success = true;
+                if (ProfileModule.isTemp()) setTimeout(() => ProfileModule.open('pw'), 400);
               }
             } catch (netErr) {
               UIHelperModule.toast('Lỗi kết nối Supabase. Vui lòng thử lại khi mạng ổn định.', 'error');
@@ -2811,6 +2797,7 @@ document.addEventListener('focusout', function (e) {
         const userBox = document.getElementById('auth-user-box');
         const navAdminBtn = document.getElementById('nav-admin-btn');
         const mobileAdminBtn = document.getElementById('mobile-admin-btn');
+        ProfileModule.menu();
 
         if (!user) {
           guestBox.classList.remove('hidden');
@@ -7834,6 +7821,111 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
       }
     };
 
+    /* ============================================================
+     * HỒ SƠ KHÁCH + QUÊN MẬT KHẨU
+     * ============================================================ */
+    const ProfileModule = {
+      tempKey() { return 'spn_pw_temp_' + (AuthModule.getCurrentUser()?.id || StorageModule.state.user?.id || ''); },
+      isTemp() { try { return localStorage.getItem(this.tempKey()) === '1'; } catch (_) { return false; } },
+      markTemp(on) {
+        const set = () => { try { on ? localStorage.setItem(this.tempKey(), '1') : localStorage.removeItem(this.tempKey()); } catch (_) {} };
+        if (on) supabaseClient.auth.getUser().then(({ data }) => { if (data?.user) { StorageModule.state.user = data.user; set(); } }).catch(() => {}); else set();
+      },
+      async call(body) {
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
+        try {
+          const res = await fetch(SUPABASE_CONFIG.URL + '/functions/v1/reset-password', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_CONFIG.ANON_KEY }, body: JSON.stringify(body) });
+          return await res.json();
+        } finally { clearTimeout(t); }
+      },
+      async redeem(email, password) { try { return (await this.call({ action: 'redeem', email, password })).ok === true; } catch (_) { return false; } },
+
+      /* ---------- Quên mật khẩu ---------- */
+      forgot() {
+        const typed = document.getElementById('auth-email-input').value.trim();
+        document.getElementById('forgot-body').innerHTML = `<form class="pf-form" onsubmit="ProfileModule.sendForgot(event)"><p>Nhập Gmail của tài khoản bị quên. Shop gửi mật khẩu mới vào Gmail đó.</p>
+          <label>Gmail của tài khoản<input id="fg-email" type="email" required autocomplete="email" inputmode="email" placeholder="tenban@gmail.com" value="${escHtml(typed)}"></label><p id="fg-err" class="pf-err" role="alert" hidden></p>
+          <button class="pf-go" id="fg-btn">Gửi mật khẩu mới</button></form>`;
+        UIHelperModule.closeModal('auth-modal'); UIHelperModule.openModal('forgot-modal');
+        if (!typed) document.getElementById('fg-email').focus();
+      },
+      async sendForgot(ev) {
+        ev.preventDefault();
+        const email = document.getElementById('fg-email').value.trim().toLowerCase(), btn = document.getElementById('fg-btn'), err = document.getElementById('fg-err');
+        const fail = m => { err.textContent = m; err.hidden = false; btn.disabled = false; btn.textContent = 'Gửi mật khẩu mới'; };
+        err.hidden = true; btn.disabled = true; btn.textContent = 'Đang gửi...';
+        let d; try { d = await this.call({ action: 'request', email }); } catch (_) { fail('Mạng chậm, chưa gửi được. Hãy thử lại.'); return; }
+        let link = false;
+        if (d.error === 'mail_off') { // chưa cài Gmail gửi thư: dùng tạm link đặt lại của Supabase
+          try { const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (error) throw error; link = true; }
+          catch (e) { fail(/rate limit|seconds/i.test(e.message || '') ? 'Bạn yêu cầu nhiều lần quá, chờ một lúc rồi thử lại.' : 'Chưa gửi được email. Nhắn Zalo 0559309990 để shop hỗ trợ.'); return; }
+        } else if (d.ok !== true) {
+          fail({ wait: 'Vừa gửi xong, chờ 1 phút rồi hãy gửi lại.', limit: 'Bạn yêu cầu nhiều lần quá. Thử lại sau hoặc nhắn Zalo 0559309990.', bad_email: 'Gmail chưa đúng, hãy kiểm tra lại.' }[d.error] || 'Chưa gửi được email. Thử lại hoặc nhắn Zalo 0559309990 để shop hỗ trợ.'); return;
+        }
+        document.getElementById('forgot-body').innerHTML = `<div class="pf-form"><p class="pf-ok">✅ Đã gửi tới <b>${escHtml(email)}</b> nếu Gmail này có tài khoản.</p>
+          ${link ? '<p>Mở email và bấm vào link để đặt mật khẩu mới.</p>' : '<p>Mở Gmail lấy mật khẩu mới rồi đăng nhập trong 60 phút. Đăng nhập xong hãy đổi sang mật khẩu dễ nhớ hơn.</p>'}<p>Chưa thấy thì xem trong mục <b>Spam</b> (Thư rác).</p>
+          <button type="button" class="pf-go" data-m="${escHtml(email)}" onclick="ProfileModule.toLogin(this.dataset.m)">Về trang đăng nhập</button></div>`;
+      },
+      toLogin(email) {
+        UIHelperModule.closeModal('forgot-modal'); AuthModule.openAuthModal('login');
+        document.getElementById('auth-email-input').value = email; const p = document.getElementById('auth-pass-input'); p.value = ''; p.focus();
+      },
+
+      /* ---------- Hồ sơ ---------- */
+      menu() {
+        const u = AuthModule.getCurrentUser(), q = k => document.querySelector(`#menu-profile-btn [data-pf-${k}]`); if (!q('av')) return;
+        q('av').textContent = u ? [...String(u.name || '?').trim()][0]?.toUpperCase() || '?' : '👤';
+        q('name').textContent = u ? u.name : 'Hồ sơ của tôi';
+        q('sub').textContent = u ? `Xem hồ sơ · ${UIHelperModule.formatMoney(u.balance)}` : 'Đăng nhập để xem số dư và cấp bậc';
+      },
+      async open(part) {
+        if (!AuthModule.getCurrentUser()) { AuthModule.openAuthModal('login'); return; }
+        this.render(); UIHelperModule.openModal('profile-modal');
+        if (part === 'pw') { const d = document.getElementById('pf-pw'); d.open = true; d.scrollIntoView({ block: 'center' }); return; }
+        // lấy số dư mới nhất, bỏ qua nếu khách đang gõ dở
+        try { await StorageModule.syncUserData(); AuthModule.syncHeaderUI(); if (AuthModule.getCurrentUser() && !document.querySelector('#profile-body details[open]')) this.render(); } catch (_) {}
+      },
+      render() {
+        const u = AuthModule.getCurrentUser(); if (!u) return;
+        const T = StorageModule.RANK_TIERS, rank = UIHelperModule.getUserRank(u.totalSpent, u.rankOverride), next = T[T.findIndex(t => t.id === rank.id) + 1], m = v => UIHelperModule.formatMoney(v);
+        const pct = next ? Math.max(0, Math.min(100, Math.round(u.totalSpent / next.minSpent * 100))) : 100, temp = this.isTemp();
+        const row = (k, v) => `<div class="pf-row"><span>${k}</span><b>${v}</b></div>`;
+        document.getElementById('profile-body').innerHTML = `
+          <div class="pf-top"><span class="pf-av big">${escHtml([...String(u.name || '?').trim()][0]?.toUpperCase() || '?')}</span><div><b>${escHtml(u.name)}</b><span class="pf-rank ${rank.badgeClass}">${escHtml(rank.name)}</span></div></div>
+          ${temp ? '<button type="button" class="pf-warn" style="width:100%;text-align:left" onclick="ProfileModule.open(\'pw\')"><b>Bạn cần đổi mật khẩu sớm.</b> Bấm vào đây để đặt mật khẩu dễ nhớ hơn.</button>' : ''}
+          <div class="pf-bal"><div><span>Số dư</span><strong>${m(u.balance)}</strong></div><button type="button" onclick="UIHelperModule.closeModal('profile-modal');UIHelperModule.openTopupModal('qr')">Nạp tiền</button></div>
+          <div class="pf-rows">${row('Tên tài khoản', escHtml(u.name))}${row('Gmail', escHtml(u.email || ''))}${row('Số điện thoại', u.phone ? escHtml(u.phone) : 'Chưa thêm')}${u.createdAt ? row('Ngày tham gia', new Date(u.createdAt).toLocaleDateString('vi-VN')) : ''}${u.agentLevel ? row('Đại lý', 'Cấp ' + u.agentLevel) : ''}</div>
+          <div class="pf-lv"><div class="pf-row"><span>Đã chi tiêu</span><b>${m(u.totalSpent)}</b></div><div class="pf-row"><span>Ưu đãi cấp bậc</span><b>Giảm ${rank.discount}%</b></div>
+            ${next ? `<div class="pf-bar" role="progressbar" aria-label="Tiến độ lên cấp" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div><small>${u.totalSpent >= next.minSpent ? `Cấp tiếp theo: ${escHtml(next.name)}` : `Còn ${m(next.minSpent - u.totalSpent)} nữa lên ${escHtml(next.name)}`}</small>` : '<small>Bạn đã ở cấp cao nhất.</small>'}
+            <button type="button" class="pf-link" onclick="UIHelperModule.closeModal('profile-modal');UIHelperModule.openRankModal()">Xem bảng cấp bậc</button></div>
+          <details class="pf-d" id="pf-edit"><summary>✏️ Sửa tên và số điện thoại</summary><form class="pf-form" onsubmit="ProfileModule.saveInfo(event)"><label>Tên tài khoản<input id="pf-name" required minlength="2" maxlength="40" value="${escHtml(u.name)}"></label><label>Số điện thoại<input id="pf-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Không bắt buộc" value="${escHtml(u.phone || '')}"></label><button class="pf-go">Lưu</button></form></details>
+          <details class="pf-d ${temp ? 'need' : ''}" id="pf-pw"><summary>🔐 Đổi mật khẩu</summary><form class="pf-form" onsubmit="ProfileModule.savePw(event)"><input type="email" autocomplete="username" value="${escHtml(u.email || '')}" hidden>${temp ? '<div class="pf-warn" style="margin:0"><b>Hãy đổi mật khẩu ngay.</b> Bạn đang dùng mật khẩu ngẫu nhiên trong Gmail, hãy đặt mật khẩu dễ nhớ hơn.</div>' : ''}<label>Mật khẩu đang dùng<input id="pf-old" type="password" required autocomplete="current-password" placeholder="${temp ? 'Mật khẩu trong Gmail' : ''}"></label><label>Mật khẩu mới (ít nhất 6 ký tự)<input id="pf-new" type="password" required minlength="6" autocomplete="new-password"></label><label>Nhập lại mật khẩu mới<input id="pf-new2" type="password" required minlength="6" autocomplete="new-password"></label><button class="pf-go">Đổi mật khẩu</button></form></details>
+          <div class="pf-two"><button type="button" onclick="UIHelperModule.closeModal('profile-modal');OrderModule.openOrdersModal()">📦 Đơn hàng</button><button type="button" onclick="UIHelperModule.closeModal('profile-modal');AuthModule.logout()">Đăng xuất</button></div>`;
+      },
+      async saveInfo(ev) {
+        ev.preventDefault(); const btn = ev.target.querySelector('.pf-go'); btn.disabled = true;
+        try {
+          const { data, error } = await supabaseClient.rpc('rpc_update_my_profile', { p_name: document.getElementById('pf-name').value, p_phone: document.getElementById('pf-phone').value }); if (error) throw error;
+          const u = AuthModule.getCurrentUser(); u.name = data.name; u.phone = data.phone || '';
+          AuthModule.syncHeaderUI(); this.render(); UIHelperModule.toast('Đã lưu hồ sơ.', 'success');
+        } catch (e) { btn.disabled = false; UIHelperModule.toast(e.message || 'Chưa lưu được, thử lại nhé.', 'error'); }
+      },
+      async savePw(ev) {
+        ev.preventDefault(); const v = id => document.getElementById(id).value, btn = ev.target.querySelector('.pf-go'), u = AuthModule.getCurrentUser();
+        const old = this.isTemp() ? v('pf-old').trim() : v('pf-old');
+        if (v('pf-new') !== v('pf-new2')) { UIHelperModule.toast('Hai mật khẩu mới không giống nhau.', 'error'); return; }
+        if (v('pf-new') === old) { UIHelperModule.toast('Mật khẩu mới phải khác mật khẩu đang dùng.', 'error'); return; }
+        btn.disabled = true; btn.textContent = 'Đang đổi...';
+        try {
+          const chk = await supabaseClient.auth.signInWithPassword({ email: u.email, password: old });
+          if (chk.error) throw new Error(/invalid/i.test(chk.error.message) ? 'Mật khẩu đang dùng chưa đúng.' : 'Mạng chậm, hãy thử lại sau vài giây.');
+          const { error } = await supabaseClient.auth.updateUser({ password: v('pf-new') }); if (error) throw new Error(/different from the old/i.test(error.message) ? 'Mật khẩu mới phải khác mật khẩu đang dùng.' : error.message);
+          try { await supabaseClient.auth.signOut({ scope: 'others' }); } catch (_) {} // thoát các máy khác
+          this.markTemp(false); this.render(); UIHelperModule.toast('Đã đổi mật khẩu. Lần sau đăng nhập bằng mật khẩu mới.', 'success');
+        } catch (e) { btn.disabled = false; btn.textContent = 'Đổi mật khẩu'; UIHelperModule.toast(e.message || 'Chưa đổi được, thử lại nhé.', 'error'); }
+      }
+    };
+
     window.submitNewPassword = async function() {
       const password = document.getElementById('new-password-input').value;
       const confirm = document.getElementById('new-password-confirm').value;
@@ -7845,10 +7937,10 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         await window.SupabaseReady;
         if (!supabaseClient) throw new Error('Mạng chậm, chưa kết nối được. Thử lại sau vài giây.');
         const { data: ses } = await supabaseClient.auth.getSession();
-        if (!ses || !ses.session) throw new Error('Link đã dùng rồi hoặc hết hạn. Hãy bấm "Quên mật khẩu?" để nhận link mới.');
+        if (!ses || !ses.session) throw new Error('Link đã dùng rồi hoặc hết hạn. Hãy bấm "Quên mật khẩu?" để làm lại.');
         const { error } = await supabaseClient.auth.updateUser({ password });
         if (error) throw new Error(/different from the old/i.test(error.message) ? 'Mật khẩu mới phải khác mật khẩu cũ.' : error.message);
-        document.getElementById('new-password-modal').classList.add('hidden');
+        document.getElementById('new-password-modal').classList.add('hidden'); ProfileModule.markTemp(false);
         UIHelperModule.toast('Đổi mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.', 'success');
         document.getElementById('new-password-input').value = '';
         document.getElementById('new-password-confirm').value = '';
@@ -7870,7 +7962,7 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
       if (RECOVERY.err) {
         try { history.replaceState(null, '', location.pathname); } catch (_) {}
         AuthModule.openAuthModal('login');
-        UIHelperModule.toast('Link trong email đã dùng rồi hoặc hết hạn. Nhập email rồi bấm "Quên mật khẩu?" để nhận link mới.', 'error');
+        UIHelperModule.toast('Link trong email đã dùng rồi hoặc hết hạn. Nhập email rồi bấm "Quên mật khẩu?" để làm lại.', 'error');
       }
       // 1) Hiện ngay sản phẩm đã lưu từ lần trước (không chờ mạng).
       StorageModule.loadCache();
@@ -9550,6 +9642,20 @@ body.qk-mode .bst-bar{bottom:calc(232px + env(safe-area-inset-bottom))}
 .pri-2 input{flex:0 0 18px;width:18px;height:18px;margin-top:1px;accent-color:var(--ha)}.pri-2 label:last-child input{accent-color:#f59e0b}.pri-2 span{min-width:0}.pri-2 b{display:block;font-size:13.5px;font-weight:800;color:var(--ht)}.pri-2 em{display:block;font-style:normal;font-size:14px;font-weight:900;color:var(--ht)}.pri-2 label:last-child em{color:#fbbf24}html[data-theme="light"] .pri-2 label:last-child em{color:#b45309}.pri-2 small{display:block;margin-top:2px;font-size:11.5px;line-height:1.35;color:var(--hm)}
 .pri-tag{display:inline-block;padding:4px 10px;border-radius:999px;background:#f59e0b;color:#1c1206;font-size:11.5px;font-weight:900}.pri-tag.sm{padding:2px 7px;font-size:10px}
 #admin-modal .pri-card{border:2px solid #f59e0b!important}
+
+.pf-entry{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--hc);border:1px solid var(--hb);text-align:left}.pf-entry i{font-style:normal;font-size:22px;color:var(--hm)}.pf-en{flex:1;min-width:0}.pf-en b{display:block;font-size:15px;font-weight:800;color:var(--ht);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pf-en small{display:block;font-size:12.5px;color:var(--hm)}
+.pf-av{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--ha);color:#fff;font-size:18px;font-weight:900}.pf-av.big{flex-basis:56px;width:56px;height:56px;font-size:24px}
+.pf-box{width:100%;max-width:440px;max-height:90vh;max-height:90dvh;overflow-y:auto;padding:20px;border-radius:24px;background:var(--hc2);border:1px solid var(--hb);color:var(--ht)}.pf-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.pf-h h3{font-size:19px;font-weight:900;color:var(--ht)}.pf-h button{width:40px;height:40px;border-radius:12px;background:var(--hc);border:1px solid var(--hb);color:var(--ht)}
+.pf-top{display:flex;align-items:center;gap:13px;margin-bottom:14px}.pf-top>div{min-width:0}.pf-top b{display:block;font-size:18px;font-weight:900;overflow-wrap:anywhere}.pf-rank{display:inline-block;margin-top:4px;padding:3px 9px;border-radius:8px;font-size:11.5px;font-weight:800}
+.pf-warn{margin-bottom:12px;padding:12px 13px;border-radius:14px;background:rgba(245,158,11,.14);border:1.5px solid #f59e0b;font-size:13.5px;line-height:1.5;color:var(--ht)}
+.pf-bal{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;border-radius:16px;background:var(--hc);border:1px solid var(--ha)}.pf-bal span{font-size:12.5px;color:var(--hm)}.pf-bal strong{display:block;font-size:23px;font-weight:900;color:var(--hp)}.pf-bal button{min-height:44px;padding:0 17px;border-radius:12px;background:var(--ha);color:#fff;font-size:14px;font-weight:800;white-space:nowrap}
+.pf-rows,.pf-lv{margin-top:12px;padding:4px 14px;border-radius:16px;background:var(--hc);border:1px solid var(--hb)}.pf-lv{padding-bottom:12px}.pf-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;font-size:14px}.pf-rows .pf-row+.pf-row{border-top:1px solid var(--hb)}.pf-row span{flex:0 0 auto;color:var(--hm)}.pf-row b{min-width:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.pf-bar{height:8px;margin:4px 0 7px;border-radius:9px;background:var(--hb);overflow:hidden}.pf-bar i{display:block;height:100%;border-radius:9px;background:var(--ha)}.pf-lv small{display:block;font-size:12.5px;color:var(--hm)}.pf-link{min-height:36px;margin-top:4px;color:var(--hp);font-size:13.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.pf-d{margin-top:10px;border-radius:16px;background:var(--hc);border:1px solid var(--hb)}.pf-d.need{border-color:#f59e0b}.pf-d summary{padding:14px;font-size:14.5px;font-weight:800;cursor:pointer}.pf-d .pf-form{padding:0 14px 14px}
+.pf-form{display:flex;flex-direction:column;gap:12px}.pf-form p{font-size:14px;line-height:1.55;color:var(--hm)}.pf-form p b{color:var(--ht)}.pf-form label{display:block;font-size:13px;font-weight:700;color:var(--ht)}.pf-form input{display:block;width:100%;height:48px;margin-top:6px;padding:0 14px;border-radius:13px;background:var(--hc2);border:1px solid var(--hb);color:var(--ht);font-size:16px;font-weight:500}.pf-form input[hidden]{display:none}.pf-form input:focus{outline:2px solid var(--ha)}#forgot-body input{background:var(--hc)}
+.pf-go{min-height:48px;border-radius:13px;background:var(--ha);color:#fff;font-size:15px;font-weight:800}.pf-go:disabled{opacity:.6}.pf-form .pf-err{padding:10px 12px;border-radius:12px;background:rgba(244,63,94,.14);border:1px solid rgba(244,63,94,.6);color:var(--ht)}.pf-err[hidden]{display:none}
+.pf-two{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.pf-two button{min-height:46px;border-radius:13px;background:var(--hc);border:1px solid var(--hb);color:var(--ht);font-size:14px;font-weight:700}
+#header-profile{cursor:pointer}
 </style>
 <style id="spn-inv">
 .inv-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11px;color:#cbd5e1}.inv-code{color:#fcd34d;font-size:13px}
