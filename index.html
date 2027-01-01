@@ -28,7 +28,7 @@
   <!-- Supabase được tải KHÔNG chặn trang (xem SupabaseLoader trong script chính). Trang hiện ngay, dữ liệu vào sau. -->
   <link rel="preconnect" href="https://lbaheotonndxoqckjkyp.supabase.co" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="preconnect" href="https://images.weserv.nl" crossorigin />
+  <link rel="preconnect" href="https://i.postimg.cc" />
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -777,18 +777,21 @@ html[data-theme="light"] .tp-info>div{background:#f1f5fa}html[data-theme="light"
 .bf-banner span{position:absolute;left:10px;bottom:10px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:800}
 </style>
 <script>
-/* Ảnh nhẹ qua images.weserv.nl (WebP thu nhỏ), lỗi thì quay về ảnh gốc */
+/* weserv đã chặn tên miền postimg.cc nên ảnh postimg tải thẳng link gốc. Ảnh nơi khác vẫn thu nhỏ qua weserv. */
     window.imgOpt = (url, w = 600) => {
       const u = String(url || '').trim();
-      if (!/^https?:\/\//i.test(u) || /images\.weserv\.nl/i.test(u)) return u;
+      if (!/^https?:\/\//i.test(u) || /images\.weserv\.nl/i.test(u) || /^https?:\/\/([a-z0-9-]+\.)*postimg\.cc\//i.test(u)) return u;
       return 'https://images.weserv.nl/?url=' + encodeURIComponent(u) + '&w=' + w + '&output=webp&q=80&we';
     };
-    // Dùng trong onerror: lần 1 đổi sang ảnh gốc, lần 2 mới báo lỗi.
+    // Dùng trong onerror: đổi sang ảnh gốc, rồi thử lại 1 lần sau 2,5 giây, vẫn lỗi mới báo.
     window.imgFallback = (el, onFail) => {
-      const orig = el.getAttribute('data-orig');
-      if (orig && el.src !== orig && !el.dataset.fb) { el.dataset.fb = '1'; el.src = orig; return; }
-      el.onerror = null; if (typeof onFail === 'function') onFail(el);
+      const orig = (el.getAttribute('data-orig') || '').trim(), src = el.getAttribute('src') || '';
+      if (orig && src !== orig && !el.dataset.fb) { el.dataset.fb = '1'; el.src = orig; return; }
+      if (orig && /^https?:/i.test(orig) && !el.dataset.re) { el.dataset.re = '1'; setTimeout(() => { el.src = orig + (orig.includes('?') ? '&' : '?') + 'r=1'; }, 2500); return; }
+      el.onerror = null; el.dataset.ok = '0'; if (typeof onFail === 'function') onFail(el);
     };
+    // Ảnh tải xong thì bỏ dòng "Đang tải ảnh"
+    document.addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.dataset.ok = '1'; }, true);
 </script>
 <style id="spn-bag-tier">
 .bag-tier{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;padding:10px 14px;border-radius:16px;background:linear-gradient(120deg,rgba(168,85,247,.25),rgba(236,72,153,.15));border:1px solid rgba(192,132,252,.5);margin-top:6px}
@@ -1024,15 +1027,15 @@ document.addEventListener('focusout', function (e) {
       <button type="button" class="wheel-entry" onclick="WheelModule.open()"><span class="we-ic">🎡</span><span><b>Vòng quay tích điểm</b><small>Mỗi 50.000đ chi tiêu = 1 lượt quay miễn phí · trúng tiền vào số dư</small></span><span class="we-n" id="wheel-entry-n">Xem</span></button>
       <div id="service-cards" class="grid grid-cols-2 gap-3 sm:gap-6">
         <button type="button" onclick="CatalogModule.openService('dragon')" class="service-choice service-dragon text-left rounded-2xl sm:rounded-3xl overflow-hidden border border-purple-400/50 bg-gradient-to-br from-[#162a4d] to-[#091428] shadow-xl transition">
-          <img src="https://images.weserv.nl/?url=https%3A%2F%2Fi.postimg.cc%2FXv18k1w7%2FIMG-3260.jpg&amp;w=640&amp;output=webp&amp;q=78&amp;we" data-orig="https://i.postimg.cc/Xv18k1w7/IMG-3260.jpg" onerror="imgFallback(this)" decoding="async" alt="Dragon Adventures" loading="lazy" class="service-choice-image">
+          <img src="https://i.postimg.cc/Xv18k1w7/IMG-3260.jpg" data-orig="https://i.postimg.cc/Xv18k1w7/IMG-3260.jpg" onerror="imgFallback(this)" decoding="async" alt="Dragon Adventures" loading="lazy" class="service-choice-image">
           <div class="p-3 sm:p-6"><h2 class="text-base sm:text-2xl font-black text-white">🐉 Dragon Adventures</h2><p class="text-xs sm:text-sm text-purple-200 mt-1">Rồng · Coin · POT</p><span class="service-choice-cta mt-3 sm:mt-5 inline-flex">CHỌN DRAGON →</span></div>
         </button>
         <button type="button" onclick="CatalogModule.openService('robux')" class="service-choice service-robux text-left rounded-2xl sm:rounded-3xl overflow-hidden border border-amber-400/40 bg-gradient-to-br from-[#212d41] to-[#091428] shadow-xl transition">
-          <img src="https://images.weserv.nl/?url=https%3A%2F%2Fi.postimg.cc%2FmrpwypQD%2FIMG-1899.jpg&amp;w=640&amp;output=webp&amp;q=78&amp;we" data-orig="https://i.postimg.cc/mrpwypQD/IMG-1899.jpg" onerror="imgFallback(this)" decoding="async" alt="Robux" loading="lazy" class="service-choice-image">
+          <img src="https://i.postimg.cc/mrpwypQD/IMG-1899.jpg" data-orig="https://i.postimg.cc/mrpwypQD/IMG-1899.jpg" onerror="imgFallback(this)" decoding="async" alt="Robux" loading="lazy" class="service-choice-image">
           <div class="p-3 sm:p-6"><h2 class="text-base sm:text-2xl font-black text-white">🟡 Robux</h2><p class="text-xs sm:text-sm text-purple-200 mt-1">Nạp Robux quốc tế 1 giây · Gift 120h · Acc sẵn Robux</p><span class="service-choice-cta robux-cta mt-3 sm:mt-5 inline-flex">CHỌN ROBUX →</span></div>
         </button>
         <button type="button" onclick="CatalogModule.openService('bloxfruits')" class="service-choice text-left rounded-2xl sm:rounded-3xl overflow-hidden border border-orange-400/50 bg-gradient-to-br from-[#3a1530] to-[#091428] shadow-xl transition">
-          <img src="https://images.weserv.nl/?url=https%3A%2F%2Fi.postimg.cc%2Fjd3808nd%2FIMG-1982.jpg&amp;w=640&amp;output=webp&amp;q=78&amp;we" data-orig="https://i.postimg.cc/jd3808nd/IMG-1982.jpg" onerror="imgFallback(this)" decoding="async" alt="Blox Fruits" loading="lazy" class="service-choice-image">
+          <img src="https://i.postimg.cc/jd3808nd/IMG-1982.jpg" data-orig="https://i.postimg.cc/jd3808nd/IMG-1982.jpg" onerror="imgFallback(this)" decoding="async" alt="Blox Fruits" loading="lazy" class="service-choice-image">
           <div class="p-3 sm:p-6"><h2 class="text-base sm:text-2xl font-black text-white">🍎 Blox Fruits</h2><p class="text-xs sm:text-sm text-purple-200 mt-1">Trái · Game Pass · Acc</p><span class="service-choice-cta mt-3 sm:mt-5 inline-flex" style="background:#ea580c">CHỌN BLOX FRUITS →</span></div>
         </button>
       </div>
@@ -1256,11 +1259,18 @@ document.addEventListener('focusout', function (e) {
       <div class="border-t border-purple-800/50 pt-4 space-y-3 shrink-0">
         <div class="space-y-1.5">
           <label for="checkout-roblox-user" class="text-xs font-semibold text-slate-300">Tên nhân vật Roblox <span class="text-rose-400">*</span></label>
-          <input id="checkout-roblox-user" type="text" placeholder="Nhập chính xác Username Roblox của bạn..." class="w-full bg-[#071121] border border-purple-700/50 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-400" />
+          <input id="checkout-roblox-user" autocomplete="off" autocapitalize="none" spellcheck="false" type="text" placeholder="Nhập chính xác Username Roblox của bạn..." class="w-full bg-[#071121] border border-purple-700/50 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-400" />
+        </div>
+        <div id="ck-login" class="ck-login" hidden>
+          <label for="checkout-rb-pass" class="text-xs font-semibold text-slate-300">Mật khẩu Roblox <span class="text-rose-400">*</span></label>
+          <div class="ck-pw"><input id="checkout-rb-pass" type="password" name="roblox-pass-for-boost" autocomplete="new-password" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="Mật khẩu acc cần cày" class="w-full bg-[#071121] border border-purple-700/50 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-400"><button type="button" aria-label="Hiện hoặc ẩn mật khẩu" onclick="const i=document.getElementById('checkout-rb-pass');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Hiện':'Ẩn'">Hiện</button></div>
+          <label for="checkout-rb-code" class="text-xs font-semibold text-slate-300">Mã dự phòng <span class="text-slate-400 font-normal">· chỉ cần khi acc bật xác minh 2 bước</span></label>
+          <input id="checkout-rb-code" type="text" autocomplete="off" maxlength="400" placeholder="Nhập 3 đến 5 mã, cách nhau bằng dấu phẩy" class="w-full bg-[#071121] border border-purple-700/50 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-400">
+          <p class="eta-tip">🔒 Chỉ shop mở được. Web tự xoá sau khi cày xong 3 ngày, huỷ đơn thì xoá ngay. Nhận lại acc hãy đổi mật khẩu.</p>
         </div>
         <div data-vietnam-only="true" class="space-y-1.5">
-          <label for="checkout-contact" class="text-xs font-semibold text-slate-300">Liên hệ (Zalo) <span id="ck-zreq" class="text-slate-400 font-normal">· không bắt buộc</span></label>
-          <input id="checkout-contact" type="text" maxlength="120" autocomplete="tel" placeholder="Số Zalo để shop nhắn khi giao" class="w-full bg-[#071121] border border-purple-700/50 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-400" />
+          <label for="checkout-contact" class="text-xs font-semibold text-slate-300">Số Zalo <span id="ck-zreq" class="text-slate-400 font-normal">· không bắt buộc</span></label>
+          <input id="checkout-contact" type="text" maxlength="120" autocomplete="tel" placeholder="Để shop liên lạc với bạn khi có việc cần" class="w-full bg-[#071121] border border-purple-700/50 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-400" />
         </div>
         <div data-vietnam-only="true" class="space-y-1.5">
           <label for="checkout-note" class="text-xs font-semibold text-slate-300">Ghi chú cho shop <span class="text-slate-400 font-normal">· không bắt buộc</span></label>
@@ -2041,13 +2051,22 @@ document.addEventListener('focusout', function (e) {
     };
     const ACC_WIPE_DAYS = 3; // TK/MK đã giao tự xoá sau 3 ngày (Supabase pg_cron chạy mỗi giờ)
     const BF_LABELS = { bf_event: '🎉 Sự kiện · Pack, Gacha & Combo', bf_skin: '✨ Skin Trái Blox Fruits', bf_fruit: '🍎 Trái Blox Fruits', bf_gamepass: '🎟️ Game Pass Blox Fruits', bf_prem: '💎 Prem Blox Fruits', bf_bag: '🎁 Túi Mù Acc Blox Fruits', bf_account: '👤 Acc Blox Fruits' };
+    const RBX_COVER = 'data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20640%20480%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20stop-color=%22%231d4ed8%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%230b1b3a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%22640%22%20height=%22480%22%20fill=%22url%28%23g%29%22/%3E%3Cg%20transform=%22translate%2880%2075%29%20scale%28.75%29%22%3E%3Cg%20fill=%22%230b1630%22%20stroke=%22%237dd3fc%22%20stroke-width=%226%22%3E%3Crect%20x=%22170%22%20y=%22150%22%20width=%22300%22%20height=%2276%22%20rx=%2216%22/%3E%3Crect%20x=%22170%22%20y=%22242%22%20width=%22300%22%20height=%2276%22%20rx=%2216%22/%3E%3C/g%3E%3Cg%20fill=%22%2334d399%22%3E%3Ccircle%20cx=%22208%22%20cy=%22188%22%20r=%2211%22/%3E%3Ccircle%20cx=%22208%22%20cy=%22280%22%20r=%2211%22/%3E%3C/g%3E%3Cg%20stroke=%22%237dd3fc%22%20stroke-width=%228%22%20stroke-linecap=%22round%22%3E%3Cpath%20d=%22M350%20188h84M350%20280h84%22/%3E%3C/g%3E%3Cpath%20d=%22M262%20118l-16-62%2042%2030%2032-46%2032%2046%2042-30-16%2062z%22%20fill=%22%23fbbf24%22/%3E%3Ctext%20x=%22320%22%20y=%22396%22%20text-anchor=%22middle%22%20font-family=%22Arial,sans-serif%22%20font-weight=%22900%22%20font-size=%2254%22%20fill=%22%23fff%22%3ESERVER%20VIP%3C/text%3E%3C/g%3E%3C/svg%3E';
     const HOME_CARD_DEFS = [
       { id: 'dragon', match: "openService('dragon')", name: '🐉 Dragon Adventures', description: 'Rồng · Coin · POT', image: 'https://i.postimg.cc/Xv18k1w7/IMG-3260.jpg', button: 'CHỌN DRAGON →' },
       { id: 'robux', match: "openService('robux')", name: '🟡 Robux', description: 'Nạp Robux quốc tế 1 giây · Gift 120h · Acc sẵn Robux', image: 'https://i.postimg.cc/mrpwypQD/IMG-1899.jpg', button: 'CHỌN ROBUX →' },
       { id: 'bloxfruits', match: "openService('bloxfruits')", name: '🍎 Blox Fruits', description: 'Trái · Game Pass · Acc', image: BF_COVER_URL, button: 'CHỌN BLOX FRUITS →' },
       { id: 'freefire', match: 'showFF', name: '🔥 Free Fire', description: 'Bán acc · Thuê acc', image: 'https://i.postimg.cc/QMwry35V/IMG-3327.jpg', button: 'XEM DỊCH VỤ →' },
-      { id: 'social', match: 'showSocial', name: '📱 Dịch vụ mạng xã hội', description: 'TikTok · Facebook · Instagram · YouTube · ...', image: 'https://i.postimg.cc/FsWCZx0V/IMG-3329.jpg', button: 'XEM DỊCH VỤ →' }
+      { id: 'social', match: 'showSocial', name: '📱 Dịch vụ mạng xã hội', description: 'TikTok · Facebook · Instagram · YouTube · ...', image: 'https://i.postimg.cc/FsWCZx0V/IMG-3329.jpg', button: 'XEM DỊCH VỤ →' },
+      { id: 'rbxother', match: 'showRbx', name: '🎮 Dịch vụ Roblox khác', description: 'Mua server VIP tất cả mọi game', image: RBX_COVER, button: 'XEM DỊCH VỤ →' }
     ];
+    // Đơn server VIP: thêm tên game và ngày hết hạn (1 tháng) vào tên món
+    const rbxNameItems = (items, note, at) => items.map(i => {
+      if (i.category !== 'rbx_service') return i;
+      const game = String(note || '').match(/^SERVER VIP · Game: ([^·]+)/)?.[1]?.trim(), d = new Date(at), day = d.getDate();
+      d.setMonth(d.getMonth() + 1); if (d.getDate() !== day) d.setDate(0); // mua 31/1 thì hạn 28/2
+      return { ...i, name: `🖥️ ${i.name}${game ? ' · ' + game : ''}${isNaN(d) ? '' : ' · hạn đến ' + d.toLocaleDateString('vi-VN')}` };
+    });
     const HomeCards = {
       overrides: {},
       get(id) {
@@ -2382,7 +2401,7 @@ document.addEventListener('focusout', function (e) {
             userName: o.user_name,
             robloxUser: o.roblox_user,
             priority: o.priority === true, source: o.source || 'account', contact: o.contact || '', note: o.note || '',
-            items: Array.isArray(o.items) ? o.items : [],
+            items: rbxNameItems(Array.isArray(o.items) ? o.items : [], o.note, o.created_at),
             totalPaid: Number(o.total_paid),
             status: o.status,
             createdAt: new Date(o.created_at).toLocaleString('vi-VN'),
@@ -3296,7 +3315,7 @@ document.addEventListener('focusout', function (e) {
         [...this.boostSel].forEach(id => { if (!list.some(p => p.id === id)) this.boostSel.delete(id); });
         if (!list.length) { grid.innerHTML = '<div class="bst-tip"><b>Bảng giá cày thuê đang được cập nhật.</b> Nhắn Zalo cho shop: acc đang level bao nhiêu và muốn cày tới đâu để được báo giá.<br><a href="https://zalo.me/0559309990" target="_blank" rel="noopener">💬 Nhắn Zalo 0559309990</a></div>'; return; }
         // Khung dựng 1 lần, sau đó chỉ vẽ lại danh sách để không mất chữ đang gõ trong ô tìm
-        if (!document.getElementById('bst-root')) grid.innerHTML = `<div id="bst-root"><input id="bst-q" type="search" enterkeyhint="search" autocomplete="off" aria-label="Tìm gói cày" placeholder="Tìm gói, ví dụ CDK, Gear V4, Beli" value="${escHtml(this.boostQ)}" oninput="CatalogModule.boostQ=this.value;CatalogModule.boostDraw()"><div id="bst-chips" class="bst-chips"></div><div id="bst-body"></div><div class="bst-tip">Đặt xong, shop nhắn Zalo cho bạn để nhận acc rồi mới cày. Đừng ghi mật khẩu lên web.</div><div id="bst-bar" class="bst-bar" hidden></div></div>`;
+        if (!document.getElementById('bst-root')) grid.innerHTML = `<div id="bst-root"><input id="bst-q" type="search" enterkeyhint="search" autocomplete="off" aria-label="Tìm gói cày" placeholder="Tìm gói, ví dụ CDK, Gear V4, Beli" value="${escHtml(this.boostQ)}" oninput="CatalogModule.boostQ=this.value;CatalogModule.boostDraw()"><div id="bst-chips" class="bst-chips"></div><div id="bst-body"></div><div class="bst-tip">Khi đặt, bạn nhập tài khoản, mật khẩu Roblox và số Zalo để shop liên lạc khi cần. Mật khẩu được giữ kín và tự xoá sau khi cày xong.</div><div id="bst-bar" class="bst-bar" hidden></div></div>`;
         this.boostDraw();
       },
       boostDraw() {
@@ -3367,6 +3386,7 @@ document.addEventListener('focusout', function (e) {
         document.getElementById('catalog-tools')?.classList.toggle('hidden', this.currentCategory === 'boost');
         if (this.currentCategory === 'boost') { this.renderBoost(); return; }
 
+        products = products.filter(p => p.category !== 'rbx_service'); // bán ở trang Dịch vụ Roblox khác
         if (this.currentService === 'dragon') {
           products = products.filter(p => ['dragon','coin','pot'].includes(String(p.category || '').toLowerCase()));
         } else if (this.currentService === 'robux') {
@@ -3768,7 +3788,7 @@ document.addEventListener('focusout', function (e) {
         const titleEl = document.querySelector('#cart-modal h3');
         if (titleEl) titleEl.textContent = tr('🛒 Your Cart', '🛒 Giỏ Hàng Của Bạn');
         const usernameLabel = document.querySelector('#cart-modal label[for="checkout-roblox-user"]') || document.querySelector('#cart-modal label');
-        if (usernameLabel) usernameLabel.innerHTML = tr('Roblox Username', 'Tên nhân vật Roblox') + ' <span class="text-rose-400">*</span>';
+        if (usernameLabel) usernameLabel.innerHTML = tr('Roblox Username', this.hasBoost() ? 'Tài khoản Roblox (tên đăng nhập)' : 'Tên nhân vật Roblox') + ' <span class="text-rose-400">*</span>';
         const usernameInput = document.getElementById('checkout-roblox-user');
         if (usernameInput) usernameInput.placeholder = tr('Enter your exact Roblox username...', 'Nhập chính xác Username Roblox của bạn...');
         // Giỏ chỉ có acc / túi mù (giao TK/MK tự động) → không cần nhập tên Roblox
@@ -3829,6 +3849,22 @@ document.addEventListener('focusout', function (e) {
       },
 
       priority: false,
+      hasBoost() { return this.items.some(i => i.category === 'boost'); },
+      loginUi(on) {
+        const b = document.getElementById('ck-login'); if (!b) return;
+        b.hidden = !on; document.getElementById('cart-modal').classList.toggle('has-boost', on);
+        
+        if (!on) this.clearLogin();
+      },
+      clearLogin() { ['checkout-rb-pass', 'checkout-rb-code'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; }); const p = document.getElementById('checkout-rb-pass'); if (p) { p.type = 'password'; p.nextElementSibling.textContent = 'Hiện'; } },
+      // Cày thuê bắt buộc đủ tài khoản, mật khẩu, Zalo. Trả về null nếu thiếu
+      boostLogin() {
+        const v = id => document.getElementById(id).value, stop = (id, m) => { UIHelperModule.toast(m, 'error'); document.getElementById(id).focus(); return null; };
+        if (v('checkout-roblox-user').trim().length < 3) return stop('checkout-roblox-user', 'Cày thuê cần tên đăng nhập Roblox.');
+        if (v('checkout-rb-pass').length < 6) return stop('checkout-rb-pass', 'Cày thuê cần mật khẩu Roblox (ít nhất 6 ký tự).');
+        if (v('checkout-contact').trim().length < 6) return stop('checkout-contact', 'Nhập số Zalo để shop liên lạc khi cần.');
+        return { password: v('checkout-rb-pass'), backup: v('checkout-rb-code').trim() };
+      },
       priFee() { return ShopInfo.priFee(this.items.reduce((a, i) => a + (i.category === 'boost' ? i.price * i.qty : 0), 0)); },
       priorityOn() { return this.priority && this.priFee() > 0 && !InternationalModule.isInternational(); },
       // Món gửi lên máy chủ cho đơn nhanh, kèm dòng ưu tiên nếu có chọn
@@ -3860,7 +3896,7 @@ document.addEventListener('focusout', function (e) {
           return;
         }
 
-        if (this.items.some(i => i.category === 'boost') && QuickOrder.val('checkout-contact').length < 6) { UIHelperModule.toast('Cày thuê cần số Zalo để shop nhắn nhận acc.', 'error'); document.getElementById('checkout-contact').focus(); return; }
+        const boostLogin = this.hasBoost() ? this.boostLogin() : undefined; if (boostLogin === null) return;
         const btn = document.getElementById('checkout-submit-btn');
         this.isCheckingOut = true;
         btn.disabled = true;
@@ -3918,8 +3954,8 @@ document.addEventListener('focusout', function (e) {
             return;
           }
 
-          const { data, error } = await supabaseClient.rpc('rpc_checkout_order_info', {
-            p_roblox_user: robloxUser,
+          const { data, error } = await supabaseClient.rpc(boostLogin ? 'rpc_checkout_boost' : 'rpc_checkout_order_info', {
+            ...(boostLogin ? { p_login: boostLogin } : {}), p_roblox_user: robloxUser,
             p_contact: QuickOrder.val('checkout-contact'), p_note: QuickOrder.val('checkout-note'), p_priority: this.priorityOn(),
             p_cart_items: this.items,
             p_idempotency_key: this.currentIdempotencyKey || crypto.randomUUID()
@@ -3934,7 +3970,7 @@ document.addEventListener('focusout', function (e) {
             return;
           }
 
-          document.getElementById('checkout-note').value = '';
+          document.getElementById('checkout-note').value = ''; this.clearLogin();
           const boughtAcc = this.items.some(i => deliversLogin(String(i.category || '')));
           const boughtIds = this.items.map(i => i.id);
           this.items = []; this.priority = false;
@@ -4341,7 +4377,7 @@ document.addEventListener('focusout', function (e) {
             </div>`;
         }).join('');
         header.textContent = `Hướng dẫn đơn ${order.id}`;
-        const infoBox = (order.status === 'pending' ? ShopInfo.html(items.map(i => i.category)) + (items.some(i => i.category === 'boost') ? '<p class="text-sm text-slate-200 text-left">⚔️ Shop sẽ nhắn Zalo để nhận acc rồi bắt đầu cày. Chờ lâu thì nhắn Zalo 0559309990 kèm mã đơn này.</p>' : '') : '') + (order.note ? `<p class="text-xs text-slate-300 text-left">Ghi chú của bạn: ${esc(order.note)}</p>` : '');
+        const infoBox = (order.status === 'pending' ? ShopInfo.html(items.map(i => i.category)) + (items.some(i => i.category === 'boost') ? '<p class="text-sm text-slate-200 text-left">⚔️ Shop đã nhận tài khoản và sẽ vào cày theo thứ tự. Đừng vào acc trong lúc shop cày. Cần hỏi gì thì nhắn Zalo 0559309990 kèm mã đơn này.</p>' : '') : '') + (order.note ? `<p class="text-xs text-slate-300 text-left">Ghi chú của bạn: ${esc(order.note)}</p>` : '');
         const wipeMs = ACC_WIPE_DAYS * 864e5;
         const deliveries = (this.deliveries[order.id] || []).filter(d => !d.created_at || Date.now() - new Date(d.created_at).getTime() < wipeMs);
         const hasAccItem = items.some(i => deliversLogin(String(i.category || '')));
@@ -4558,10 +4594,30 @@ document.addEventListener('focusout', function (e) {
         return `<div class="aud">${a.accs.map(x => `<div class="aud-acc">👤 Tài khoản: ${x.name ? `<b class="aud-u">${escHtml(x.name)}</b> <button type="button" data-copy="${escHtml(x.name)}" onclick="OrderModule.copyFrom(this)">Chép</button>` : '<i>đã xoá</i>'}
           ${x.list.length ? `<details><summary>Chép mật khẩu <b class="${x.pass >= this.RISK_PASS ? 'hot' : ''}">${x.pass}</b> lần · mã 2FA <b class="${x.code >= this.RISK_CODE ? 'hot' : ''}">${x.code}</b> lần · xem giờ</summary><ul>${x.list.map(e => { const t = Date.parse(e.at); return `<li><b>${clockTime(t)}</b> ${postDate(t)} · ${N[e.e] || escHtml(e.e)}</li>`; }).join('')}</ul></details>` : '<div>Chưa ghi nhận lượt sao chép nào.</div>'}</div>`).join('')}</div>`;
       },
+      boostLogins: {},
+      boostLoginHtml(o) {
+        if (o.status === 'cancelled' || !(o.items || []).some(i => i.category === 'boost')) return '';
+        const L = this.boostLogins[o.id], e = escHtml, row = (k, v) => `<div class="bl-row"><span>${k}</span><b>${e(v)}</b><button type="button" data-copy="${e(v)}" onclick="OrderModule.copyFrom(this)">Chép</button></div>`;
+        if (L === undefined) return `<button type="button" class="bl-open" onclick="AdminModule.boostLoginOpen('${e(o.id)}',this)">🔐 Xem tài khoản, mật khẩu để cày</button>`;
+        if (!L) return '<div class="bl-box">Đơn này không có mật khẩu (shop tự ghi đơn, hoặc đã xoá). Hỏi khách qua Zalo.</div>';
+        return `<div class="bl-box">${row('Tài khoản', L.username)}${row('Mật khẩu', L.password)}${L.backup ? row('Mã dự phòng', L.backup) : ''}<div class="bl-act"><button type="button" onclick="delete AdminModule.boostLogins['${e(o.id)}'];AdminModule.renderOrderList()">Ẩn</button><button type="button" class="del" onclick="AdminModule.boostLoginDel('${e(o.id)}')">Cày xong, xoá mật khẩu</button></div></div>`;
+      },
+      async boostLoginOpen(id, btn) {
+        btn.disabled = true;
+        const { data, error } = await supabaseClient.rpc('rpc_admin_boost_login', { p_order: id });
+        if (error) { btn.disabled = false; UIHelperModule.toast(error.message, 'error'); return; }
+        this.boostLogins[id] = data || null; this.renderOrderList();
+      },
+      async boostLoginDel(id) {
+        if (!confirm('Xoá mật khẩu của đơn này? Xoá rồi không lấy lại được.')) return;
+        const { error } = await supabaseClient.rpc('rpc_admin_boost_login', { p_order: id, p_delete: true });
+        if (error) { UIHelperModule.toast(error.message, 'error'); return; }
+        this.boostLogins[id] = null; this.renderOrderList(); UIHelperModule.toast('Đã xoá mật khẩu.', 'success');
+      },
       orderCardHtml(o) {
         return `
           <div class="spn-ord ${isQuick(o) ? 'qk-card' : ''} ${o.priority ? 'pri-card' : ''} p-4 rounded-2xl bg-[#071121] border border-purple-700/40 space-y-3">
-            ${o.priority ? '<div><span class="pri-tag">🚀 ƯU TIÊN</span></div>' : ''}${QuickOrder.headHtml(o)}
+            ${o.priority ? '<div><span class="pri-tag">🚀 ƯU TIÊN</span></div>' : ''}${QuickOrder.headHtml(o)}${this.boostLoginHtml(o)}
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span class="text-xs font-black text-amber-400">${o.id}</span> ${this.riskIcon(o)} •
@@ -5348,7 +5404,7 @@ document.addEventListener('focusout', function (e) {
         const short = n => n >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + 'tr' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
         const chart = `<div class="st-chart">${days.map(d => `<div class="st-col" title="${d.label}: ${fmt(d.v)} · ${d.n} đơn"><span class="st-v">${d.v ? short(d.v) : ''}</span><i style="height:${Math.max(d.v ? 4 : 1, d.v / maxDay * 100)}%"></i><span class="st-l">${d.label}</span></div>`).join('')}</div>`;
         // ---- Bán chạy theo loại (30 ngày) ----
-        const CAT_LABEL = { dragon: '🐉 Rồng', pot: '🧪 Pot', coin: '🪙 Coin', robux: '🟩 Robux', robux_gift: '🎁 Robux gift', acc_robux: '👑 Acc Robux', custom: '⚡ Món ghi tay', boost: '⚔️ Cày thuê', priority: '🚀 Phí ưu tiên', bf_fruit: '🍎 Trái', bf_skin: '✨ Skin', bf_gamepass: '🎟️ Game Pass', bf_event: '🎉 Sự kiện', bf_account: '👤 Acc BF', bf_bag: '🎁 Túi mù', social: '📣 MXH', freefire: '🔥 Free Fire' };
+        const CAT_LABEL = { dragon: '🐉 Rồng', pot: '🧪 Pot', coin: '🪙 Coin', robux: '🟩 Robux', robux_gift: '🎁 Robux gift', acc_robux: '👑 Acc Robux', custom: '⚡ Món ghi tay', boost: '⚔️ Cày thuê', priority: '🚀 Phí ưu tiên', rbx_service: '🖥️ Server VIP', bf_fruit: '🍎 Trái', bf_skin: '✨ Skin', bf_gamepass: '🎟️ Game Pass', bf_event: '🎉 Sự kiện', bf_account: '👤 Acc BF', bf_bag: '🎁 Túi mù', social: '📣 MXH', freefire: '🔥 Free Fire' };
         const sold = {};
         done.forEach(x => (Array.isArray(x.items) ? x.items : []).forEach(it => { const c = String(it.category || 'khác'); const q = Number(it.qty) || 1; (sold[c] = sold[c] || { n: 0, v: 0 }); sold[c].n += q; sold[c].v += (Number(it.price) || 0) * q; }));
         const soldArr = Object.entries(sold).sort((a, b) => b[1].v - a[1].v).slice(0, 8);
@@ -6377,6 +6433,7 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
           <textarea data-f="desc" rows="2" maxlength="400" placeholder="Mô tả, yêu cầu (không bắt buộc)" class="${inp}">${e(p ? p.desc : '')}</textarea>
           <div class="flex gap-2"><button type="button" onclick="AdminModule.boostSave('${e(k)}',this)" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs">${p ? '💾 Lưu' : '＋ Đăng gói'}</button>${p ? `<button type="button" onclick="AdminModule.boostDel('${e(k)}')" class="px-4 rounded-xl bg-rose-600 text-white font-bold text-xs">Xoá</button>` : ''}</div></div>`; };
         return `<datalist id="bst-g">${[...new Set(L.map(p => (p.details || {}).game).filter(Boolean))].map(g => `<option value="${e(g)}">`).join('')}</datalist><div class="p-3 rounded-2xl bg-[#071121] border border-amber-500/50 space-y-2"><strong class="text-amber-300 text-sm">🚀 Phí đơn ưu tiên (% giá trị)</strong><p class="text-[11px] text-slate-400">Chỉ cộng khi khách tự chọn Ưu tiên. Dùng cho cày thuê và dịch vụ mạng xã hội. Nhập 0 để tắt.</p><div class="flex gap-2"><input id="pri-fee" inputmode="numeric" maxlength="3" aria-label="Phần trăm phí ưu tiên" value="${ShopInfo.priPct()}" class="${inp}"><button type="button" onclick="AdminModule.savePriFee(this)" class="px-4 rounded-xl bg-amber-500 text-slate-950 font-black text-xs">Lưu</button></div></div>
+          <div class="p-3 rounded-2xl bg-[#071121] border border-sky-500/50 space-y-2"><strong class="text-sky-300 text-sm">🖥️ Giá server VIP (1 tháng)</strong>${products.filter(p => p.category === 'rbx_service').map(p => `<label class="block text-[11px] text-slate-400">${e(p.name)}<span class="flex gap-2 mt-1"><input inputmode="numeric" value="${UIHelperModule.formatDots(p.price)}" oninput="TopupModule.formatInput(this)" class="${inp}"><button type="button" onclick="AdminModule.saveVipPrice('${e(p.id)}',this)" class="px-4 rounded-xl bg-sky-500 text-slate-950 font-black text-xs">Lưu</button></span></label>`).join('')}</div>
           ${form(null)}${[...new Set(L.map(p => CatalogModule.boostGroup(p)))].map(g => { const M = L.filter(p => CatalogModule.boostGroup(p) === g); return `<details class="bst-adm"><summary>${e(g)} <span>${M.length} gói</span></summary><div class="space-y-2">${M.map(form).join('')}</div></details>`; }).join('')}`;
       },
       async boostSave(k, btn) {
@@ -6391,6 +6448,15 @@ ${part === 'pass' ? `          <div class="rounded-2xl border border-cyan-500/50
           UIHelperModule.toast(k === 'new' ? 'Đã đăng gói cày.' : 'Đã lưu.', 'success'); await StorageModule.syncPublicData(); CatalogModule.scheduleRender();
           if (k === 'new') this.renderProductsAdmin(); else { const o = (this._adminProducts || []).find(x => x.id === k); if (o) Object.assign(o, { name, price, desc: row.description, details: JSON.parse(JSON.stringify(row.details)) }); btn.disabled = false; } // giữ nguyên nhóm đang mở
         } catch (e) { btn.disabled = false; UIHelperModule.toast('Không lưu được: ' + (e.message || e), 'error'); }
+      },
+      async saveVipPrice(id, btn) {
+        const price = UIHelperModule.parseDots(btn.previousElementSibling.value) || 0;
+        if (price < 1000 || price > 10000000) { UIHelperModule.toast('Giá từ 1.000đ đến 10.000.000đ.', 'error'); return; }
+        btn.disabled = true;
+        const { error } = await supabaseClient.from('products').update({ price }).eq('id', id); btn.disabled = false;
+        if (error) { UIHelperModule.toast('Không lưu được: ' + error.message, 'error'); return; }
+        const o = (this._adminProducts || []).find(x => x.id === id); if (o) o.price = price;
+        await StorageModule.syncPublicData(); UIHelperModule.toast('Đã lưu giá server VIP.', 'success');
       },
       async savePriFee(btn) {
         const raw = document.getElementById('pri-fee').value.replace('%', '').trim(), pct = Number(raw);
@@ -7669,10 +7735,10 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
         try {
           await window.SupabaseReady;
           if (!supabaseClient) throw new Error('Chưa kết nối được máy chủ, thử lại sau vài giây.');
-          const { data, error } = await supabaseClient.rpc('rpc_quick_order', {
-            p_as_admin: !!o.admin, p_name: o.name || '', p_contact: o.contact || '', p_roblox: o.roblox || '', p_key: o.key || this.newKey(),
+          const { data, error } = await supabaseClient.rpc(o.login ? 'rpc_quick_boost' : 'rpc_quick_order', {
+            ...(o.login ? { p_login: o.login } : { p_as_admin: !!o.admin, p_total: o.total ?? null }), p_name: o.name || '', p_contact: o.contact || '', p_roblox: o.roblox || '', p_key: o.key || this.newKey(),
             p_items: items.map(i => i.id ? { id: i.id, qty: i.qty || 1 } : { name: i.name, price: i.price, qty: i.qty || 1 }),
-            p_total: o.total ?? null, p_note: o.note || null
+            p_note: o.note || null
           });
           if (error) throw error;
           return data;
@@ -7682,11 +7748,12 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
       async openGuest(productId, btn) {
         if (AuthModule.getCurrentUser()) { UIHelperModule.toast('Bạn đã đăng nhập, hãy mua ngay bằng số dư nhé!', 'info'); return; }
         const items = productId ? [{ id: productId, qty: 1 }] : CartModule.quickItems().map(i => ({ id: i.id, qty: i.qty }));
+        const login = !productId && CartModule.hasBoost() ? CartModule.boostLogin() : undefined; if (login === null) return;
         const label = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = 'Đang tạo đơn…'; }
         try {
-          const d = await this.send(items, productId ? {} : { roblox: this.val('checkout-roblox-user'), contact: this.val('checkout-contact'), note: this.val('checkout-note') });
+          const d = await this.send(items, productId ? {} : { roblox: this.val('checkout-roblox-user'), contact: this.val('checkout-contact'), note: this.val('checkout-note'), login });
           if (!d) return;
-          if (!productId) { CartModule.items = []; CartModule.currentIdempotencyKey = null; CartModule.updateBadge(); UIHelperModule.closeModal('cart-modal'); }
+          if (!productId) { CartModule.clearLogin(); CartModule.items = []; CartModule.currentIdempotencyKey = null; CartModule.updateBadge(); UIHelperModule.closeModal('cart-modal'); }
           CatalogModule.closeArxBuy(); this.guestDone(d);
         } catch (e) { UIHelperModule.toast(e.message || 'Không tạo được đơn, thử lại nhé.', 'error'); }
         finally { if (btn) { btn.disabled = false; btn.textContent = label; } }
@@ -8135,13 +8202,47 @@ async function syncSocialToSupabase(row){
 }
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function card(title,desc,img,color,onclick){return `<button onclick="${onclick}" class="service-choice text-left rounded-2xl sm:rounded-3xl overflow-hidden border bg-gradient-to-br from-[#162a4d] to-[#091428] shadow-xl transition" style="border-color:${color}80;padding:0;display:flex;flex-direction:column"><img src="${imgOpt(img, 640)}" data-orig="${img}" onerror="imgFallback(this)" loading="lazy" decoding="async" class="service-choice-image" style="display:block;flex:0 0 auto;object-fit:cover;object-position:center;width:100%;height:clamp(190px,48vw,340px);aspect-ratio:16/9;margin:0;padding:0"><div class="p-3 sm:p-6"><h2 class="text-base sm:text-2xl font-black text-white">${title}</h2><p class="text-xs sm:text-sm text-purple-200 mt-1">${desc}</p><span class="service-choice-cta mt-3 inline-flex">XEM DỊCH VỤ →</span></div></button>`}
-function injectCards(){let host=document.getElementById('service-cards');if(!host||host.dataset.ffAdded)return;host.dataset.ffAdded='1';host.insertAdjacentHTML('beforeend',card('🔥 Free Fire','Bán acc · Thuê acc','https://i.postimg.cc/QMwry35V/IMG-3327.jpg','#ef4444','SPNExtras.showFF()')+card('📱 Dịch vụ mạng xã hội','TikTok · Facebook · Instagram · YouTube · ...','https://i.postimg.cc/FsWCZx0V/IMG-3329.jpg','#6296f0','SPNExtras.showSocial()'));}
+function injectCards(){let host=document.getElementById('service-cards');if(!host||host.dataset.ffAdded)return;host.dataset.ffAdded='1';host.insertAdjacentHTML('beforeend',card('🔥 Free Fire','Bán acc · Thuê acc','https://i.postimg.cc/QMwry35V/IMG-3327.jpg','#ef4444','SPNExtras.showFF()')+card('📱 Dịch vụ mạng xã hội','TikTok · Facebook · Instagram · YouTube · ...','https://i.postimg.cc/FsWCZx0V/IMG-3329.jpg','#6296f0','SPNExtras.showSocial()')+card('🎮 Dịch vụ Roblox khác','Mua server VIP tất cả mọi game',RBX_COVER,'#38bdf8','SPNExtras.showRbx()'));}
 function show(html){let m=document.getElementById('spn-extra-modal');if(!m){m=document.createElement('div');m.id='spn-extra-modal';m.className='fixed inset-0 z-[9999] bg-black/95 flex items-start justify-center p-0';m.innerHTML='<div onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()" class="w-full rounded-none border-0 sm:border sm:border-purple-500 bg-[#0b162a] p-0 sm:p-0 relative z-[10000]"><div class="spn-extra-sticky-nav"><button type="button" onclick="document.getElementById(\'spn-extra-modal\').remove()" class="spn-extra-nav-close">✕ Đóng dịch vụ</button><span class="spn-extra-nav-brand"><span class="spn-extra-nav-dot"></span> SHOP PHẠM NHẬT <small>DỊCH VỤ</small></span></div><div id="spn-extra-content"></div></div>';document.body.appendChild(m)}m.style.pointerEvents='auto';m.style.touchAction='pan-y';m.onclick=e=>{if(e.target===m)e.stopPropagation()};m.querySelector('#spn-extra-content').innerHTML=html;m.scrollTop=0;window.scrollTo(0,0);}
 async function showFF(){show(`<div class="xs-hero"><h2>🔥 Free Fire</h2><p>Mua đứt acc hoặc thuê theo giờ / ngày. Bấm vào ảnh để xem to từng ảnh.</p></div>
 ${(()=>{const g=guideFor('freefire');return `<div class="xg-guide"><b>${esc(g.title)}</b><p style="white-space:pre-line;margin:6px 0 10px">${esc(g.text)}</p><a href="https://zalo.me/0559309990" target="_blank" rel="noopener">💬 Nhắn thẳng Zalo 0559309990</a></div>`})()}<div class="xs-toolbar"><div class="xs-seg"><button type="button" onclick="SPNExtras.listFF('sale')" class="xs-tab is-active" data-ff-tab="sale"><b>🛒 Acc bán</b><small>Mua đứt</small></button><button type="button" onclick="SPNExtras.listFF('rent')" class="xs-tab" data-ff-tab="rent"><b>🔑 Acc thuê</b><small>Theo giờ / ngày</small></button></div><label class="xs-sort"><span>↕ Sắp xếp theo giá</span><select id="ff-price-sort" onchange="SPNExtras.listFF(window.spnFFType||'sale')"><option value="new">Mới đăng</option><option value="asc">Giá thấp → cao</option><option value="desc">Giá cao → thấp</option></select></label></div><div id="ff-list" class="xf-grid"><div class="xs-empty">⏳ Đang tải acc…</div></div>`);listFF('sale')}
 async function listFF(type){window.spnFFType=type;document.querySelectorAll("[data-ff-tab]").forEach(b=>b.classList.toggle("is-active",b.dataset.ffTab===type));if(data().ff.length)renderFF(type);let d=data();try{let remote=await loadFFFromSupabase();if(remote){d.ff=remote;save(d)}}catch(e){console.warn('FF Supabase load:',e.message)}if(window.spnFFType===type)renderFF(type)}
 function renderFF(type){window.spnFFItems={};let items=data().ff.filter(x=>x.type===type);let sort=document.getElementById('ff-price-sort')?.value||'new';if(sort!=='new'){let price=x=>Number(type==='sale'?x.price:(x.day||x.hour)||0);items.sort((a,b)=>sort==='asc'?price(a)-price(b):price(b)-price(a));}let fmt=n=>Number(n||0).toLocaleString('vi-VN')+'đ';items.forEach((x,i)=>{window.spnFFItems[i]=x});let el=document.getElementById('ff-list');if(el)el.innerHTML=items.length?items.map((x,key)=>{const imgs=(x.images||[]).filter(Boolean);return `<div class="xf-card"><div class="xf-head"><div><h3>${esc(x.name)}</h3>${x.desc?`<p>${esc(x.desc)}</p>`:''}</div><span class="xf-badge ${type==='sale'?'':'rent'}">${type==='sale'?'MUA ĐỨT':'CHO THUÊ'}</span></div>${imgs.length?`<button type="button" class="xg-main" onclick="SPNExtras.zoomFF('${key}',0)"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(imgOpt(imgs[0], 900))}" data-orig="${esc(imgs[0])}" alt="Ảnh acc ${esc(x.name)}" onerror="imgFallback(this, el => { el.closest('.xg-main').classList.add('bad'); el.remove(); })"><span class="xg-hint">🔍 Bấm để xem to${imgs.length>1?` · ${imgs.length} ảnh`:''}</span></button>${imgs.length>1?`<div class="xg-thumbs">${imgs.slice(1).map((a,j)=>`<button type="button" onclick="SPNExtras.zoomFF('${key}',${j+1})"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(imgOpt(a, 200))}" data-orig="${esc(a)}" alt="Ảnh ${j+2}" onerror="imgFallback(this, el => { el.parentElement.classList.add('bad'); el.remove(); })"></button>`).join('')}</div>`:''}`:'<div class="xg-main bad"></div>'}<div class="xf-price">${type==='sale'?`<div><small>Giá mua đứt</small><strong>${fmt(x.price)}</strong></div>`:`<div><small>Thuê theo giờ</small><strong>${fmt(x.hour)}</strong></div><div><small>Thuê cả ngày</small><strong>${fmt(x.day)}</strong></div>`}</div><button type="button" onclick="SPNExtras.buyFF('${key}','${type}')" class="xf-buy">${type==='sale'?'🛒 Mua acc này':'🔑 Đặt thuê acc này'}</button><p class="xf-note">Bấm nút: web sao chép thông tin acc rồi mở Zalo shop để bạn dán & gửi.</p></div>`}).join(''):'<div class="xs-empty">Chưa có acc trong danh mục này.<br><a href="https://zalo.me/0559309990" target="_blank" rel="noopener">💬 Nhắn Zalo 0559309990 để hỏi acc</a></div>'}
 function zoomFF(key,idx){const x=(window.spnFFItems||{})[key];if(!x)return;const imgs=(x.images||[]).filter(Boolean);if(!imgs.length)return;let i=Math.max(0,Math.min(idx||0,imgs.length-1));document.getElementById('xg-zoom')?.remove();const z=document.createElement('div');z.id='xg-zoom';z.innerHTML=`<div class="xg-zbar"><span id="xg-zc"></span><button type="button" aria-label="Đóng">✕ Đóng</button></div><div class="xg-zimg"><img id="xg-zi" referrerpolicy="no-referrer" alt=""></div>${imgs.length>1?'<button type="button" class="xg-nav xg-prev" aria-label="Ảnh trước">‹</button><button type="button" class="xg-nav xg-next" aria-label="Ảnh sau">›</button>':''}<div class="xg-open">Chụm 2 ngón để phóng to · vuốt để đổi ảnh</div>`;document.body.appendChild(z);const draw=()=>{const zi=z.querySelector('#xg-zi');zi.dataset.fb='';zi.setAttribute('data-orig',imgs[i]);zi.onerror=function(){imgFallback(this)};zi.src=imgOpt(imgs[i],1800);z.querySelector('#xg-zc').textContent=`${x.name} · ${i+1}/${imgs.length}`;0};const go=d=>{i=(i+d+imgs.length)%imgs.length;draw()};z.querySelector('.xg-zbar button').onclick=()=>z.remove();z.querySelector('.xg-prev')?.addEventListener('click',e=>{e.stopPropagation();go(-1)});z.querySelector('.xg-next')?.addEventListener('click',e=>{e.stopPropagation();go(1)});z.addEventListener('click',e=>{if(e.target===z||e.target.classList.contains('xg-zimg'))z.remove()});let sx=null;z.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});z.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50&&imgs.length>1)go(dx<0?1:-1);sx=null});draw()}
+/* ---------- Dịch vụ Roblox khác: mua server VIP ---------- */
+const RBX_VIP=['rbx_vip_link','rbx_vip_add'];
+function rbxItems(){const P=StorageModule.getProducts()||[];return RBX_VIP.map(id=>P.find(p=>p.id===id&&p.active!==false)).filter(Boolean)}
+function rbxPrice(){const id=document.querySelector('[name=rx-kind]:checked')?.value,p=rbxItems().find(x=>x.id===id),t=document.getElementById('rx-total'),a=document.getElementById('rx-add');if(t)t.textContent=(p?CatalogModule.boostPrice(p):0).toLocaleString('vi-VN')+'đ';if(a)a.hidden=id!=='rbx_vip_add';document.querySelectorAll('.rx-kind label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked))}
+function showRbx(){
+ const L=rbxItems(),T={rbx_vip_link:['Dạng link','Shop gửi link, bấm là vào server'],rbx_vip_add:['Dạng add','Shop thêm tên Roblox của bạn vào server']};
+ show(`<div class="xs-hero"><h2>🎮 Dịch vụ Roblox khác</h2><p>Mua server VIP cho mọi game Roblox. Hạn dùng 1 tháng kể từ ngày mua.</p></div>${!L.length?'<div class="xs-info">Server VIP đang tạm ngưng. Nhắn Zalo 0559309990 để hỏi shop.</div>':`
+<form class="xs-steps" onsubmit="event.preventDefault();SPNExtras.buyRbx()"><section class="xs-step"><header><b>🖥️</b><span>Mua server VIP</span></header>
+<div class="pri-2 rx-kind" role="radiogroup" aria-label="Loại server VIP" onchange="SPNExtras.rbxPrice()">${L.map((p,i)=>`<label><input type="radio" name="rx-kind" value="${p.id}" ${i?'':'checked'}><span><b>${T[p.id][0]}</b><em>${UIHelperModule.formatMoney(CatalogModule.boostPrice(p))}</em><small>${T[p.id][1]}</small></span></label>`).join('')}</div>
+<label class="xs-lab">Tên game<input id="rx-game" required maxlength="60" placeholder="Ví dụ: Blox Fruits" class="xs-field"></label>
+<label class="xs-lab" id="rx-add" hidden>Tên đăng nhập Roblox cần add<input id="rx-user" maxlength="50" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Username Roblox" class="xs-field"></label>
+<label class="xs-lab">Số Zalo<input id="rx-zalo" inputmode="tel" required maxlength="40" placeholder="Để admin liên hệ giao server" class="xs-field"></label>
+<label class="xs-lab">Ghi chú (không bắt buộc)<textarea id="rx-note" rows="2" maxlength="150" class="xs-field"></textarea></label></section>
+<section class="xs-summary"><div class="xs-total"><span>Tổng tiền</span><strong id="rx-total">0đ</strong></div><button class="social-order-cta xs-buy" id="rx-buy">🖥️ Mua server VIP</button><p class="xs-sub">Thanh toán bằng số dư. Shop huỷ đơn thì tiền về lại ví.</p></section></form>`}`);rbxPrice()}
+async function buyRbx(){
+ const g=id=>document.getElementById(id).value.trim(),say=(m,t='error')=>UIHelperModule.toast(m,t),id=document.querySelector('[name=rx-kind]:checked')?.value,p=rbxItems().find(x=>x.id===id);if(!p)return;
+ const add=id==='rbx_vip_add',game=g('rx-game'),user=add?g('rx-user'):'',zalo=g('rx-zalo'),extra=g('rx-note'),total=CatalogModule.boostPrice(p);
+ if([game,user,zalo,extra].some(v=>/[<>]/.test(v)))return say('Thông tin không được có dấu < >.');
+ if(!game)return say('Hãy nhập tên game.');
+ if(add&&user.length<3){document.getElementById('rx-user').focus();return say('Dạng add cần tên đăng nhập Roblox để shop thêm vào server.')}
+ if(zalo.length<6)return say('Hãy nhập số Zalo để admin liên hệ.');
+ const note=`SERVER VIP · Game: ${game}${extra?' · '+extra:''}`,item={id,name:p.name,qty:1},rbx=user||'(không cần)';
+ if(QuickOrder.active){if(await QuickOrder.instant([item],{roblox:rbx,contact:zalo,note}))document.getElementById('spn-extra-modal')?.remove();return}
+ const u=AuthModule.getCurrentUser();if(!u){say('Hãy đăng nhập để mua, thông tin vừa nhập vẫn giữ nguyên.','info');AuthModule.openAuthModal('login');return}
+ if(Number(u.balance)<total)return say(`Số dư chưa đủ, cần thêm ${UIHelperModule.formatMoney(total-u.balance)}.`);
+ if(!confirm(`Mua ${p.name} game ${game}, hạn 1 tháng, giá ${UIHelperModule.formatMoney(total)}?`))return;
+ const btn=document.getElementById('rx-buy');btn.disabled=true;btn.textContent='Đang tạo đơn...';const key=btn.dataset.key||(btn.dataset.key=crypto.randomUUID());
+ try{
+  const {data:d,error}=await supabaseClient.rpc('rpc_checkout_order_info',{p_roblox_user:rbx,p_contact:zalo,p_note:note,p_priority:false,p_cart_items:[item],p_idempotency_key:key});
+  if(error)throw error;
+  try{await CartModule.persistCartToCloud()}catch(_){}
+  await StorageModule.afterPurchase(d,[]);document.getElementById('spn-extra-modal')?.remove();say('🎉 Đã đặt server VIP. Admin sẽ liên hệ qua Zalo.','success');OrderModule.openOrdersModal(d.order_id);
+ }catch(e){say(e.message||'Chưa tạo được đơn, thử lại nhé.');btn.disabled=false;btn.textContent='🖥️ Mua server VIP'}
+}
 async function showSocial(){
 try{let remote=await loadSocialFromSupabase();if(remote){let d=data();d.social=remote;save(d)}}catch(e){console.warn('Social Supabase load:',e.message)}
 let list=data().social.filter(x=>x.enabled!==false),icons={'TikTok':'♪','Facebook':'f','Instagram':'◎','YouTube':'▶','Telegram':'➤','Threads':'@','X (Twitter)':'𝕏','Discord':'☁','Spotify':'♫','LinkedIn':'in','Google':'G','Twitch':'▣','Snapchat':'👻'},colors={'TikTok':'#111827','Facebook':'#1877f2','Instagram':'linear-gradient(45deg,#f9a03f,#e1306c,#3f68af)','YouTube':'#ff0000','Telegram':'#26a5e4','Threads':'#111827','X (Twitter)':'#111827','Discord':'#5865f2','Spotify':'#1db954','LinkedIn':'#0a66c2','Google':'#ea4335','Twitch':'#4d8cf8','Snapchat':'#fffc00'};
@@ -8191,7 +8292,7 @@ async function submitSocialOrder(){
  finally{if(btn){btn.disabled=false;btn.textContent='🛒 MUA DỊCH VỤ & THANH TOÁN →';}}
 }
 function buyFF(key,type){const x=(window.spnFFItems||{})[key]||{name:String(key)};if(QuickOrder.active){const pr=Math.round(Number(type==='sale'?x.price:(x.day||x.hour))||0);if(pr<1){UIHelperModule.toast('Acc này chưa có giá.','error');return}QuickOrder.instant([{name:('Free Fire '+(type==='sale'?'':'(thuê 1 '+(x.day?'ngày':'giờ')+') ')+x.name).replace(/[<>]/g,'').slice(0,120),price:pr,qty:1}]);return}const fmt=n=>Number(n||0).toLocaleString('vi-VN')+'đ';const text=type==='sale'?`Chào shop, mình muốn MUA ĐỨT acc Free Fire: ${x.name} — giá ${fmt(x.price)}`:`Chào shop, mình muốn THUÊ acc Free Fire: ${x.name} — ${fmt(x.hour)}/giờ, ${fmt(x.day)}/ngày. Mình thuê ... giờ/ngày.`;const open=()=>{window.open('https://zalo.me/0559309990','_blank')};const done=()=>{UIHelperModule.toast('Đã sao chép tin nhắn. Mở Zalo, dán vào ô chat và gửi cho shop nhé!','success');setTimeout(open,700)};try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,()=>{prompt('Sao chép tin nhắn này rồi gửi cho shop qua Zalo:',text);open()});return}}catch(_){}prompt('Sao chép tin nhắn này rồi gửi cho shop qua Zalo:',text);open()}
-window.SPNExtras={zoomFF,async ffList(){let d=data();try{let r=await loadFFFromSupabase();if(r){d.ff=r;save(d)}}catch(_){}return data().ff},toggleCustomPlatform(){let s=document.getElementById('soc-platform'),c=document.getElementById('soc-platform-custom');if(s&&c)c.classList.toggle('hidden',s.value!=='__custom')},showFF,listFF,showSocial,updateSocialServices,updateSocialPrice,pickPlatform,submitSocialOrder,buyFF,async saveFF(){let d=data(),type=document.getElementById('ff-type').value,images=document.getElementById('ff-images').value.split(/\n/).map(x=>x.trim()).filter(x=>/^https:\/\//i.test(x));let name=document.getElementById('ff-name').value.trim();if(!name||!images.length)return alert('Nhập tên acc và ít nhất một URL ảnh HTTPS');let row={type,name,desc:document.getElementById('ff-desc').value,images,price:Number(document.getElementById('ff-price').value||0),hour:Number(document.getElementById('ff-hour').value||0),day:Number(document.getElementById('ff-day').value||0)};if(row.price<0||row.hour<0||row.day<0)return alert('Giá không được âm');try{await syncFFToSupabase(row);let remote=await loadFFFromSupabase();if(remote)d.ff=remote;save(d);alert('Đã lưu acc lên Supabase.');AdminModule.switchTab('ff-social')}catch(e){alert('Không lưu được acc Supabase: '+e.message)}},async deleteFF(i){let d=data(),row=d.ff[i];if(!row||!confirm('Xóa acc này khỏi Supabase?'))return;try{if(row.id){const {error}=await supabaseClient.from('spn_free_fire_accounts').delete().eq('id',row.id);if(error)throw error;}d.ff.splice(i,1);save(d);alert('Đã xóa acc.');AdminModule.switchTab('ff-social')}catch(e){alert('Không xóa được acc Supabase: '+e.message)}},async addSocial(){let d=data(),sel=document.getElementById('soc-platform'),platform=(sel.value==='__custom'?document.getElementById('soc-platform-custom').value:sel.value).trim(),service=document.getElementById('soc-service').value.trim(),price=Number(document.getElementById('soc-price').value),row={platform,service,price,description:document.getElementById('soc-desc').value};if(!platform||!service)return alert('Nhập nền tảng và dịch vụ');if(!Number.isFinite(price)||price<0)return alert('Giá phải là số không âm');try{await syncSocialToSupabase(row);let remote=await loadSocialFromSupabase();if(remote)d.social=remote;save(d);alert('Đã lưu dịch vụ và giá lên Supabase.');AdminModule.switchTab('ff-social')}catch(e){alert('Không lưu được dịch vụ Supabase: '+e.message)}},async editSocial(i){let d=data(),row=d.social[i],p=prompt('Nhập giá mới / 1.000 lượt (đ)',row.price);if(p!==null&&Number.isFinite(Number(p))&&Number(p)>=0){row.price=Number(p);try{await syncSocialToSupabase(row);let remote=await loadSocialFromSupabase();if(remote)d.social=remote;save(d);alert('Đã cập nhật giá trên Supabase.');AdminModule.switchTab('ff-social')}catch(e){alert('Lỗi cập nhật Supabase: '+e.message)}}},async deleteSocial(i){let d=data(),row=d.social[i];if(!row||!confirm('Xóa dịch vụ này khỏi Supabase?'))return;try{if(row.id){const {error}=await supabaseClient.from('spn_social_services').delete().eq('id',row.id);if(error)throw error;}d.social.splice(i,1);save(d);alert('Đã xóa dịch vụ.');AdminModule.switchTab('ff-social')}catch(e){alert('Không xóa được dịch vụ Supabase: '+e.message)}}};
+window.SPNExtras={zoomFF,showRbx,rbxPrice,buyRbx,async ffList(){let d=data();try{let r=await loadFFFromSupabase();if(r){d.ff=r;save(d)}}catch(_){}return data().ff},toggleCustomPlatform(){let s=document.getElementById('soc-platform'),c=document.getElementById('soc-platform-custom');if(s&&c)c.classList.toggle('hidden',s.value!=='__custom')},showFF,listFF,showSocial,updateSocialServices,updateSocialPrice,pickPlatform,submitSocialOrder,buyFF,async saveFF(){let d=data(),type=document.getElementById('ff-type').value,images=document.getElementById('ff-images').value.split(/\n/).map(x=>x.trim()).filter(x=>/^https:\/\//i.test(x));let name=document.getElementById('ff-name').value.trim();if(!name||!images.length)return alert('Nhập tên acc và ít nhất một URL ảnh HTTPS');let row={type,name,desc:document.getElementById('ff-desc').value,images,price:Number(document.getElementById('ff-price').value||0),hour:Number(document.getElementById('ff-hour').value||0),day:Number(document.getElementById('ff-day').value||0)};if(row.price<0||row.hour<0||row.day<0)return alert('Giá không được âm');try{await syncFFToSupabase(row);let remote=await loadFFFromSupabase();if(remote)d.ff=remote;save(d);alert('Đã lưu acc lên Supabase.');AdminModule.switchTab('ff-social')}catch(e){alert('Không lưu được acc Supabase: '+e.message)}},async deleteFF(i){let d=data(),row=d.ff[i];if(!row||!confirm('Xóa acc này khỏi Supabase?'))return;try{if(row.id){const {error}=await supabaseClient.from('spn_free_fire_accounts').delete().eq('id',row.id);if(error)throw error;}d.ff.splice(i,1);save(d);alert('Đã xóa acc.');AdminModule.switchTab('ff-social')}catch(e){alert('Không xóa được acc Supabase: '+e.message)}},async addSocial(){let d=data(),sel=document.getElementById('soc-platform'),platform=(sel.value==='__custom'?document.getElementById('soc-platform-custom').value:sel.value).trim(),service=document.getElementById('soc-service').value.trim(),price=Number(document.getElementById('soc-price').value),row={platform,service,price,description:document.getElementById('soc-desc').value};if(!platform||!service)return alert('Nhập nền tảng và dịch vụ');if(!Number.isFinite(price)||price<0)return alert('Giá phải là số không âm');try{await syncSocialToSupabase(row);let remote=await loadSocialFromSupabase();if(remote)d.social=remote;save(d);alert('Đã lưu dịch vụ và giá lên Supabase.');AdminModule.switchTab('ff-social')}catch(e){alert('Không lưu được dịch vụ Supabase: '+e.message)}},async editSocial(i){let d=data(),row=d.social[i],p=prompt('Nhập giá mới / 1.000 lượt (đ)',row.price);if(p!==null&&Number.isFinite(Number(p))&&Number(p)>=0){row.price=Number(p);try{await syncSocialToSupabase(row);let remote=await loadSocialFromSupabase();if(remote)d.social=remote;save(d);alert('Đã cập nhật giá trên Supabase.');AdminModule.switchTab('ff-social')}catch(e){alert('Lỗi cập nhật Supabase: '+e.message)}}},async deleteSocial(i){let d=data(),row=d.social[i];if(!row||!confirm('Xóa dịch vụ này khỏi Supabase?'))return;try{if(row.id){const {error}=await supabaseClient.from('spn_social_services').delete().eq('id',row.id);if(error)throw error;}d.social.splice(i,1);save(d);alert('Đã xóa dịch vụ.');AdminModule.switchTab('ff-social')}catch(e){alert('Không xóa được dịch vụ Supabase: '+e.message)}}};
 window.addEventListener('DOMContentLoaded',()=>{injectCards();let b=document.querySelector('[data-admintab="international-currency"]');if(b){let n=document.createElement('button');n.dataset.admintab='ff-social';n.className=b.className;n.textContent='🔥 Free Fire & 📱 Mạng xã hội';n.onclick=()=>AdminModule.switchTab('ff-social');(document.querySelector('[data-admintab="stats"]')||b).parentNode.appendChild(n)}let orig=AdminModule.switchTab.bind(AdminModule);AdminModule.switchTab=function(tab){if(tab==='ff-social'){this.currentTab=tab;document.querySelectorAll('.admin-tab-btn').forEach(x=>x.className=x.dataset.admintab===tab?'admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950':'admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#13233e] text-slate-300');let area=document.getElementById('admin-content-area');admin(area);(async()=>{try{let ff=await loadFFFromSupabase(),social=await loadSocialFromSupabase(),d=data();if(ff)d.ff=ff;if(social)d.social=social;save(d);admin(area)}catch(e){console.warn('Admin Supabase refresh:',e.message)}})();return}orig(tab)};});
 })();
 
@@ -8217,8 +8318,9 @@ const ShopInfo = {
   cart(items) {
     const el = document.getElementById('cart-eta'), z = document.getElementById('ck-zreq'), boost = items.some(i => i.category === 'boost');
     { const b = document.getElementById('ck-pri'), f = CartModule.priFee(); if (!items.length) CartModule.priority = false; if (b) { b.hidden = f <= 0 || InternationalModule.isInternational(); b.innerHTML = b.hidden ? '' : this.priHtml('ck-pri-r', f, CartModule.priorityOn()); } }
-    if (z) z.textContent = boost ? '· bắt buộc khi cày thuê' : '· không bắt buộc';
-    if (el) el.innerHTML = this.html(items.map(i => i.category)) + (boost && !InternationalModule.isInternational() ? '<p class="eta-tip">⚔️ Cày thuê: ghi acc đang level bao nhiêu và muốn cày tới đâu. Đừng ghi mật khẩu, shop sẽ nhắn Zalo.</p>' : '');
+    if (z) z.textContent = boost ? '· bắt buộc, để shop liên lạc khi cần' : '· không bắt buộc';
+    CartModule.loginUi(boost && !InternationalModule.isInternational() && !QuickOrder.active);
+    if (el) el.innerHTML = this.html(items.map(i => i.category)) + (boost && !InternationalModule.isInternational() ? '<p class="eta-tip">⚔️ Cày thuê: ghi chú thêm acc đang level bao nhiêu, muốn cày tới đâu. Đừng vào acc trong lúc shop đang cày.</p>' : '');
   },
   async load() { try { await window.SupabaseReady; if (!supabaseClient) return; const { data } = await supabaseClient.rpc('rpc_shop_eta'); if (data && typeof data === 'object' && !Array.isArray(data)) this.auto = data; } catch (_) {} }
 };
@@ -9656,6 +9758,16 @@ body.qk-mode .bst-bar{bottom:calc(232px + env(safe-area-inset-bottom))}
 .pf-go{min-height:48px;border-radius:13px;background:var(--ha);color:#fff;font-size:15px;font-weight:800}.pf-go:disabled{opacity:.6}.pf-form .pf-err{padding:10px 12px;border-radius:12px;background:rgba(244,63,94,.14);border:1px solid rgba(244,63,94,.6);color:var(--ht)}.pf-err[hidden]{display:none}
 .pf-two{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.pf-two button{min-height:46px;border-radius:13px;background:var(--hc);border:1px solid var(--hb);color:var(--ht);font-size:14px;font-weight:700}
 #header-profile{cursor:pointer}
+
+.spn-card .aspect-square:has(>img[data-orig]:not([data-ok]))::before{content:"Đang tải ảnh...";position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:700;color:#a9bbd6;animation:imgwait 1.4s ease-in-out infinite alternate}@keyframes imgwait{from{opacity:.45}to{opacity:1}}@media(prefers-reduced-motion:reduce){.spn-card .aspect-square::before{animation:none!important}}
+html[data-theme="light"] .spn-card .aspect-square:has(>img[data-orig]:not([data-ok]))::before{color:#33475f}
+
+/* Đăng nhập, quên mật khẩu luôn nổi trên trang dịch vụ */
+body:has(#spn-extra-modal) #auth-modal,body:has(#spn-extra-modal) #forgot-modal{z-index:2147483100!important}body:has(#spn-extra-modal) #toast-container{z-index:2147483200!important}
+
+.ck-login{display:grid;gap:7px}.ck-login[hidden]{display:none}.ck-pw{position:relative}.ck-pw input{padding-right:66px}.ck-pw button{position:absolute;right:5px;top:50%;transform:translateY(-50%);height:34px;padding:0 11px;border-radius:9px;background:var(--hc);border:1px solid var(--hb);color:var(--ht);font-size:12.5px;font-weight:700}
+#cart-modal.has-boost>div{overflow-y:auto}#cart-modal.has-boost #cart-items-list{flex:none;overflow:visible}
+.bl-open{width:100%;min-height:42px;border-radius:12px;background:var(--hc);border:1.5px solid var(--ha);color:var(--ht);font-size:13px;font-weight:800}.bl-box{padding:6px 12px;border-radius:13px;background:var(--hc);border:1px solid var(--hb);color:var(--ht);font-size:13px;line-height:1.5}.bl-row{display:flex;align-items:center;gap:9px;padding:6px 0}.bl-row span{flex:0 0 84px;color:var(--hm)}.bl-row b{flex:1;min-width:0;overflow-wrap:anywhere;user-select:all;font-family:ui-monospace,Menlo,Consolas,monospace}.bl-box button{min-height:34px;padding:0 11px;border-radius:9px;background:var(--hc2);border:1px solid var(--hb);color:var(--ht);font-size:12.5px;font-weight:700}.bl-act{display:flex;gap:8px;padding:7px 0}.bl-act .del{border-color:#f43f5e}
 </style>
 <style id="spn-inv">
 .inv-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11px;color:#cbd5e1}.inv-code{color:#fcd34d;font-size:13px}
