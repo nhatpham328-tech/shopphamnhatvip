@@ -1223,9 +1223,9 @@ document.addEventListener('focusout', function (e) {
 
 
   <!-- MODAL: ĐẶT LẠI MẬT KHẨU SAU EMAIL RECOVERY -->
-  <div id="new-password-modal" class="modal-layer hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="new-password-modal" style="z-index:10000" class="modal-layer hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#0c182d] border border-purple-600/40 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl">
-      <h3 class="text-xl font-black text-white">🔐 Đặt mật khẩu mới</h3>
+      <div class="flex items-center justify-between"><h3 class="text-xl font-black text-white">🔐 Đặt mật khẩu mới</h3><button type="button" onclick="UIHelperModule.closeModal('new-password-modal')" aria-label="Đóng" class="p-1.5 rounded-xl bg-white/5 text-slate-300">✕</button></div>
       <p class="text-sm text-slate-300">Nhập mật khẩu mới cho tài khoản của bạn.</p>
       <input id="new-password-input" type="password" minlength="6" autocomplete="new-password" placeholder="Mật khẩu mới (ít nhất 6 ký tự)" class="w-full bg-[#071121] border border-purple-700/50 rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-purple-400">
       <input id="new-password-confirm" type="password" minlength="6" autocomplete="new-password" placeholder="Nhập lại mật khẩu mới" class="w-full bg-[#071121] border border-purple-700/50 rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-purple-400">
@@ -1261,6 +1261,7 @@ document.addEventListener('focusout', function (e) {
         <button id="checkout-submit-btn" onclick="CartModule.checkout()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm shadow-lg">
           ✅ Xác Nhận Thanh Toán Bằng Số Dư
         </button>
+        <button type="button" id="cart-quick-btn" class="qk-guest" style="display:none" onclick="QuickOrder.openGuest()">⚡ Đặt nhanh, không cần đăng nhập</button>
       </div>
     </div>
   </div>
@@ -1513,6 +1514,14 @@ document.addEventListener('focusout', function (e) {
       s.onload = () => finish(true); s.onerror = () => finish(false);
       document.head.appendChild(s);
     });
+    /* Khách mở link "đặt lại mật khẩu" từ email: đọc dấu hiệu trên địa chỉ TRƯỚC khi thư viện Supabase xoá nó đi */
+    const RECOVERY = (() => {
+      const h = new URLSearchParams(location.hash.replace(/^#/, '')), q = new URLSearchParams(location.search);
+      const g = k => h.get(k) || q.get(k) || '';
+      return { on: g('type') === 'recovery' && !!h.get('access_token'), err: !!(g('error_code') || g('error')) };
+    })();
+    const openRecoveryModal = () => { RECOVERY.on = true; document.getElementById('new-password-modal')?.classList.remove('hidden'); };
+    if (RECOVERY.on) openRecoveryModal();
     window.SupabaseReady = (async () => {
       if (!isSupabaseConfigured) return null;
       for (const [i, src] of SUPABASE_SOURCES.entries()) {
@@ -1520,7 +1529,10 @@ document.addEventListener('focusout', function (e) {
         await loadScriptOnce(src, i === 0 ? 7000 : 6000);
       }
       try {
-        if (window.supabase && window.supabase.createClient) supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.URL, SUPABASE_CONFIG.ANON_KEY);
+        if (window.supabase && window.supabase.createClient) {
+          supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.URL, SUPABASE_CONFIG.ANON_KEY);
+          supabaseClient.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') openRecoveryModal(); });
+        }
       } catch (e) { console.warn('Không khởi tạo được Supabase:', e); }
       return supabaseClient;
     })();
@@ -2329,13 +2341,13 @@ document.addEventListener('focusout', function (e) {
         }
         const { data: ordersData0 } = await supabaseClient
           .from('orders')
-          .select('id,user_id,user_name,roblox_user,items,total_paid,status,created_at')
+          .select('id,user_id,user_name,roblox_user,items,total_paid,status,created_at,source,contact,note')
           .order('created_at', { ascending: false })
           .limit(100);
         let ordersData = ordersData0;
         if (this.state.profile.role === 'admin') {
           // Admin: luôn lấy đủ đơn đang chờ + 150 đơn đã xử lý gần nhất (không kéo toàn bộ lịch sử).
-          const cols = 'id,user_id,user_name,roblox_user,items,total_paid,status,created_at';
+          const cols = 'id,user_id,user_name,roblox_user,items,total_paid,status,created_at,source,contact,note';
           const [pend, rest] = await Promise.all([
             supabaseClient.from('orders').select(cols).eq('status', 'pending').order('created_at', { ascending: false }),
             supabaseClient.from('orders').select(cols).neq('status', 'pending').order('created_at', { ascending: false }).limit(150)
@@ -2349,6 +2361,7 @@ document.addEventListener('focusout', function (e) {
             userId: o.user_id,
             userName: o.user_name,
             robloxUser: o.roblox_user,
+            source: o.source || 'account', contact: o.contact || '', note: o.note || '',
             items: Array.isArray(o.items) ? o.items : [],
             totalPaid: Number(o.total_paid),
             status: o.status,
@@ -2682,7 +2695,7 @@ document.addEventListener('focusout', function (e) {
           if (error) throw error;
           UIHelperModule.toast('Đã gửi link đặt lại mật khẩu. Hãy kiểm tra hộp thư và mục Spam.', 'success');
         } catch (err) {
-          UIHelperModule.toast('Không gửi được email đặt lại mật khẩu: ' + (err.message || 'Vui lòng thử lại.'), 'error');
+          UIHelperModule.toast('Không gửi được email đặt lại mật khẩu: ' + (/rate limit|seconds/i.test(err.message || '') ? 'Bạn vừa yêu cầu quá nhiều lần, hãy chờ một lúc rồi thử lại.' : (err.message || 'Vui lòng thử lại.')), 'error');
         } finally {
           btn.disabled = false;
           btn.textContent = 'Quên mật khẩu?';
@@ -3543,6 +3556,7 @@ document.addEventListener('focusout', function (e) {
           <p class="arx-note">Thanh toán bằng số dư ví. Mua xong TK/MK hiện ngay trong đơn hàng, nhớ chụp màn hình lại.</p>
           ${loginWarrantyHtml('margin:6px 18px 0')}
           <div class="arx-acts"><button type="button" class="arx-cancel" onclick="CatalogModule.closeArxBuy()">Huỷ</button><button type="button" class="arx-confirm" id="arx-confirm" onclick="CatalogModule.confirmArxBuy('${escHtml(p.id)}')">Xác nhận mua</button></div>
+          ${AuthModule.getCurrentUser() || InternationalModule.isInternational() ? '' : `<div style="padding:0 18px 18px"><button type="button" class="qk-guest" onclick="QuickOrder.openGuest('${escHtml(p.id)}')">⚡ Đặt nhanh, không cần đăng nhập</button></div>`}
         </div>`;
         m.classList.add('on'); document.body.style.overflow = 'hidden';
       },
@@ -3691,6 +3705,8 @@ document.addEventListener('focusout', function (e) {
         const submitBtn = document.getElementById('checkout-submit-btn');
         if (submitBtn) submitBtn.textContent = tr('Request order via Messenger', '✅ Xác Nhận Thanh Toán Bằng Số Dư');
         const user = AuthModule.getCurrentUser();
+        const quickBtn = document.getElementById('cart-quick-btn');
+        if (quickBtn) quickBtn.style.display = !user && !intl && this.items.length ? '' : 'none';
         const rank = user ? UIHelperModule.getUserRank(user.totalSpent, user.rankOverride) : StorageModule.RANK_TIERS[0];
 
         if (this.items.length === 0) {
@@ -4388,7 +4404,7 @@ document.addEventListener('focusout', function (e) {
       ordFilter: 'pending', ordQuery: '', ordLimit: 20,
       orderBucket(o) {
         const st = String(o.status || '').toLowerCase();
-        if (st === 'pending' || st === 'processing') return 'pending';
+        if (st === 'pending' || st === 'processing') return isQuick(o) ? 'quick' : 'pending';
         if (st === 'done' || st === 'completed') return 'done';
         return 'cancelled';
       },
@@ -4432,7 +4448,7 @@ document.addEventListener('focusout', function (e) {
         return { accs, risk: accs.some(a => a.risk), seen: ev.length > 0 };
       },
       riskIcon(o) {
-        if (!this.hasLoginItem(o)) return '';
+        if (isQuick(o) || !this.hasLoginItem(o)) return '';
         const a = this.auditOf(o); if (!a || !a.seen) return '';
         return a.risk ? '<span class="aud-ic bad">! Có rủi ro</span>' : '<span class="aud-ic">✓ Chưa thấy rủi ro</span>';
       },
@@ -4447,26 +4463,27 @@ document.addEventListener('focusout', function (e) {
       },
       orderCardHtml(o) {
         return `
-          <div class="spn-ord p-4 rounded-2xl bg-[#071121] border border-purple-700/40 space-y-3">
+          <div class="spn-ord ${isQuick(o) ? 'qk-card' : ''} p-4 rounded-2xl bg-[#071121] border border-purple-700/40 space-y-3">
+            ${QuickOrder.headHtml(o)}
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span class="text-xs font-black text-amber-400">${o.id}</span> ${this.riskIcon(o)} •
                 <span class="text-xs font-bold text-white">${escHtml(o.userName)}</span> •
-                <span class="text-xs text-cyan-300">Roblox: ${escHtml(o.robloxUser)}</span>
+                <span class="text-xs text-cyan-300">Roblox: ${escHtml(o.robloxUser || '(không có)')}</span>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <a href="https://zalo.me/0559309990" target="_blank" rel="noopener" title="Mở Zalo để hỗ trợ đơn ${o.id}" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/40 text-sky-300 text-xs font-bold">💬 Zalo</a>
                 <a href="https://m.me/61591895926227" target="_blank" rel="noopener" title="Mở Messenger để liên hệ khách về đơn ${o.id}" class="px-2.5 py-1 rounded-lg bg-[#00b2ff]/15 border border-[#00b2ff]/40 text-[#39c5ff] text-xs font-bold inline-flex items-center gap-1"><svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4 fill-current"><path d="M12 2C6.48 2 2 6.18 2 11.34c0 2.94 1.47 5.56 3.77 7.28V22l3.45-1.9c.9.25 1.83.38 2.78.38 5.52 0 10-4.18 10-9.34S17.52 2 12 2Zm1.08 12.58-2.55-2.72-4.98 2.72 5.48-5.82 2.62 2.72 4.91-2.72-5.48 5.82Z"/></svg>Messenger</a>
                 <span class="text-xs font-black text-emerald-400">${UIHelperModule.formatMoney(o.totalPaid)}</span>
                 ${o.status === 'pending' ? `
-                  <button onclick="AdminModule.completeOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">✅ Duyệt Hoàn Tất</button>
-                  <button onclick="AdminModule.cancelOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">✕ Hủy &amp; Hoàn Tiền</button>
+                  <button onclick="AdminModule.completeOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">${isQuick(o) ? '✅ Đã nhận tiền · Duyệt' : '✅ Duyệt Hoàn Tất'}</button>
+                  <button onclick="AdminModule.cancelOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">${isQuick(o) ? '✕ Huỷ đơn' : '✕ Hủy &amp; Hoàn Tiền'}</button>
                 ` : `<span class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold uppercase">${o.status}</span>`}
                 ${o.status !== 'pending' ? `<button onclick="AdminModule.deleteOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold">🗑 Xóa đơn</button>` : ''}
               </div>
             </div>
-            <div class="text-xs text-slate-300">🕒 Mua lúc <b class="text-white">${escHtml(o.createdAt || '—')}</b>${o.createdAtSort ? ` <span class="text-slate-400">(${this.agoText(o.createdAtSort)})</span>` : ''}</div>
-            ${this.auditHtml(o)}
+            <div class="text-xs text-slate-300">🕒 ${isQuick(o) ? 'Ghi lúc' : 'Mua lúc'} <b class="text-white">${escHtml(o.createdAt || '—')}</b>${o.createdAtSort ? ` <span class="text-slate-400">(${this.agoText(o.createdAtSort)})</span>` : ''}</div>
+            ${isQuick(o) ? '' : this.auditHtml(o)}
             <div class="text-xs text-slate-300">Sản phẩm: ${escHtml(o.items.map(i => this.getOrderItemLabel(i)).join(', '))}</div>
             ${this.orderThumbsHtml(o)}
             <div class="flex flex-wrap gap-2 rounded-xl bg-purple-950/40 border border-purple-700/30 p-3">
@@ -4483,8 +4500,9 @@ document.addEventListener('focusout', function (e) {
         const chip = (k, label) => `<button type="button" data-ordchip="${k}" onclick="AdminModule.ordSetFilter('${k}')" class="px-3 py-1.5 rounded-xl text-xs font-bold">${label} <span data-n class="opacity-80"></span></button>`;
         area.innerHTML = `
           <div class="sticky top-0 z-10 bg-[#0b162a] pb-2 space-y-2">
+            <button type="button" class="qk-new" onclick="QuickOrder.openAdmin()">⚡ Ghi đơn nhanh</button>
             <div class="flex flex-wrap items-center gap-2">
-              ${chip('pending', '⏳ Chờ duyệt')}${chip('done', '✅ Đã xong')}${chip('cancelled', '✕ Đã hủy')}${chip('all', 'Tất cả')}
+              ${chip('pending', '⏳ Chờ duyệt')}${chip('quick', '⚡ Đơn nhanh')}${chip('done', '✅ Đã xong')}${chip('cancelled', '✕ Đã hủy')}${chip('all', 'Tất cả')}
               <button type="button" onclick="AdminModule.openCleanup()" class="ml-auto px-3 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold">🧹 Dọn dẹp đơn đã xong</button>
             </div>
             <input type="text" value="${escHtml(this.ordQuery)}" oninput="AdminModule.ordSearch(this.value)" placeholder="🔍 Tìm theo mã đơn, tên khách, Roblox, sản phẩm..." class="w-full bg-[#071121] border border-purple-700/50 rounded-xl px-3.5 py-2 text-xs text-white">
@@ -4502,26 +4520,27 @@ document.addEventListener('focusout', function (e) {
         const host = document.getElementById('ord-list');
         if (!host) return;
         const all = StorageModule.getOrders() || [];
-        const counts = { pending: 0, done: 0, cancelled: 0, all: all.length };
+        const counts = { pending: 0, quick: 0, done: 0, cancelled: 0, all: all.length };
         all.forEach(o => { counts[this.orderBucket(o)]++; });
         document.querySelectorAll('[data-ordchip]').forEach(b => {
           const k = b.dataset.ordchip;
           const on = k === this.ordFilter;
-          b.className = 'px-3 py-1.5 rounded-xl text-xs font-bold ' + (on ? 'bg-amber-500 text-slate-950' : 'bg-[#13233e] text-slate-300 hover:text-white');
+          b.className = k === 'quick' ? 'qk-chip' + (on ? ' on' : '') + (counts.quick ? ' has' : '') : 'px-3 py-1.5 rounded-xl text-xs font-bold ' + (on ? 'bg-amber-500 text-slate-950' : 'bg-[#13233e] text-slate-300 hover:text-white');
           const n = b.querySelector('[data-n]'); if (n) n.textContent = counts[k];
         });
         const q = this.ordQuery.trim().toLowerCase();
         let list = this.ordFilter === 'all' ? all : all.filter(o => this.orderBucket(o) === this.ordFilter);
-        if (q) list = list.filter(o => (String(o.id) + ' ' + (o.userName || '') + ' ' + (o.robloxUser || '') + ' ' + (o.items || []).map(i => this.getOrderItemLabel(i)).join(' ')).toLowerCase().includes(q));
+        if (q) list = list.filter(o => (String(o.id) + ' ' + (o.contact || '') + ' ' + (o.note || '') + ' ' + (o.userName || '') + ' ' + (o.robloxUser || '') + ' ' + (o.items || []).map(i => this.getOrderItemLabel(i)).join(' ')).toLowerCase().includes(q));
         if (!list.length) { host.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">${all.length ? 'Không có đơn nào trong mục này.' : 'Chưa có đơn hàng nào trong hệ thống.'}</div>`; return; }
         const shown = list.slice(0, this.ordLimit);
         // Tải nhật ký cho đơn acc đang hiện (tối đa 30 giây một lần cho mỗi đơn)
         this._evAt = this._evAt || {};
-        const need = shown.filter(o => this.hasLoginItem(o) && !(Date.now() - (this._evAt[o.id] || 0) < 30000)).map(o => o.id);
+        const need = shown.filter(o => !isQuick(o) && this.hasLoginItem(o) && !(Date.now() - (this._evAt[o.id] || 0) < 30000)).map(o => o.id);
         if (need.length && supabaseClient) {
           need.forEach(id => { this._evAt[id] = Date.now(); });
           this.loadOrderEvents(need).then(ok => { if (ok) this.renderOrderList(); }).catch(e => console.warn('order events', e));
         }
+        QuickOrder.preloadLogins(shown);
         host.innerHTML = shown.map(o => this.orderCardHtml(o)).join('') +
           (list.length > shown.length ? `<div class="text-center"><button type="button" onclick="AdminModule.ordMore()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs">Xem thêm (${list.length - shown.length} đơn nữa)</button></div>` : '');
       },
@@ -4676,7 +4695,8 @@ document.addEventListener('focusout', function (e) {
         try {
           // Đơn acc: lấy nhật ký mới nhất, có dấu hiệu rủi ro thì hỏi lại trước khi duyệt
           const ordNow = (StorageModule.getOrders() || []).find(x => String(x.id) === String(orderId));
-          if (ordNow && this.hasLoginItem(ordNow) && supabaseClient) {
+          if (isQuick(ordNow) && !confirm(`Đã nhận đủ ${UIHelperModule.formatMoney(ordNow.totalPaid)} của ${ordNow.userName}?\n\nBấm OK: đơn thành "Đã thanh toán" và hàng trong kho tự trừ.`)) return;
+          if (ordNow && !isQuick(ordNow) && this.hasLoginItem(ordNow) && supabaseClient) {
             try { await this.loadOrderEvents([ordNow.id]); this.renderOrderList(); } catch (_) {}
             const au = this.auditOf(ordNow);
             if (au && au.risk) {
@@ -4751,7 +4771,7 @@ document.addEventListener('focusout', function (e) {
             }
           }
 
-          UIHelperModule.toast('✅ Đã duyệt hoàn tất đơn & cộng tích lũy VIP cho khách!', 'success');
+          UIHelperModule.toast(isQuick(completedOrder) ? '✅ Đã thanh toán, hàng đã trừ. Đơn nằm ở mục Đã xong.' : '✅ Đã duyệt hoàn tất đơn & cộng tích lũy VIP cho khách!', 'success');
         } catch (e) {
           console.error('completeOrder lỗi:', e);
           UIHelperModule.toast('Không hoàn tất được đơn: ' + (e?.message || e?.details || e), 'error');
@@ -4809,7 +4829,7 @@ document.addEventListener('focusout', function (e) {
           }
           const cancelled = this.setLocalOrderStatus(orderId, 'cancelled');
           this.updateBadges(); this.renderOrderList();
-          UIHelperModule.toast('Đã hủy đơn & hoàn tiền lại cho khách.', 'info');
+          UIHelperModule.toast(isQuick(cancelled) ? 'Đã huỷ đơn nhanh (chưa trừ hàng nên không phải hoàn gì).' : 'Đã hủy đơn & hoàn tiền lại cho khách.', 'info');
           if (cancelled && cancelled.userId === AuthModule.getCurrentUser()?.id) StorageModule.syncUserData().then(() => AuthModule.syncHeaderUI());
           // Hủy đơn có Trái sẽ hoàn lại tồn kho: chỉ khi đó mới tải lại danh sách sản phẩm (chạy nền).
           if (cancelled && (cancelled.items || []).some(i => isStockCat(String(i.category || '')))) StorageModule.syncPublicData().then(() => CatalogModule.scheduleRender()).catch(() => {});
@@ -5230,7 +5250,7 @@ document.addEventListener('focusout', function (e) {
         const short = n => n >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + 'tr' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
         const chart = `<div class="st-chart">${days.map(d => `<div class="st-col" title="${d.label}: ${fmt(d.v)} · ${d.n} đơn"><span class="st-v">${d.v ? short(d.v) : ''}</span><i style="height:${Math.max(d.v ? 4 : 1, d.v / maxDay * 100)}%"></i><span class="st-l">${d.label}</span></div>`).join('')}</div>`;
         // ---- Bán chạy theo loại (30 ngày) ----
-        const CAT_LABEL = { dragon: '🐉 Rồng', pot: '🧪 Pot', coin: '🪙 Coin', robux: '🟩 Robux', robux_gift: '🎁 Robux gift', acc_robux: '👑 Acc Robux', bf_fruit: '🍎 Trái', bf_skin: '✨ Skin', bf_gamepass: '🎟️ Game Pass', bf_event: '🎉 Sự kiện', bf_account: '👤 Acc BF', bf_bag: '🎁 Túi mù', social: '📣 MXH', freefire: '🔥 Free Fire' };
+        const CAT_LABEL = { dragon: '🐉 Rồng', pot: '🧪 Pot', coin: '🪙 Coin', robux: '🟩 Robux', robux_gift: '🎁 Robux gift', acc_robux: '👑 Acc Robux', custom: '⚡ Món ghi tay', bf_fruit: '🍎 Trái', bf_skin: '✨ Skin', bf_gamepass: '🎟️ Game Pass', bf_event: '🎉 Sự kiện', bf_account: '👤 Acc BF', bf_bag: '🎁 Túi mù', social: '📣 MXH', freefire: '🔥 Free Fire' };
         const sold = {};
         done.forEach(x => (Array.isArray(x.items) ? x.items : []).forEach(it => { const c = String(it.category || 'khác'); const q = Number(it.qty) || 1; (sold[c] = sold[c] || { n: 0, v: 0 }); sold[c].n += q; sold[c].v += (Number(it.price) || 0) * q; }));
         const soldArr = Object.entries(sold).sort((a, b) => b[1].v - a[1].v).slice(0, 8);
@@ -7300,6 +7320,7 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
       },
       chooseFirstLanguage(lang){this.chooseMarket(lang==='en'?'intl':'vi',this.currency||'USD');},
       showFirstLanguageChoice(){
+        if(RECOVERY.on||RECOVERY.err)return;
         if(localStorage.getItem('spn_language_choice_done')||localStorage.getItem('spn_market'))return;
         const modal=document.getElementById('first-language-modal');if(modal){modal.classList.remove('hidden');modal.classList.add('flex');}
       },
@@ -7396,17 +7417,179 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
     };
 
 
+    /* ============================================================
+     * QuickOrder - Đơn ghi nhanh: admin tự ghi, hoặc khách CHƯA đăng nhập tự đặt.
+     * Chưa trừ gì cho tới khi admin bấm Duyệt (= đã thanh toán).
+     * ============================================================ */
+    const isQuick = o => !!o && !!o.source && o.source !== 'account';
+    const QuickOrder = {
+      mode: '', items: [], key: '', busy: false, logins: {},
+      EX: { robux: 'Robux 1S', robux_gift: 'Gamepass / Robux 120H', coin: 'Coin Dragon' },
+      unit(p) { return p.promoActive && Number(p.promoPercent) > 0 ? Math.round(p.price * (1 - Number(p.promoPercent) / 100)) : Number(p.price) || 0; },
+      sum() { return this.items.reduce((a, i) => a + i.price * i.qty, 0); },
+      newKey() { return crypto.randomUUID ? crypto.randomUUID() : 'qk-' + Date.now() + '-' + Math.random().toString(36).slice(2); },
+      box(html) {
+        let m = document.getElementById('quick-modal');
+        if (!m) { m = document.createElement('div'); m.id = 'quick-modal'; document.body.appendChild(m); }
+        m.innerHTML = `<div class="qk-box" role="dialog" aria-modal="true">${html}</div>`; m.classList.add('on');
+      },
+      close() { document.getElementById('quick-modal')?.classList.remove('on'); },
+      head(t) { return `<div class="qk-h"><h3>${t}</h3><button type="button" onclick="QuickOrder.close()" aria-label="Đóng">✕</button></div>`; },
+      err(t) { const e = document.getElementById('qk-err'); if (e) { e.textContent = t || ''; e.style.display = t ? '' : 'none'; if (t) e.scrollIntoView({ block: 'nearest' }); } },
+      val(id) { return (document.getElementById(id)?.value || '').trim(); },
+      itemsHtml() {
+        return this.items.map((i, n) => `<div class="qk-it"><span>${escHtml(i.name)}${i.qty > 1 ? ' ×' + i.qty : ''}</span><b>${UIHelperModule.formatMoney(i.price * i.qty)}</b>${this.mode === 'admin' ? `<button type="button" onclick="QuickOrder.remove(${n})" aria-label="Bỏ món">✕</button>` : ''}</div>`).join('');
+      },
+      /* ---------- Khách chưa đăng nhập ---------- */
+      openGuest(productId) {
+        if (AuthModule.getCurrentUser()) { UIHelperModule.toast('Bạn đã đăng nhập, hãy mua ngay bằng số dư nhé!', 'info'); return; }
+        this.mode = 'guest'; this.key = this.newKey(); this.fromCart = !productId;
+        if (productId) {
+          const p = StorageModule.getProducts().find(x => String(x.id) === String(productId));
+          if (!p || isHeld(p)) { heldMsg(); return; }
+          this.items = [{ id: p.id, name: p.name, price: this.unit(p), qty: 1, cat: p.category }];
+        } else this.items = CartModule.items.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty, cat: i.category }));
+        if (!this.items.length) return;
+        const needRb = !this.items.every(i => deliversLogin(String(i.cat || '')));
+        const rb = this.val('checkout-roblox-user');
+        this.box(`${this.head('⚡ Đặt nhanh')}
+          <div class="qk-list">${this.itemsHtml()}<div class="qk-sum"><span>Tổng</span><b>${UIHelperModule.formatMoney(this.sum())}</b></div></div>
+          <label>Tên của bạn<input id="qk-name" maxlength="60" autocomplete="name"></label>
+          <label>Số Zalo hoặc link Facebook<input id="qk-contact" maxlength="120" placeholder="Để shop liên hệ giao hàng"></label>
+          ${needRb ? `<label>Tên nhân vật Roblox<input id="qk-roblox" maxlength="50" autocapitalize="off" value="${escHtml(rb)}"></label>` : ''}
+          <p class="qk-note">Đơn này <b>chưa thanh toán</b> và chưa giữ hàng. Shop nhận tiền xong mới duyệt và giao.</p>
+          <div id="qk-err" class="qk-err" style="display:none"></div>
+          <button type="button" id="qk-go" class="qk-go" onclick="QuickOrder.submit()">Gửi đơn</button>
+          <button type="button" class="qk-link" onclick="QuickOrder.close();CatalogModule.closeArxBuy();UIHelperModule.closeModal('cart-modal');AuthModule.openAuthModal('login')">Hoặc đăng nhập để mua ngay</button>`);
+      },
+      guestDone(d) {
+        const line = `Mã đơn ${d.order_id} - ${UIHelperModule.formatMoney(d.total)}`;
+        this.box(`${this.head('Đã gửi đơn')}
+          <div class="qk-code"><span class="qk-unpaid">● Chưa thanh toán</span><b>${escHtml(d.order_id)}</b><strong>${UIHelperModule.formatMoney(d.total)}</strong>
+            <button type="button" data-copy="${escHtml(line)}" onclick="OrderModule.copyFrom(this)">📋 Chép mã đơn</button></div>
+          <ol class="qk-steps"><li>Nhắn Zalo shop kèm mã đơn để hỏi còn hàng.</li><li>Chuyển khoản Momo / Bank <b>0395033213</b> (PHẠM MINH NHẬT). <button type="button" data-copy="0395033213" onclick="OrderModule.copyFrom(this)">Chép số</button></li><li>Shop nhận tiền, duyệt đơn và giao hàng qua Zalo.</li></ol>
+          <a class="qk-go" href="https://zalo.me/0559309990" target="_blank" rel="noopener">💬 Nhắn Zalo 0559309990</a>`);
+      },
+      /* ---------- Admin ghi đơn ---------- */
+      openAdmin() {
+        this.mode = 'admin'; this.items = []; this.key = this.newKey(); this.touched = false;
+        this.box(`${this.head('⚡ Ghi đơn nhanh')}
+          <label>Tên khách<input id="qk-name" maxlength="60" autocomplete="off"></label>
+          <div class="qk-sec">Món khách mua</div>
+          <div class="qk-row"><input id="qk-cname" maxlength="120" placeholder="Tên món (tự ghi)"><input id="qk-cprice" class="qk-p" inputmode="numeric" placeholder="Giá" oninput="TopupModule.formatInput(this);QuickOrder.syncTotal()"><button type="button" onclick="QuickOrder.addCustom()">＋</button></div>
+          <input id="qk-find" placeholder="🔍 Hoặc tìm hàng trong kho (duyệt xong tự trừ)" oninput="QuickOrder.find(this.value)" autocomplete="off">
+          <div id="qk-res"></div>
+          <div class="qk-row"><select id="qk-ex">${Object.entries(this.EX).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select><input id="qk-examt" class="qk-p" inputmode="numeric" placeholder="Số tiền" oninput="TopupModule.formatInput(this)"><button type="button" onclick="QuickOrder.addEx()">＋</button></div>
+          <div id="qk-items" class="qk-list" style="display:none"></div>
+          <label>Tổng tiền khách phải trả<input id="qk-total" inputmode="numeric" placeholder="0" oninput="TopupModule.formatInput(this);QuickOrder.touched=!!this.value"></label>
+          <details><summary>Thêm Zalo, tên Roblox, ghi chú</summary>
+            <label>Zalo / Facebook<input id="qk-contact" maxlength="120"></label><label>Tên Roblox<input id="qk-roblox" maxlength="50" autocapitalize="off"></label><label>Ghi chú<input id="qk-note" maxlength="300"></label></details>
+          <div id="qk-err" class="qk-err" style="display:none"></div>
+          <button type="button" id="qk-go" class="qk-go" onclick="QuickOrder.submit()">Lưu đơn · Chưa thanh toán</button>`);
+      },
+      pendingCustom() { const name = this.val('qk-cname'), price = UIHelperModule.parseDots(this.val('qk-cprice')); return name && price ? { id: '', name, price, qty: 1 } : null; },
+      syncTotal() {
+        const el = document.getElementById('qk-total'); if (!el || this.touched) return;
+        const c = this.pendingCustom() || { price: UIHelperModule.parseDots(this.val('qk-cprice')) };
+        const t = this.sum() + (c.price || 0); el.value = t ? UIHelperModule.formatDots(t) : '';
+      },
+      draw() { const h = document.getElementById('qk-items'); if (h) { h.innerHTML = this.itemsHtml(); h.style.display = this.items.length ? '' : 'none'; } this.err(''); this.syncTotal(); },
+      addCustom() {
+        const c = this.pendingCustom(); if (!c) { this.err('Nhập tên món và giá trước khi thêm.'); return; }
+        this.items.push(c); ['qk-cname', 'qk-cprice'].forEach(i => { document.getElementById(i).value = ''; }); this.draw();
+      },
+      addEx() {
+        const a = UIHelperModule.parseDots(this.val('qk-examt')), k = this.val('qk-ex');
+        if (a < 10000) { this.err('Số tiền quy đổi từ 10.000đ trở lên.'); return; }
+        this.items.push({ id: `ex_${a}_${k}`, name: `${this.EX[k]} · gói ${UIHelperModule.formatMoney(a)}`, price: a, qty: 1 });
+        document.getElementById('qk-examt').value = ''; this.draw();
+      },
+      find(q) {
+        const h = document.getElementById('qk-res'); q = String(q || '').trim().toLowerCase(); if (!h) return;
+        if (!q) { h.innerHTML = ''; return; }
+        const L = StorageModule.getProducts().filter(p => p.active !== false && !isHeld(p) && !(isStockCat(p.category) && !(Number(p.stock) > 0)) && `${p.name} ${p.dragonCode || p.badge || ''}`.toLowerCase().includes(q)).slice(0, 8);
+        h.innerHTML = L.length ? L.map(p => `<button type="button" class="qk-hit" data-id="${escHtml(p.id)}" onclick="QuickOrder.addProduct(this.dataset.id)"><span>${escHtml((p.category === 'dragon' ? (p.dragonCode || p.badge || '') + ' ' : '') + p.name)}</span><b>${UIHelperModule.formatMoney(this.unit(p))}</b></button>`).join('') : '<div class="qk-note">Không thấy hàng này trong kho.</div>';
+      },
+      addProduct(id) {
+        const p = StorageModule.getProducts().find(x => String(x.id) === String(id)); if (!p) return;
+        const ex = this.items.find(i => i.id === p.id), one = ['dragon', 'acc_robux', 'bf_account'].includes(p.category);
+        if (ex) { if (one || (isStockCat(p.category) && ex.qty >= Number(p.stock))) { this.err('Món này đã hết số lượng để thêm.'); return; } ex.qty++; }
+        else this.items.push({ id: p.id, name: (p.category === 'dragon' ? (p.dragonCode || p.badge || '') + ' ' : '') + p.name, price: this.unit(p), qty: 1 });
+        document.getElementById('qk-find').value = ''; this.find(''); this.draw();
+      },
+      remove(n) { this.items.splice(n, 1); this.draw(); },
+      async submit() {
+        if (this.busy) return;
+        const admin = this.mode === 'admin', name = this.val('qk-name'), contact = this.val('qk-contact'), roblox = this.val('qk-roblox');
+        const c = admin ? this.pendingCustom() : null, items = c ? [...this.items, c] : this.items;
+        if (!name) { this.err('Nhập tên khách.'); return; }
+        if (!items.length) { this.err('Thêm ít nhất 1 món (tên món và giá).'); return; }
+        if (!admin && contact.length < 6) { this.err('Nhập số Zalo hoặc link Facebook để shop liên hệ.'); return; }
+        if (!admin && document.getElementById('qk-roblox') && !roblox) { this.err('Nhập tên nhân vật Roblox để nhận hàng.'); return; }
+        const btn = document.getElementById('qk-go'), label = btn.textContent;
+        this.busy = true; btn.disabled = true; btn.textContent = 'Đang gửi…'; this.err('');
+        try {
+          await window.SupabaseReady;
+          if (!supabaseClient) throw new Error('Chưa kết nối được máy chủ, thử lại sau vài giây.');
+          const { data, error } = await supabaseClient.rpc('rpc_quick_order', {
+            p_as_admin: admin, p_name: name, p_contact: contact, p_roblox: roblox, p_key: this.key,
+            p_items: items.map(i => i.id ? { id: i.id, qty: i.qty } : { name: i.name, price: i.price, qty: i.qty }),
+            p_total: admin && this.touched ? UIHelperModule.parseDots(this.val('qk-total')) : null, p_note: admin ? this.val('qk-note') : null
+          });
+          if (error) throw error;
+          if (admin) {
+            this.close(); UIHelperModule.toast(`Đã ghi đơn ${data.order_id} · ${UIHelperModule.formatMoney(data.total)} · chưa thanh toán`, 'success');
+            await StorageModule.refreshOrders(); AdminModule.updateBadges(); AdminModule.ordSetFilter('quick');
+          } else {
+            if (this.fromCart) { CartModule.items = []; CartModule.currentIdempotencyKey = null; CartModule.updateBadge(); UIHelperModule.closeModal('cart-modal'); }
+            CatalogModule.closeArxBuy(); this.guestDone(data);
+          }
+        } catch (e) { this.err(e.message || 'Không gửi được đơn, thử lại nhé.'); }
+        finally { this.busy = false; if (document.body.contains(btn)) { btn.disabled = false; btn.textContent = label; } }
+      },
+      /* ---------- Thẻ đơn trong admin ---------- */
+      headHtml(o) {
+        if (!isQuick(o)) return '';
+        const st = AdminModule.orderBucket(o), L = this.logins[o.id];
+        const pill = st === 'quick' ? '<span class="qk-unpaid">● CHƯA THANH TOÁN</span>' : st === 'done' ? '<span class="qk-paid">✓ Đã thanh toán</span>' : '<span class="qk-off">Đã huỷ</span>';
+        return `<div class="qk-top"><span class="qk-src">⚡ ${o.source === 'admin' ? 'Shop tự ghi' : 'Khách đặt nhanh'}</span>${pill}</div>
+          ${o.contact ? `<div class="qk-ct">Liên hệ: <b>${escHtml(o.contact)}</b> <button type="button" data-copy="${escHtml(o.contact)}" onclick="OrderModule.copyFrom(this)">Chép</button></div>` : ''}
+          ${o.note ? `<div class="qk-ct">Ghi chú: ${escHtml(o.note)}</div>` : ''}
+          ${st === 'done' && AdminModule.hasLoginItem(o) ? (L && !L.length ? '<div class="qk-ct">TK/MK đã xoá (quá 3 ngày).</div>' : `<button type="button" class="qk-send" onclick="QuickOrder.copyLogins('${o.id}')">📋 Chép TK/MK để gửi khách</button>${L ? `<div class="qk-ct">Tài khoản: <b>${L.map(x => escHtml(x.username)).join(', ')}</b></div>` : ''}`) : ''}`;
+      },
+      async preloadLogins(list) {
+        const ids = list.filter(o => isQuick(o) && o.status === 'done' && AdminModule.hasLoginItem(o) && !(o.id in this.logins)).map(o => o.id);
+        if (!ids.length || !supabaseClient) return;
+        ids.forEach(id => { this.logins[id] = null; });
+        try {
+          const { data, error } = await supabaseClient.from('order_deliveries').select('order_id,title,username,password,twofa,note').in('order_id', ids);
+          if (error) throw error;
+          ids.forEach(id => { this.logins[id] = (data || []).filter(d => d.order_id === id); });
+          AdminModule.renderOrderList();
+        } catch (e) { ids.forEach(id => { delete this.logins[id]; }); console.warn('quick logins', e); }
+      },
+      copyLogins(id) {
+        const L = this.logins[id];
+        if (!L || !L.length) { UIHelperModule.toast('Đang tải TK/MK, bấm lại sau một giây.', 'info'); AdminModule.renderOrderList(); return; }
+        const text = L.map(d => [d.title, 'Tài khoản: ' + cleanCred(d.username), 'Mật khẩu: ' + cleanCred(d.password), d.twofa ? 'Khoá 2FA: ' + cleanCred(d.twofa) : '', d.note ? 'Ghi chú: ' + d.note : ''].filter(Boolean).join('\n')).join('\n\n');
+        copyTextSafe(text).then(ok => UIHelperModule.toast(ok ? 'Đã chép TK/MK, dán vào Zalo gửi khách.' : 'Trình duyệt chặn sao chép, thử mở web bằng Safari/Chrome.', ok ? 'success' : 'error'));
+      }
+    };
+
     window.submitNewPassword = async function() {
       const password = document.getElementById('new-password-input').value;
       const confirm = document.getElementById('new-password-confirm').value;
       const btn = document.getElementById('save-new-password-btn');
       if (password.length < 6) { UIHelperModule.toast('Mật khẩu cần ít nhất 6 ký tự.', 'error'); return; }
       if (password !== confirm) { UIHelperModule.toast('Hai mật khẩu không khớp.', 'error'); return; }
-      if (!supabaseClient) { UIHelperModule.toast('Chưa kết nối Supabase.', 'error'); return; }
       btn.disabled = true; btn.textContent = 'Đang cập nhật...';
       try {
+        await window.SupabaseReady;
+        if (!supabaseClient) throw new Error('Mạng chậm, chưa kết nối được. Thử lại sau vài giây.');
+        const { data: ses } = await supabaseClient.auth.getSession();
+        if (!ses || !ses.session) throw new Error('Link đã dùng rồi hoặc hết hạn. Hãy bấm "Quên mật khẩu?" để nhận link mới.');
         const { error } = await supabaseClient.auth.updateUser({ password });
-        if (error) throw error;
+        if (error) throw new Error(/different from the old/i.test(error.message) ? 'Mật khẩu mới phải khác mật khẩu cũ.' : error.message);
         document.getElementById('new-password-modal').classList.add('hidden');
         UIHelperModule.toast('Đổi mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.', 'success');
         document.getElementById('new-password-input').value = '';
@@ -7426,6 +7609,11 @@ Nhập XOA để xác nhận. Thao tác này không thể hoàn tác.`);
       ['site-currency-select','mobile-currency-select'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=InternationalModule.currency;});
       InternationalModule.showFirstLanguageChoice();
       FulongMascotModule.init();
+      if (RECOVERY.err) {
+        try { history.replaceState(null, '', location.pathname); } catch (_) {}
+        AuthModule.openAuthModal('login');
+        UIHelperModule.toast('Link trong email đã dùng rồi hoặc hết hạn. Nhập email rồi bấm "Quên mật khẩu?" để nhận link mới.', 'error');
+      }
       // 1) Hiện ngay sản phẩm đã lưu từ lần trước (không chờ mạng).
       StorageModule.loadCache();
       try { CatalogModule.setCategory('all'); } catch (e) { console.warn(e); }
@@ -9029,6 +9217,47 @@ html[data-theme="light"] .ag-pill{color:#fff}
 }
 </style>
 
+<style id="spn-quick-order">
+#toast-container{z-index:10001}
+#quick-modal{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(2,6,15,.75)}
+#quick-modal.on{display:flex}
+.qk-box{width:100%;max-width:440px;max-height:calc(100dvh - 24px);overflow-y:auto;padding:16px;border-radius:20px;background:#0f1626;border:1px solid rgba(251,146,60,.5);color:#e2e8f0;display:flex;flex-direction:column;gap:11px;font-size:13px}
+.qk-box>*{flex-shrink:0}
+.qk-h{display:flex;justify-content:space-between;align-items:center}.qk-h h3{font-size:18px;font-weight:900;color:#fff}.qk-h button{width:38px;height:38px;border-radius:12px;background:rgba(148,163,184,.14);color:inherit}
+.qk-box label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700}
+.qk-box input,.qk-box select{width:100%;min-width:0;padding:11px 12px;border-radius:12px;background:#071121;border:1px solid rgba(148,163,184,.35);color:#fff;font-size:16px;font-weight:500}
+.qk-box input:focus,.qk-box select:focus{outline:2px solid #fb923c;outline-offset:0}
+.qk-sec{font-size:12px;font-weight:800;color:#fdba74}
+.qk-row{display:flex;gap:7px}.qk-row .qk-p{flex:0 0 108px}.qk-row button{flex:0 0 44px;border-radius:12px;background:#ea580c;color:#fff;font-size:18px;font-weight:900}
+#qk-res:empty{display:none}#qk-res{display:flex;flex-direction:column;gap:5px}
+.qk-hit,.qk-it,.qk-sum{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+.qk-hit{padding:10px 12px;border-radius:12px;background:#17233b;color:#e2e8f0}.qk-hit b,.qk-it b,.qk-sum b{color:#4ade80;white-space:nowrap}
+.qk-hit span,.qk-it span{flex:1;min-width:0;overflow-wrap:anywhere}
+.qk-list{border-radius:14px;background:#0a1221;border:1px solid rgba(148,163,184,.22);padding:4px 12px}.qk-it,.qk-sum{padding:8px 0}.qk-it+.qk-it,.qk-sum{border-top:1px solid rgba(148,163,184,.15)}.qk-it button{width:32px;height:32px;color:#fb7185;font-weight:900}.qk-sum b{font-size:17px}
+.qk-box details summary{font-size:12px;font-weight:700;color:#fdba74;padding:4px 0}.qk-box details label{margin-top:8px}
+.qk-note{font-size:12px;line-height:1.5;color:#cbd5e1}.qk-note b{color:#fb7185}
+.qk-err{padding:10px 12px;border-radius:12px;background:#4c0519;color:#fecdd3;font-weight:700}
+.qk-go{display:block;width:100%;padding:13px;border-radius:14px;background:#ea580c;color:#fff;font-size:14px;font-weight:900;text-align:center}.qk-go:disabled{opacity:.6}
+.qk-link{padding:6px;color:#93c5fd;font-weight:700}
+.qk-guest{width:100%;padding:12px;border-radius:14px;border:1.5px solid #fb923c;background:rgba(251,146,60,.12);color:#fdba74;font-size:13px;font-weight:800}
+.qk-code{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;border-radius:16px;background:#0a1221;border:1px solid rgba(148,163,184,.22)}.qk-code b{font-size:20px;color:#fff;user-select:all}.qk-code strong{font-size:18px;color:#4ade80}
+.qk-code button,.qk-steps button,.qk-ct button{padding:5px 10px;border-radius:9px;background:rgba(251,146,60,.18);color:#fdba74;font-size:12px;font-weight:800}
+.qk-steps{list-style:decimal;padding-left:20px;display:flex;flex-direction:column;gap:7px;line-height:1.5}
+.qk-unpaid,.qk-paid,.qk-off,.qk-src{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:900}
+.qk-unpaid{background:#dc2626;color:#fff}.qk-paid{background:#047857;color:#fff}.qk-off{background:#475569;color:#fff}.qk-src{background:#ea580c;color:#fff}
+.qk-top{display:flex;flex-wrap:wrap;gap:6px}.qk-ct{font-size:12px;color:#cbd5e1;overflow-wrap:anywhere}
+#admin-modal .qk-card{border:1.5px solid #fb923c!important;border-left-width:6px!important;background:#1c130d!important}
+.qk-send{width:100%;padding:10px;border-radius:12px;background:#0369a1;color:#fff;font-size:12.5px;font-weight:800}
+.qk-new{width:100%;padding:12px;border-radius:14px;background:#ea580c;color:#fff;font-size:14px;font-weight:900}
+.qk-chip{padding:6px 12px;border-radius:12px;font-size:12px;font-weight:800;border:1.5px solid #fb923c;color:#fdba74}.qk-chip.on{background:#ea580c;color:#fff}.qk-chip.has [data-n]{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#dc2626;color:#fff;text-align:center;opacity:1}
+html[data-theme="light"] .qk-box{background:#fff;color:#334155}html[data-theme="light"] .qk-h h3,html[data-theme="light"] .qk-code b{color:#0f172a}
+html[data-theme="light"] .qk-box input,html[data-theme="light"] .qk-box select{background:#fff;color:#0f172a;border-color:#94a3b8}
+html[data-theme="light"] .qk-list,html[data-theme="light"] .qk-code{background:#f8fafc}html[data-theme="light"] .qk-hit{background:#f1f5f9;color:#0f172a}
+html[data-theme="light"] .qk-hit b,html[data-theme="light"] .qk-it b,html[data-theme="light"] .qk-sum b,html[data-theme="light"] .qk-code strong{color:#047857}
+html[data-theme="light"] .qk-sec,html[data-theme="light"] .qk-box details summary,html[data-theme="light"] .qk-chip:not(.on),html[data-theme="light"] .qk-guest,html[data-theme="light"] .qk-code button,html[data-theme="light"] .qk-steps button,html[data-theme="light"] .qk-ct button{color:#c2410c}
+html[data-theme="light"] .qk-note,html[data-theme="light"] .qk-ct{color:#475569}html[data-theme="light"] .qk-note b,html[data-theme="light"] .qk-it button{color:#be123c}html[data-theme="light"] .qk-err{background:#ffe4e6;color:#9f1239}html[data-theme="light"] .qk-link{color:#1d4ed8}
+html[data-theme="light"] #admin-modal .qk-card{background:#fff7ed!important}
+</style>
 <style id="spn-social-admin-order-polish">
 .admin-content-area a, #admin-content-area a { overflow-wrap:anywhere; }
 #admin-content-area button { touch-action: manipulation; }
